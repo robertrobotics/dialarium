@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an application icon for the gallery and screenshots to the README.
+- Added linear and ease-out pointer animation options to RadialGauge and its playground.
 - Added the first RadialGauge preview with configurable scales, ranges,
   quality states, optional pointer motion, and three native control themes.
 - Fixed the needle's angle-dependent visible length: it now has explicit

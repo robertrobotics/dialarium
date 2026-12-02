@@ -25,6 +25,7 @@ internal sealed class RadialValueLayer : Control
     private Pen? _needlePen;
     private bool _visible;
     private DoubleTransition? _transition;
+    private GaugeAnimationEasing? _transitionEasing;
 
     public RadialValueLayer()
     {
@@ -49,16 +50,31 @@ internal sealed class RadialValueLayer : Control
         UpdateGeometry();
     }
 
-    public void UpdateReading(double progress, bool visible, bool animate, TimeSpan duration)
+    public void UpdateReading(double progress, bool visible, bool animate, TimeSpan duration, GaugeAnimationEasing easing)
     {
         if (!animate || !_visible || !visible || duration == TimeSpan.Zero)
         {
             Stop();
         }
-        else if (_transition is null || _transition.Duration != duration)
+        else
         {
-            _transition = new DoubleTransition { Property = ProgressProperty, Duration = duration, Easing = new LinearEasing() };
-            Transitions = new Transitions { _transition };
+            if (_transition is null || _transition.Duration != duration)
+            {
+                _transition = new DoubleTransition { Property = ProgressProperty, Duration = duration };
+                _transitionEasing = null;
+                Transitions = new Transitions { _transition };
+            }
+
+            if (_transitionEasing != easing)
+            {
+                _transition.Easing = easing switch
+                {
+                    GaugeAnimationEasing.Linear => new LinearEasing(),
+                    GaugeAnimationEasing.EaseOut => new CubicEaseOut(),
+                    _ => throw new ArgumentOutOfRangeException(nameof(easing), easing, "Unknown gauge animation easing."),
+                };
+                _transitionEasing = easing;
+            }
         }
 
         _visible = visible;
@@ -71,6 +87,7 @@ internal sealed class RadialValueLayer : Control
     {
         Transitions = null;
         _transition = null;
+        _transitionEasing = null;
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

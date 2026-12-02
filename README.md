@@ -1,20 +1,42 @@
 # Dialarium
 
-**Engineering controls for .NET.**
+**Engineering controls for Avalonia.**
 
-Dialarium is an Avalonia component library in development for instrumentation, measurement,
-equipment status, and engineering inputs on Windows, macOS, and Linux.
+Dialarium is a library of Avalonia controls for displaying measurements and
+instrumentation in .NET desktop applications on Windows, macOS, and Linux.
 
-## Project status
+## RadialGauge
 
-**Phase 3: RadialGauge preview.** The first instrument, native theme
-infrastructure, offline gallery, tests, and CI configuration are implemented.
-The remaining five controls are planned. No NuGet package has been published.
+The current preview includes a configurable, read-only radial gauge with
+threshold ranges, measurement quality and status, optional pointer animation,
+and Modern, Industrial, and Classic themes in light and dark variants.
+
+The offline Dialarium Gallery lets you explore the gauge, try eight instrument
+looks, edit properties, preview simulated readings, and copy the resulting XAML.
+
+With `DialariumTheme` configured, use the gauge in an Avalonia view:
+
+```xml
+<controls:RadialGauge Label="Line pressure" Unit="kPa"
+                      Minimum="0" Maximum="100" Value="{Binding Pressure}" />
+```
+
+Declare `xmlns:controls="using:Dialarium.Avalonia.Controls"` on the view's root
+element. See [getting started](docs/getting-started.md) for theme setup.
+
+**Modern theme, dark mode**
+
+![RadialGauge playground in the Modern theme and dark mode](docs/images/radial-gauge-modern-dark.png)
+
+**Industrial theme, light mode**
+
+![RadialGauge playground in the Industrial theme and light mode](docs/images/radial-gauge-industrial-light.png)
 
 ## Build and explore
 
-Use the .NET 11 SDK and a .NET 10 runtime. All projects target `net10.0` and use
-Avalonia 12.2.0.
+The library is a preview and has not yet been published to NuGet. To build it
+and run the gallery, use the .NET 11 SDK and a .NET 10 runtime. The projects
+target `net10.0` and use Avalonia 12.2.0.
 
 ```sh
 dotnet restore Dialarium.slnx --locked-mode
@@ -23,10 +45,7 @@ dotnet test --project tests/Dialarium.Avalonia.Tests --configuration Release --n
 dotnet run --project samples/Dialarium.Gallery --configuration Release --no-build
 ```
 
-The gallery includes searchable grouped navigation, a RadialGauge playground
-with eight one-click industry looks, Reading/Scale/Style property editors,
-value coloring, optional local playback, light/dark/system switching, and
-live XAML that follows every look and edit. It uses no external services or hardware.
+The gallery works without external services or hardware.
 
 ## Projects
 
@@ -40,7 +59,7 @@ live XAML that follows every look and edit. It uses no external services or hard
 - [Getting started and platform setup](docs/getting-started.md)
 - [Themes and customization](docs/themes.md)
 - [RadialGauge and playground](docs/components/radial-gauge.md)
-- [Architecture and control roadmap](docs/architecture.md)
+- [Architecture](docs/architecture.md)
 - [Performance methodology](docs/performance/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

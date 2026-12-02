@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -20,10 +21,12 @@ namespace Dialarium.Avalonia.Tests.Controls;
 
 public sealed class RadialGaugeTests
 {
-    [AvaloniaFact]
-    public async Task AnimationMovesThroughRenderedIntermediateFramesAndReachesTheLatestReading()
+    [AvaloniaTheory]
+    [InlineData(GaugeAnimationEasing.Linear)]
+    [InlineData(GaugeAnimationEasing.EaseOut)]
+    public async Task AnimationMovesThroughRenderedIntermediateFramesAndReachesTheLatestReading(GaugeAnimationEasing easing)
     {
-        var gauge = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1) };
+        var gauge = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1), AnimationEasing = easing };
         var window = CreateWindow(gauge);
         window.Show();
         try
@@ -58,6 +61,65 @@ public sealed class RadialGaugeTests
             using var complete = window.CaptureRenderedFrame();
             Assert.Equal(0.6, presenter.VisualProgress, 6);
             Assert.Equal(builds + 1, presenter.ScaleBuildCount);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task EaseOutMovesFurtherThanLinearAndChangesApplyOnTheNextReading()
+    {
+        var linear = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1) };
+        var eased = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1), AnimationEasing = GaugeAnimationEasing.EaseOut };
+        var window = new Window { Width = 600, Height = 300, Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { linear, eased } } };
+        window.Styles.Add(new DialariumTheme());
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var linearPresenter = Assert.Single(linear.GetVisualDescendants().OfType<RadialGaugePresenter>());
+            var easedPresenter = Assert.Single(eased.GetVisualDescendants().OfType<RadialGaugePresenter>());
+            linear.Value = 100;
+            eased.Value = 100;
+            for (var index = 0; index < 8; index++)
+            {
+                await Task.Delay(16);
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            }
+
+            Assert.InRange(linearPresenter.VisualProgress, 0.001, 0.9);
+            Assert.True(easedPresenter.VisualProgress > linearPresenter.VisualProgress + 0.05);
+            var linearStart = linearPresenter.VisualProgress;
+            var easedStart = easedPresenter.VisualProgress;
+            linear.AnimationEasing = GaugeAnimationEasing.EaseOut;
+            eased.AnimationEasing = GaugeAnimationEasing.Linear;
+            Assert.Equal(linearStart, linearPresenter.VisualProgress);
+            Assert.Equal(easedStart, easedPresenter.VisualProgress);
+            linear.Value = 0;
+            eased.Value = 0;
+            Assert.Equal(linearStart, linearPresenter.VisualProgress, 6);
+            Assert.Equal(easedStart, easedPresenter.VisualProgress, 6);
+            for (var index = 0; index < 8; index++)
+            {
+                await Task.Delay(16);
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            }
+
+            var easeOutProgress = 1 - linearPresenter.VisualProgress / linearStart;
+            var linearProgress = 1 - easedPresenter.VisualProgress / easedStart;
+            Assert.True(easeOutProgress > linearProgress + 0.05);
+            for (var index = 0; index < 72; index++)
+            {
+                await Task.Delay(16);
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                Assert.InRange(linearPresenter.VisualProgress, 0, linearStart);
+                Assert.InRange(easedPresenter.VisualProgress, 0, easedStart);
+            }
+
+            Assert.Equal(0, linearPresenter.VisualProgress, 6);
+            Assert.Equal(0, easedPresenter.VisualProgress, 6);
         }
         finally
         {
@@ -201,8 +263,23 @@ public sealed class RadialGaugeTests
         Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.SweepAngleProperty, 0));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.SweepAngleProperty, -361));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(GaugeBase.AnimationDurationProperty, TimeSpan.FromSeconds(2)));
+        Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.AnimationEasingProperty, (GaugeAnimationEasing)99));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(GaugeBase.QualityProperty, (MeasurementQuality)99));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.TrackThicknessProperty, -1));
+    }
+
+    [AvaloniaFact]
+    public void InvalidBoundAnimationEasingIsReportedAndCanRecover()
+    {
+        var source = new EasingSource { Value = (GaugeAnimationEasing)99 };
+        var gauge = new RadialGauge { Value = 50 };
+        using var binding = gauge.Bind(RadialGauge.AnimationEasingProperty,
+            new Binding(nameof(EasingSource.Value)) { Source = source });
+        Assert.NotNull(gauge.ConfigurationError);
+        Assert.Null(gauge.EffectiveValue);
+        source.Value = GaugeAnimationEasing.EaseOut;
+        Assert.Null(gauge.ConfigurationError);
+        Assert.Equal(50, gauge.EffectiveValue);
     }
 
     [AvaloniaFact]
@@ -483,5 +560,12 @@ public sealed class RadialGaugeTests
     {
         public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<SampleSource, double>(nameof(Value));
         public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    }
+
+    private sealed class EasingSource : AvaloniaObject
+    {
+        public static readonly StyledProperty<GaugeAnimationEasing> ValueProperty =
+            AvaloniaProperty.Register<EasingSource, GaugeAnimationEasing>(nameof(Value));
+        public GaugeAnimationEasing Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     }
 }

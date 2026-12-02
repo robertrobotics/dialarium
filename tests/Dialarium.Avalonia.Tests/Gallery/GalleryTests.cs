@@ -29,6 +29,13 @@ namespace Dialarium.Avalonia.Tests.Gallery;
 public sealed class GalleryTests
 {
     [AvaloniaFact]
+    public void GalleryWindowLoadsItsApplicationIcon()
+    {
+        var window = new MainWindow();
+        Assert.NotNull(window.Icon);
+    }
+
+    [AvaloniaFact]
     public void SweepBoundsAndMotionEditorsDriveTheLiveInstrumentWithoutClampingRawReadings()
     {
         var window = new MainWindow();
@@ -79,6 +86,8 @@ public sealed class GalleryTests
             using var reading = window.CaptureRenderedFrame();
             Required<NumericUpDown>(page, "GaugeDurationEditor").Value = 600;
             Assert.Equal(TimeSpan.FromMilliseconds(600), gauge.AnimationDuration);
+            Required<ComboBox>(page, "GaugeEasingEditor").SelectedItem = GaugeAnimationEasing.EaseOut;
+            Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
             using var configured = window.CaptureRenderedFrame();
             var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
             var motion = Required<Button>(page, "GaugeMotionButton");
@@ -93,6 +102,7 @@ public sealed class GalleryTests
             Assert.Equal(0.1, presenter.VisualProgress, 8);
             Assert.False(motion.IsEffectivelyEnabled);
             Assert.False(Required<CheckBox>(page, "GaugeAnimateEditor").IsEffectivelyEnabled);
+            Assert.False(Required<ComboBox>(page, "GaugeEasingEditor").IsEffectivelyEnabled);
             window.ViewModel.GaugeValue = 140;
             Assert.Equal(0.9, presenter.VisualProgress, 8);
             Activate(window, reducedMotion);
@@ -663,10 +673,12 @@ public sealed class GalleryTests
             gauge.TrackThickness = 9;
             gauge.CriticalRangeBrush = Brushes.Magenta;
             gauge.Culture = CultureInfo.GetCultureInfo("de-DE");
+            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.EaseOut;
             window.ViewModel.GaugeValue = 12.25;
             Dispatcher.UIThread.RunJobs();
             source = window.ViewModel.ExampleSource;
             Assert.Contains("TrackThickness=\"9\"", source, StringComparison.Ordinal);
+            Assert.Contains("AnimationEasing=\"EaseOut\"", source, StringComparison.Ordinal);
             Assert.Contains("CriticalRangeBrush=\"#ffff00ff\"", source, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("\"de-DE\"", source, StringComparison.Ordinal);
             Assert.Equal(1, source.Split("xmlns:controls").Length - 1);
@@ -691,6 +703,7 @@ public sealed class GalleryTests
             Assert.Equal(9, loaded.TrackThickness);
             Assert.Equal(Colors.Magenta, Assert.IsAssignableFrom<ISolidColorBrush>(loaded.CriticalRangeBrush).Color);
             Assert.Equal(gauge.AnimationDuration, loaded.AnimationDuration);
+            Assert.Equal(gauge.AnimationEasing, loaded.AnimationEasing);
             Assert.Equal(
                 window.ViewModel.GaugeRanges.Select(range => (range.From, range.To, range.Severity, range.Label)),
                 Assert.IsAssignableFrom<IEnumerable<GaugeRange>>(loaded.Ranges).Select(range => (range.From, range.To, range.Severity, range.Label)));
@@ -752,9 +765,11 @@ public sealed class GalleryTests
 
             window.ViewModel.GaugeMaximum = 500;
             window.ViewModel.GaugeUnit = "rpm";
+            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.EaseOut;
             Activate(window, Required<Button>(page, "GaugeResetButton"));
             Assert.Equal(robotics.Maximum, gauge.Maximum);
             Assert.Equal(robotics.Unit, gauge.Unit);
+            Assert.Equal(GaugeAnimationEasing.Linear, gauge.AnimationEasing);
             Assert.Same(robotics, window.ViewModel.SelectedGaugeLook);
         }
         finally

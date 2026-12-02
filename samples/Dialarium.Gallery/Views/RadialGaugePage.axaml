@@ -30,7 +30,7 @@
               Ranges="{Binding GaugeRanges}" StartAngle="{Binding GaugeStartAngle}" SweepAngle="{Binding GaugeSweepAngle}"
               MajorTickCount="{Binding GaugeMajorTicks}" ShowNeedle="{Binding GaugeShowNeedle}"
               ShowValue="{Binding GaugeShowValue}" ValueColoring="{Binding GaugeValueColoring}" IsAnimationEnabled="{Binding GaugeAnimate}"
-              AnimationDuration="{Binding GaugeAnimationDuration}"
+              AnimationDuration="{Binding GaugeAnimationDuration}" AnimationEasing="{Binding GaugeAnimationEasing}"
               AutomationProperties.Name="Live gauge preview">
             <controls:RadialGauge.Resources>
               <BoxShadows x:Key="Dialarium.Surface.Shadow">none</BoxShadows>
@@ -132,6 +132,12 @@
                                Value="{Binding GaugeAnimationMilliseconds, Mode=TwoWay}"
                                AutomationProperties.Name="Animation duration in milliseconds" />
               </Grid>
+              <StackPanel Spacing="6">
+                <TextBlock Text="Pointer easing" Classes="field-label" />
+                <ComboBox x:Name="GaugeEasingEditor" ItemsSource="{Binding AnimationEasings}"
+                          SelectedItem="{Binding GaugeAnimationEasing, Mode=TwoWay}" IsEnabled="{Binding !ReducedMotion}"
+                          AutomationProperties.Name="Pointer easing" />
+              </StackPanel>
               <CheckBox x:Name="GaugeReducedMotionEditor" Content="Reduced motion" IsChecked="{Binding ReducedMotion, Mode=TwoWay}" />
               <TextBlock Text="Reduced motion overrides animation for every gauge. Motion affects only the pointer; the number always shows the current reading."
                          Classes="hint" />

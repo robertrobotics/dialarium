@@ -38,6 +38,10 @@ public class RadialGauge : GaugeBase
     public static readonly StyledProperty<GaugeValueColoring> ValueColoringProperty =
         AvaloniaProperty.Register<RadialGauge, GaugeValueColoring>(nameof(ValueColoring),
             validate: value => (value & ~GaugeValueColoring.All) == 0);
+    /// <summary>Defines <see cref="AnimationEasing"/>.</summary>
+    public static readonly StyledProperty<GaugeAnimationEasing> AnimationEasingProperty =
+        AvaloniaProperty.Register<RadialGauge, GaugeAnimationEasing>(nameof(AnimationEasing),
+            GaugeAnimationEasing.Linear, validate: Enum.IsDefined, enableDataValidation: true);
     /// <summary>Defines <see cref="EffectiveValueBrush"/>.</summary>
     public static readonly DirectProperty<RadialGauge, IBrush?> EffectiveValueBrushProperty =
         AvaloniaProperty.RegisterDirect<RadialGauge, IBrush?>(nameof(EffectiveValueBrush), gauge => gauge.EffectiveValueBrush);
@@ -108,6 +112,8 @@ public class RadialGauge : GaugeBase
     /// otherwise the matching severity brush. Readings outside every range, or unusable readings, keep the fixed brushes.
     /// </summary>
     public GaugeValueColoring ValueColoring { get => GetValue(ValueColoringProperty); set => SetValue(ValueColoringProperty, value); }
+    /// <summary>Gets or sets the easing used for subsequent pointer and value arc transitions.</summary>
+    public GaugeAnimationEasing AnimationEasing { get => GetValue(AnimationEasingProperty); set => SetValue(AnimationEasingProperty, value); }
     /// <summary>Gets the resolved brush for the value arc and marker.</summary>
     public IBrush? EffectiveValueBrush => _effectiveValueBrush;
     /// <summary>Gets the resolved brush for the central readout; templates bind the number's foreground to it.</summary>
@@ -136,7 +142,7 @@ public class RadialGauge : GaugeBase
         && Nonnegative(TrackThickness) && Nonnegative(RangeThickness)
         && Nonnegative(MajorTickLength) && Nonnegative(MinorTickLength)
         && Nonnegative(TickThickness) && Nonnegative(NeedleThickness)
-        && Positive(ValueFontSize) && Positive(TickFontSize);
+        && Positive(ValueFontSize) && Positive(TickFontSize) && Enum.IsDefined(AnimationEasing);
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -155,6 +161,11 @@ public class RadialGauge : GaugeBase
             || property == CriticalRangeBrushProperty)
         {
             UpdateValueBrushes();
+        }
+        else if (property == AnimationEasingProperty
+            && (!Enum.IsDefined(AnimationEasing) || change.OldValue is GaugeAnimationEasing previous && !Enum.IsDefined(previous)))
+        {
+            RefreshConfiguration();
         }
     }
 

@@ -214,6 +214,6 @@ public sealed class RadialGaugePresenter : Panel
             ? GaugeMath.Normalize(value, gauge.Minimum, gauge.Maximum) : 0;
         _value.UpdateReading(progress, gauge?.HasUsableReading == true,
             !snap && _attached && gauge?.IsAnimationEnabled == true && !gauge.ReducedMotion,
-            gauge?.AnimationDuration ?? TimeSpan.Zero);
+            gauge?.AnimationDuration ?? TimeSpan.Zero, gauge?.AnimationEasing ?? GaugeAnimationEasing.Linear);
     }
 }

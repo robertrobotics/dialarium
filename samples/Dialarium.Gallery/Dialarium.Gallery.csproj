@@ -3,6 +3,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationIcon>Assets/dialarium.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -10,6 +11,7 @@
     <ProjectReference Include="../../src/Dialarium.Avalonia/Dialarium.Avalonia.csproj" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <AvaloniaResource Include="Assets/dialarium.ico" />
     <EmbeddedResource Include="Examples/*.axaml" />
   </ItemGroup>
 

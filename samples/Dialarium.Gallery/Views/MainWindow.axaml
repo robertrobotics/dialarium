@@ -7,6 +7,7 @@
         x:Class="Dialarium.Gallery.Views.MainWindow"
         x:DataType="vm:GalleryViewModel"
         Title="Dialarium - Engineering controls for .NET"
+        Icon="/Assets/dialarium.ico"
         Width="1280" Height="900" MinWidth="720" MinHeight="620"
         Background="{DynamicResource Gallery.Shell}"
         ExtendClientAreaToDecorationsHint="True"

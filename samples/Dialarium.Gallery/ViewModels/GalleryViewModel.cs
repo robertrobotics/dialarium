@@ -62,6 +62,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private GaugeValueColoring _gaugeValueColoring;
     private bool _gaugeAnimate = true;
     private double _gaugeAnimationMilliseconds = 400;
+    private GaugeAnimationEasing _gaugeAnimationEasing;
     private bool _isGaugePlaying;
     private int _gaugeSample;
     private string _gaugeFormat = "F1";
@@ -81,6 +82,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public string ExampleSource { get => _exampleSource; set => Set(ref _exampleSource, value ?? string.Empty); }
     public IReadOnlyList<GaugeScenario> GaugeScenarios { get; } = Enum.GetValues<GaugeScenario>();
     public IReadOnlyList<GaugeValueColoring> ValueColorings { get; } = Enum.GetValues<GaugeValueColoring>();
+    public IReadOnlyList<GaugeAnimationEasing> AnimationEasings { get; } = Enum.GetValues<GaugeAnimationEasing>();
     public ObservableCollection<GaugeRange> GaugeRanges { get; } = [];
     public IReadOnlyList<GaugeLook> GaugeLooks => GaugeLook.All;
     public IReadOnlyList<NavigationEntry> CompactNavigationItems { get; } =
@@ -372,6 +374,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public bool GaugeShowValue { get => _gaugeShowValue; set => Set(ref _gaugeShowValue, value); }
     public GaugeValueColoring GaugeValueColoring { get => _gaugeValueColoring; set => Set(ref _gaugeValueColoring, value); }
     public bool GaugeAnimate { get => _gaugeAnimate; set => Set(ref _gaugeAnimate, value); }
+    public GaugeAnimationEasing GaugeAnimationEasing { get => _gaugeAnimationEasing; set => Set(ref _gaugeAnimationEasing, value); }
     public double GaugeAnimationMilliseconds
     {
         get => _gaugeAnimationMilliseconds;
@@ -425,6 +428,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     {
         GaugeAnimate = true;
         GaugeAnimationMilliseconds = 400;
+        GaugeAnimationEasing = GaugeAnimationEasing.Linear;
         ApplyLook(SelectedGaugeLook);
     }
 

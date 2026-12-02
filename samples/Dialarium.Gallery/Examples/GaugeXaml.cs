@@ -25,7 +25,7 @@ internal static class GaugeXaml
         [GaugeBase.MajorTickCountProperty, GaugeBase.MinorTickCountProperty],
         [GaugeBase.ShowTickLabelsProperty, GaugeBase.TickLabelFormatProperty],
         [RadialGauge.ShowNeedleProperty, RadialGauge.ShowValueProperty, RadialGauge.ValueColoringProperty],
-        [GaugeBase.IsAnimationEnabledProperty, GaugeBase.AnimationDurationProperty],
+        [GaugeBase.IsAnimationEnabledProperty, GaugeBase.AnimationDurationProperty, RadialGauge.AnimationEasingProperty],
         [RadialGauge.TrackThicknessProperty, RadialGauge.RangeThicknessProperty],
         [RadialGauge.MajorTickLengthProperty, RadialGauge.MinorTickLengthProperty, RadialGauge.TickThicknessProperty],
         [RadialGauge.NeedleThicknessProperty, RadialGauge.ValueFontSizeProperty, RadialGauge.TickFontSizeProperty],

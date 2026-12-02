@@ -83,6 +83,10 @@ show an explicit overflow marker; the full formatted value remains available.
 `IsAnimationEnabled` defaults to false. Optional Avalonia transitions affect
 only the visual pointer/fill, not the current text or logical state.
 `AnimationDuration` accepts zero to one second and defaults to 120 ms.
+`AnimationEasing` is `Linear` by default; set it to `EaseOut` for a cubic
+curve that slows as it approaches the target. It affects both the pointer and
+the value arc. Changing it applies to the next reading transition and does
+not interrupt the current one.
 Enabling animation alone does not move a stationary reading: change `Value`
 to see interpolation. New samples retarget the running transition from its
 current visual position instead of being overwritten by an older target.
@@ -93,7 +97,7 @@ geometry also snaps; changing pointer colors does not interrupt motion.
 ```xml
 <controls:RadialGauge Value="{Binding Pressure}"
     StartAngle="30" SweepAngle="-155.5"
-    IsAnimationEnabled="True" AnimationDuration="0:0:0.4" />
+    IsAnimationEnabled="True" AnimationDuration="0:0:0.4" AnimationEasing="EaseOut" />
 ```
 
 Update bound values on the owning UI thread; controls do not own simulation
@@ -135,7 +139,7 @@ The playground exposes all Dialarium-specific writable gauge properties
 - **Reading:** scenarios, raw value, quality, and both scale bounds.
 - **Appearance:** numeric sweep magnitude and direction, start angle, major
   ticks, unit, freely editable number format, display options, animation
-  duration, and reduced motion.
+  duration, easing, and reduced motion.
 - **Labels & ticks:** label, minor ticks, tick-label visibility/format,
   culture selection, and status-message presets (`Strings`).
 - **Threshold ranges:** add/remove intervals; edit endpoints, label,
