@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="Dialarium.Surface.Canvas">#F3F6FB</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Surface.Control">#FFFFFF</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Surface.Raised">#EAF0F8</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Border.Brush">#738299</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Text.Primary">#152238</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Text.Secondary">#52627A</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Accent.Brush">#005F87</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Focus.Brush">#005F87</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Normal">#116B4B</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Warning">#875600</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Critical">#B0253B</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Unknown">#685093</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Disabled">#52627A</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Stale">#52627A</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Uncertain">#875600</SolidColorBrush>
+</ResourceDictionary>

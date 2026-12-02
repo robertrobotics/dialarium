@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Dialarium.Avalonia.Controls"
+                    xmlns:primitives="using:Dialarium.Avalonia.Primitives">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Default">
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Industrial/Light.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Industrial/Light.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Industrial/Dark.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+  <CornerRadius x:Key="Dialarium.Radius.Panel">2</CornerRadius>
+  <CornerRadius x:Key="Dialarium.Radius.Input">2</CornerRadius>
+  <Thickness x:Key="Dialarium.Space.PanelPadding">12</Thickness>
+  <x:Double x:Key="Dialarium.Space.PanelGap">8</x:Double>
+  <BoxShadows x:Key="Dialarium.Surface.Shadow">none</BoxShadows>
+  <x:Double x:Key="Dialarium.Instrument.TrackThickness">8</x:Double>
+  <x:Double x:Key="Dialarium.Instrument.RangeThickness">5</x:Double>
+  <x:Double x:Key="Dialarium.Instrument.MajorTickLength">10</x:Double>
+  <x:Double x:Key="Dialarium.Instrument.MinorTickLength">5</x:Double>
+  <x:Double x:Key="Dialarium.Instrument.TickThickness">2</x:Double>
+  <x:Double x:Key="Dialarium.Instrument.NeedleThickness">3</x:Double>
+  <x:Double x:Key="Dialarium.Instrument.ValueFontSize">34</x:Double>
+  <ControlTheme x:Key="Dialarium.ControlTheme.RadialGauge" TargetType="controls:RadialGauge"
+                BasedOn="{StaticResource Dialarium.ControlTheme.RadialGauge.Base}">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_IndustrialGauge" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <Grid RowDefinitions="Auto,*,Auto">
+            <Border BorderBrush="{TemplateBinding ValueBrush}" BorderThickness="3,0,0,0" Padding="8,2">
+              <TextBlock Text="{TemplateBinding Label}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <primitives:RadialGaugePresenter x:Name="PART_Dial" Grid.Row="1" Margin="0,6"
+                                            Gauge="{Binding RelativeSource={RelativeSource TemplatedParent}}">
+              <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="1" Padding="4" IsVisible="{TemplateBinding ShowValue}">
+                <StackPanel Spacing="2">
+                  <primitives:GaugeValuePresenter ValueText="{TemplateBinding FormattedValue}"
+                      Foreground="{TemplateBinding EffectiveReadoutBrush}"
+                      MaximumFontSize="{TemplateBinding ValueFontSize}" FontWeight="SemiBold" TextAlignment="Center"
+                      OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
+                  <TextBlock Text="{TemplateBinding Unit}" TextAlignment="Center" FontSize="12"
+                             Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Border>
+            </primitives:RadialGaugePresenter>
+            <Border Grid.Row="2" BorderBrush="{TemplateBinding StateBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,0">
+              <TextBlock Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StateBrush}"
+                         FontWeight="SemiBold" FontSize="11" TextWrapping="Wrap" />
+            </Border>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_IndustrialSurface"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="3,*">
+            <Border Background="{DynamicResource Dialarium.Accent.Brush}" />
+            <ContentPresenter x:Name="PART_ContentPresenter" Grid.Column="1" Margin="12,0,0,0"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

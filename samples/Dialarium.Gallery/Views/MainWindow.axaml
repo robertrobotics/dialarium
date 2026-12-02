@@ -1,0 +1,233 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Dialarium.Gallery.ViewModels"
+        xmlns:views="using:Dialarium.Gallery.Views"
+        xmlns:controls="using:Dialarium.Avalonia.Controls"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        x:Class="Dialarium.Gallery.Views.MainWindow"
+        x:DataType="vm:GalleryViewModel"
+        Title="Dialarium - Engineering controls for .NET"
+        Width="1280" Height="900" MinWidth="720" MinHeight="620"
+        Background="{DynamicResource Gallery.Shell}"
+        ExtendClientAreaToDecorationsHint="True"
+        chrome:WindowDrawnDecorations.TitleBarDecorations="None"
+        Foreground="{DynamicResource Gallery.Text}"
+        FontFamily="{DynamicResource Dialarium.FontFamily}"
+        FontSize="{DynamicResource Dialarium.FontSize.Body}">
+  <Window.Styles>
+    <StyleInclude Source="avares://Dialarium.Gallery/Views/GalleryStyles.axaml" />
+  </Window.Styles>
+
+  <Border Background="{DynamicResource Gallery.Shell}" ClipToBounds="True">
+  <Grid x:Name="Shell" ColumnDefinitions="248,*">
+    <Border x:Name="Sidebar" Grid.Column="0"
+            BorderBrush="{DynamicResource Gallery.Border}" BorderThickness="0,0,1,0">
+      <Grid x:Name="SidebarContent" RowDefinitions="Auto,Auto,*,Auto" Margin="16,24,16,20">
+        <Border x:Name="SidebarDragArea" Margin="-16,-24,-16,0" Background="Transparent"
+                chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="8,0,0,24" IsHitTestVisible="False">
+          <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource Gallery.AccentSurface}">
+            <Path Width="22" Height="22" Stretch="Uniform"
+                  Stroke="{DynamicResource Gallery.Accent}" StrokeThickness="2"
+                  Data="M 4,25 A 14,14 0 1 1 28,25 M 16,18 L 24,8 M 9,27 L 23,27" />
+          </Border>
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="dialarium" FontSize="21" FontWeight="SemiBold" LetterSpacing="-0.6" />
+            <TextBlock Text="Engineering controls" Classes="muted" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+        <TextBox x:Name="NavigationSearch" Grid.Row="1" Classes="search" Margin="0,0,0,18"
+                 Text="{Binding NavigationFilter, Mode=TwoWay}" PlaceholderText="Search instruments"
+                 KeyDown="OnSearchKeyDown" AutomationProperties.Name="Search instruments">
+          <TextBox.InnerLeftContent>
+            <Path Width="14" Height="14" Margin="12,0,0,0" Stretch="Uniform" VerticalAlignment="Center"
+                  Stroke="{DynamicResource Gallery.Muted}" StrokeThickness="1.6"
+                  Data="M 10,3 A 7,7 0 1 1 9.99,3 Z M 15,15 L 21,21" />
+          </TextBox.InnerLeftContent>
+          <TextBox.InnerRightContent>
+            <Border x:Name="SearchShortcut" Classes="kbd" Margin="0,0,8,0" VerticalAlignment="Center">
+              <TextBlock x:Name="SearchShortcutText" FontSize="10" Foreground="{DynamicResource Gallery.Muted}" />
+            </Border>
+          </TextBox.InnerRightContent>
+        </TextBox>
+        <Panel Grid.Row="2">
+          <ListBox x:Name="Navigation" Classes="navigation" ItemsSource="{Binding NavigationItems}"
+                   SelectedItem="{Binding SelectedNavigationEntry, Mode=TwoWay}"
+                   ContainerPrepared="OnNavigationContainerPrepared"
+                   AutomationProperties.Name="Gallery navigation">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavigationEntry">
+                <Panel>
+                  <TextBlock Text="{Binding Title}" Classes="eyebrow nav-group" IsVisible="{Binding IsHeader}" />
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding !IsHeader}"
+                        ToolTip.Tip="{Binding Description}">
+                    <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                      <Canvas Width="24" Height="24">
+                        <Path Classes="nav-icon" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                              Data="{Binding Icon, Converter={x:Static views:GalleryConverters.PathData}}" />
+                      </Canvas>
+                    </Viewbox>
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                    <Border Grid.Column="2" Classes="pill" IsVisible="{Binding IsComingSoon}">
+                      <TextBlock Text="Soon" />
+                    </Border>
+                  </Grid>
+                </Panel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel x:Name="NavigationEmpty" Spacing="6" Margin="12,8" IsVisible="{Binding !HasNavigationResults}">
+            <TextBlock Text="No instruments found" FontWeight="SemiBold" FontSize="12" />
+            <TextBlock Text="Try “gauge”, “status”, or “input”." Classes="muted" FontSize="11" />
+          </StackPanel>
+        </Panel>
+        <Border Grid.Row="3" Classes="inset" Margin="0,16,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="1 OF 6 INSTRUMENTS LIVE" Classes="eyebrow" />
+            <ProgressBar Minimum="0" Maximum="6" Value="1" Height="4" MinHeight="4" CornerRadius="2"
+                         Foreground="{DynamicResource Gallery.Accent}" Background="{DynamicResource Gallery.Border}"
+                         AutomationProperties.Name="Instruments available" />
+            <TextBlock Text="Each instrument ships complete: three themes, accessibility, tests, and docs."
+                       Classes="muted" FontSize="11" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+      <Border x:Name="TitleBar" BorderBrush="{DynamicResource Gallery.Border}" BorderThickness="0,0,0,1"
+              Background="Transparent" Padding="28,14"
+              chrome:WindowDecorationProperties.ElementRole="TitleBar">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsHitTestVisible="False">
+            <TextBlock x:Name="BreadcrumbTrail" Text="{Binding BreadcrumbTrail}" Classes="muted" FontSize="12"
+                       VerticalAlignment="Center" />
+            <TextBlock Text="/" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+            <TextBlock x:Name="BreadcrumbCurrent" Text="{Binding BreadcrumbCurrent}" FontSize="12"
+                       FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+          <ComboBox x:Name="CompactNavigation" Grid.Column="1" Width="150" IsVisible="False"
+                    chrome:WindowDecorationProperties.ElementRole="User"
+                    ItemsSource="{Binding CompactNavigationItems}"
+                    SelectedItem="{Binding SelectedNavigationEntry, Mode=TwoWay}"
+                    AutomationProperties.Name="Gallery navigation">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavigationEntry">
+                <TextBlock Text="{Binding Title}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Theme" Classes="field-label" />
+            <ComboBox x:Name="PalettePicker" Width="124" chrome:WindowDecorationProperties.ElementRole="User"
+                      ItemsSource="{Binding Palettes}" SelectedItem="{Binding Palette, Mode=TwoWay}"
+                      AutomationProperties.Name="Design family" />
+          </StackPanel>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Mode" Classes="field-label" />
+            <ComboBox x:Name="BrightnessPicker" Width="100" chrome:WindowDecorationProperties.ElementRole="User"
+                      ItemsSource="{Binding BrightnessOptions}"
+                      SelectedItem="{Binding Brightness, Mode=TwoWay}"
+                      AutomationProperties.Name="Light or dark appearance" />
+          </StackPanel>
+          <StackPanel x:Name="WindowButtons" Grid.Column="4" Orientation="Horizontal" Spacing="2"
+                      Margin="8,-6,-16,-6" VerticalAlignment="Center">
+            <Button x:Name="MinimizeButton" Classes="window-button" Click="OnMinimizeWindow"
+                    chrome:WindowDecorationProperties.ElementRole="User"
+                    ToolTip.Tip="Minimize" AutomationProperties.Name="Minimize window">
+              <Path Data="M 0,5 L 10,5" />
+            </Button>
+            <Button x:Name="MaximizeButton" Classes="window-button" Click="OnToggleMaximizeWindow"
+                    chrome:WindowDecorationProperties.ElementRole="User"
+                    ToolTip.Tip="Maximize" AutomationProperties.Name="Maximize window">
+              <Path x:Name="MaximizeGlyph" Data="M 0.5,0.5 L 9.5,0.5 L 9.5,9.5 L 0.5,9.5 Z" />
+            </Button>
+            <Button x:Name="CloseButton" Classes="window-button close" Click="OnCloseWindow"
+                    chrome:WindowDecorationProperties.ElementRole="User"
+                    ToolTip.Tip="Close" AutomationProperties.Name="Close window">
+              <Path Data="M 0,0 L 10,10 M 10,0 L 0,10" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <ScrollViewer x:Name="PageScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="24" Margin="28,28,28,32">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding PageEyebrow}" Classes="eyebrow" />
+            <TextBlock Text="{Binding PageTitle}" FontSize="32" FontWeight="SemiBold"
+                       LetterSpacing="-0.5" TextWrapping="Wrap" AutomationProperties.HeadingLevel="1" />
+            <TextBlock Text="{Binding PageDescription}" Classes="muted" />
+          </StackPanel>
+
+          <StackPanel x:Name="OverviewPage" IsVisible="{Binding IsOverview}" Spacing="20">
+            <Border Classes="gallery-card" Background="{DynamicResource Gallery.Stage}">
+              <Grid x:Name="HeroLayout" ColumnDefinitions="*,*" ColumnSpacing="20">
+                <StackPanel Spacing="18" VerticalAlignment="Center">
+                  <TextBlock Text="MEET YOUR FIRST INSTRUMENT" Classes="eyebrow" />
+                  <TextBlock Text="A clearer view&#10;of every value." FontSize="34" FontWeight="SemiBold"
+                             LetterSpacing="-1" TextWrapping="Wrap" LineHeight="40" />
+                  <TextBlock Text="RadialGauge brings your measurements into focus. Precise scales, meaningful thresholds, eight industry looks, and three distinct visual characters."
+                             Classes="muted" FontSize="13" LineHeight="21" />
+                  <Button x:Name="OpenPlaygroundButton" Content="Open the playground" Classes="gallery-primary"
+                          HorizontalAlignment="Left" Click="OnOpenPlayground" />
+                </StackPanel>
+                <controls:RadialGauge x:Name="HeroGauge" Grid.Column="1" Label="Line pressure" Value="62.5" Unit="kPa"
+                                     Height="310" Ranges="{Binding GaugeLooks[0].PreviewRanges}"
+                                     Background="Transparent" BorderThickness="0" />
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="4">
+                <TextBlock Text="Instrument catalogue" Classes="section-title" />
+                <TextBlock Text="Every control arrives complete, one at a time." Classes="muted" FontSize="12" />
+              </StackPanel>
+            </Grid>
+            <ItemsControl x:Name="InstrumentCatalogue" ItemsSource="{Binding Instruments}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="3" ColumnSpacing="16" RowSpacing="16" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavigationEntry">
+                  <Button Classes="catalog-card" IsEnabled="{Binding IsAvailable}" Click="OnOpenInstrument"
+                          AutomationProperties.Name="{Binding Title}"
+                          AutomationProperties.HelpText="{Binding Description}">
+                    <StackPanel Spacing="12">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="40" Height="40" CornerRadius="12" Classes="catalog-icon">
+                          <Viewbox Width="22" Height="22">
+                            <Canvas Width="24" Height="24">
+                              <Path Classes="nav-icon" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                                    Data="{Binding Icon, Converter={x:Static views:GalleryConverters.PathData}}" />
+                            </Canvas>
+                          </Viewbox>
+                        </Border>
+                        <Border Grid.Column="2" Classes="pill" Classes.live="{Binding IsAvailable}" VerticalAlignment="Top">
+                          <TextBlock Text="{Binding Status}" />
+                        </Border>
+                      </Grid>
+                      <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Group}" Classes="eyebrow" />
+                        <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" LineHeight="18" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <views:RadialGaugePage x:Name="RadialPage" IsVisible="{Binding IsRadialGauge}" />
+
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="DIALARIUM" Classes="eyebrow" />
+            <TextBlock Grid.Column="1" Text="Phase 3 / RadialGauge preview" Classes="dialarium-caption" />
+          </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+  </Border>
+</Window>

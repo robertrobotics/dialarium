@@ -1,0 +1,604 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <GridLength x:Key="SliderPreContentMargin">6</GridLength>
+      <GridLength x:Key="SliderPostContentMargin">6</GridLength>
+      <Thickness x:Key="ComboBoxDropdownBorderPadding">6</Thickness>
+      <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+      <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+      <ControlTheme x:Key="Gallery.SegmentedTab" TargetType="TabItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Name="PART_LayoutRoot" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                    MinHeight="{TemplateBinding MinHeight}">
+              <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Header}"
+                                ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                Foreground="{TemplateBinding Foreground}"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover">
+          <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+        </Style>
+        <Style Selector="^:selected">
+          <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+          <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+          <Setter Property="BoxShadow" Value="0 1 2 0 #1A000000" />
+        </Style>
+        <Style Selector="^:focus-visible">
+          <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+        </Style>
+        <Style Selector="^:disabled">
+          <Setter Property="Opacity" Value="0.5" />
+        </Style>
+      </ControlTheme>
+      <ControlTheme x:Key="Gallery.SegmentedTabs" TargetType="TabControl">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ItemContainerTheme" Value="{StaticResource Gallery.SegmentedTab}" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Grid RowDefinitions="Auto,*" RowSpacing="18">
+              <Border Background="{DynamicResource Gallery.Inset}" BorderBrush="{DynamicResource Gallery.Border}"
+                      BorderThickness="1" CornerRadius="11" Padding="3">
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+              </Border>
+              <Panel Grid.Row="1">
+                <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                <ContentPresenter Name="PART_SelectedContentHost2" Margin="{TemplateBinding Padding}" IsVisible="False"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              </Panel>
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="Gallery.Canvas">#EDE9E3</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Shell">#F8F7F4</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Card">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Inset">#F1F0F6</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Border">#E1DFEA</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Text">#252439</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Muted">#69677F</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Accent">#6550C5</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.AccentSurface">#EEE9FF</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Input">#F7F6FB</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputHover">#F0EEF9</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputFocus">#FAF8FF</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputBorder">#D8D5E6</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputBorderHover">#B4ABC9</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Selection">#DAD1FA</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.SelectionText">#252439</SolidColorBrush>
+          <SolidColorBrush x:Key="SystemControlErrorTextForegroundBrush">#B0253B</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#D8D5E6</SolidColorBrush>
+          <SolidColorBrush x:Key="SliderThumbBackground">#6550C5</SolidColorBrush>
+          <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#7965D4</SolidColorBrush>
+          <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#5140A1</SolidColorBrush>
+          <LinearGradientBrush x:Key="Gallery.Stage" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#F1ECFF" />
+            <GradientStop Offset="0.6" Color="#FAF9FF" />
+            <GradientStop Offset="1" Color="#FFFFFF" />
+          </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Gallery.Canvas">#181824</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Shell">#222232</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Card">#2A2A3F</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Inset">#232337</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Border">#414159</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Text">#F3F0FD</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Muted">#B7B4CC</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Accent">#B6A3FF</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.AccentSurface">#3C345B</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Input">#232337</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputHover">#302E48</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputFocus">#302C49</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputBorder">#48475F</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.InputBorderHover">#77718F</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.Selection">#6D58A3</SolidColorBrush>
+          <SolidColorBrush x:Key="Gallery.SelectionText">#FFFFFF</SolidColorBrush>
+          <SolidColorBrush x:Key="SystemControlErrorTextForegroundBrush">#FF8892</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxDropDownBackground">#2A2A3F</SolidColorBrush>
+          <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush">#48475F</SolidColorBrush>
+          <SolidColorBrush x:Key="SliderThumbBackground">#B6A3FF</SolidColorBrush>
+          <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver">#C9BAFF</SolidColorBrush>
+          <SolidColorBrush x:Key="SliderThumbBackgroundPressed">#9983EB</SolidColorBrush>
+          <LinearGradientBrush x:Key="Gallery.Stage" StartPoint="0%,0%" EndPoint="100%,100%">
+            <GradientStop Offset="0" Color="#38304F" />
+            <GradientStop Offset="0.6" Color="#2B2B43" />
+            <GradientStop Offset="1" Color="#292A3E" />
+          </LinearGradientBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+  <Style Selector="Border.gallery-card">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Padding" Value="24" />
+  </Style>
+  <Style Selector="Border.inset">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="14" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.8" />
+  </Style>
+  <Style Selector="TextBlock.section-title">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.3" />
+  </Style>
+  <Style Selector="TextBlock.field-label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.gallery-primary">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="16,10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.gallery-secondary">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="Padding" Value="14,10" />
+  </Style>
+  <Style Selector="ListBox.navigation, ListBox.look-picker">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="CornerRadius" Value="9" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.navigation ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem.nav-header">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="12,18,12,6" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem.nav-soon TextBlock">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+  <Style Selector="TextBlock.eyebrow.nav-group">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="FontSize" Value="9.5" />
+    <Setter Property="LetterSpacing" Value="1.4" />
+  </Style>
+  <Style Selector="Path.nav-icon">
+    <Setter Property="Stroke" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem:pointerover Path.nav-icon">
+    <Setter Property="Stroke" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ListBox.navigation ListBoxItem:selected Path.nav-icon, Border.catalog-icon Path.nav-icon">
+    <Setter Property="Stroke" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="Border.pill">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.pill TextBlock">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="Border.pill.live">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.pill.live TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="Border.kbd">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="5,1" />
+  </Style>
+  <Style Selector="TextBox.search:focus-within Border.kbd">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="Button.window-button">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="Button.window-button Path">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+    <Setter Property="StrokeThickness" Value="1.2" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+  </Style>
+  <Style Selector="Button.window-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+  </Style>
+  <Style Selector="Button.window-button:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Button.window-button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Border}" />
+  </Style>
+  <Style Selector="Button.window-button.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#E5484D" />
+  </Style>
+  <Style Selector="Button.window-button.close:pointerover">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.window-button.close:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#C9363B" />
+  </Style>
+  <Style Selector="Button.catalog-card">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.catalog-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Button.catalog-card:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Button.catalog-card:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Button.catalog-card:disabled">
+    <Setter Property="Cursor" Value="Arrow" />
+  </Style>
+  <Style Selector="Border.catalog-icon">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+  </Style>
+  <Style Selector="ListBox.look-picker ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.look-picker ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ListBox.look-picker ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.look-picker ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter, ListBox.look-picker ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.look-picker ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Border.look-card">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="16" />
+    <Setter Property="Padding" Value="13" />
+  </Style>
+  <Style Selector="ListBox.look-picker ListBoxItem:pointerover Border.look-card">
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorderHover}" />
+  </Style>
+  <Style Selector="ListBox.look-picker ListBoxItem:selected Border.look-card, ListBox.look-picker ListBoxItem:focus-visible Border.look-card">
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+  <Style Selector="Border.look-stage">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Stage}" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="Border.active-pill">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBox.look-picker ListBoxItem:selected Border.active-pill">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="Button.look-badge">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.look-badge:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.look-badge:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Selection}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Grid.group-header">
+    <Setter Property="Margin" Value="0,8,0,0" />
+  </Style>
+  <Style Selector="StackPanel.inspector-body > Grid.group-header:nth-child(1)">
+    <Setter Property="Margin" Value="0" />
+  </Style>
+  <Style Selector="TextBlock.group-title">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.4" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.group-rule">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.inspector-body">
+    <Setter Property="Spacing" Value="14" />
+  </Style>
+  <Style Selector="ScrollViewer.inspector-scroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style Selector="TextBlock.hint">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ComboBox">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Padding" Value="4,0" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource Gallery.Input}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorder}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ComboBox:pointerover /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorderHover}" />
+  </Style>
+  <Style Selector="ComboBox:focus /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="ComboBox:focus-visible /template/ Border#HighlightBackground">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="ComboBox:error /template/ Border#Background">
+    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.State.Critical}" />
+  </Style>
+  <Style Selector="ComboBox:error /template/ Border#HighlightBackground">
+    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.State.Critical}" />
+  </Style>
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ComboBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Selection}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.SelectionText}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ComboBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Selection}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.SelectionText}" />
+  </Style>
+  <Style Selector="ComboBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="NumericUpDown">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Background" Value="{DynamicResource Gallery.Input}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorder}" />
+  </Style>
+  <Style Selector="NumericUpDown:pointerover">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorderHover}" />
+  </Style>
+  <Style Selector="NumericUpDown:focus-within">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="NumericUpDown:error">
+    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.State.Critical}" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner /template/ RepeatButton:not(:disabled)">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner /template/ RepeatButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner /template/ RepeatButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputBorderHover}" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner /template/ RepeatButton:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Opacity" Value="0.45" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Background" Value="{DynamicResource Gallery.Input}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorder}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Gallery.Selection}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource Gallery.SelectionText}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="TextAlignment" Value="Left" />
+    <Setter Property="Padding" Value="10,0,8,0" />
+  </Style>
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorderHover}" />
+  </Style>
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputFocus}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBox:error /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.State.Critical}" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement, NumericUpDown /template/ TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Slider">
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Gallery.Border}" />
+  </Style>
+  <Style Selector="Expander">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Expander /template/ Border#ExpanderContent">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Input}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorder}" />
+    <Setter Property="Padding" Value="12,0,0,0" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader /template/ Path#ExpandCollapseChevron">
+    <Setter Property="Stroke" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:pointerover /template/ Border#ToggleButtonBackground">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.InputBorderHover}" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:pressed /template/ Border#ToggleButtonBackground">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Selection}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="Expander /template/ ToggleButton#ExpanderHeader:focus-visible /template/ Border#ToggleButtonBackground">
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="CheckBox">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector="CheckBox:checked:not(:disabled) /template/ Border#NormalRectangle">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="CheckBox:checked:not(:disabled) /template/ Path#CheckGlyph">
+    <Setter Property="Fill" Value="{DynamicResource Gallery.Shell}" />
+  </Style>
+</Styles>

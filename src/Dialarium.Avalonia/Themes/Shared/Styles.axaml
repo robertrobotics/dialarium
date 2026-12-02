@@ -1,0 +1,86 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Dialarium.Avalonia.Controls">
+  <Styles.Resources>
+    <ControlTheme x:Key="Dialarium.ControlTheme.Action" TargetType="Button">
+      <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Control}" />
+      <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Primary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Text.Secondary}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource Dialarium.Border.Thickness}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Dialarium.Radius.Input}" />
+      <Setter Property="Padding" Value="{DynamicResource Dialarium.Input.Padding}" />
+      <Setter Property="MinHeight" Value="{DynamicResource Dialarium.Input.MinHeight}" />
+      <Setter Property="FontFamily" Value="{DynamicResource Dialarium.FontFamily}" />
+      <Setter Property="FontSize" Value="{DynamicResource Dialarium.FontSize.Body}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                RecognizesAccessKey="True" />
+            </Border>
+            <Border x:Name="PART_FocusRing" IsVisible="False" IsHitTestVisible="False"
+                    BorderBrush="{DynamicResource Dialarium.Focus.Brush}"
+                    BorderThickness="{DynamicResource Dialarium.Focus.Thickness}"
+                    Margin="{DynamicResource Dialarium.Focus.Margin}"
+                    CornerRadius="{TemplateBinding CornerRadius}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Raised}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Accent.Brush}" />
+      </Style>
+      <Style Selector="^:pressed">
+        <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Canvas}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Accent.Brush}" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="^:disabled">
+        <Setter Property="Foreground" Value="{DynamicResource Dialarium.State.Disabled}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Border.Brush}" />
+      </Style>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <Style Selector=":is(controls|RadialGauge)">
+    <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.RadialGauge}" />
+  </Style>
+  <Style Selector="ContentControl.dialarium-surface">
+    <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.Surface}" />
+    <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Control}" />
+    <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Border.Brush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource Dialarium.Border.Thickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Dialarium.Radius.Panel}" />
+    <Setter Property="Padding" Value="{DynamicResource Dialarium.Space.PanelPadding}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Dialarium.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Dialarium.FontSize.Body}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.dialarium-action">
+    <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.Action}" />
+  </Style>
+  <Style Selector="TextBlock.dialarium-caption">
+    <Setter Property="FontSize" Value="{DynamicResource Dialarium.FontSize.Caption}" />
+    <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Secondary}" />
+  </Style>
+  <Style Selector="TextBlock.dialarium-heading">
+    <Setter Property="FontSize" Value="{DynamicResource Dialarium.FontSize.Heading}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Primary}" />
+  </Style>
+</Styles>

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Dialarium.Gallery.Examples.SurfaceExample">
+  <ContentControl Classes="dialarium-surface">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="dialarium-caption" Text="EQUIPMENT SUMMARY" />
+      <TextBlock Classes="dialarium-heading" Text="Ready for the next measurement." />
+      <TextBlock Text="The host supplies data. Dialarium supplies presentation."
+                 TextWrapping="Wrap" />
+      <Button Classes="dialarium-action" Content="Native button"
+              HorizontalAlignment="Left" />
+    </StackPanel>
+  </ContentControl>
+</UserControl>

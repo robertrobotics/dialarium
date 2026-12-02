@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>Dialarium.Avalonia</PackageId>
+    <Version>0.1.0-alpha.1</Version>
+    <Authors>Robert Sikora</Authors>
+    <Description>Engineering instruments for Avalonia, with a configurable radial gauge and three native design families.</Description>
+    <PackageTags>avalonia;engineering;instrumentation;controls</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/robertrobotics/dialarium</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/robertrobotics/dialarium</PackageProjectUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dialarium.Avalonia.Tests" />
+    <InternalsVisibleTo Include="Dialarium.Benchmarks" />
+    <PackageReference Include="Avalonia" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

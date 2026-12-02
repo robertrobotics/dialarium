@@ -1,0 +1,24 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Dialarium.Avalonia.Controls">
+  <controls:GaugeStrings x:Key="Dialarium.Gauge.Strings" />
+  <x:Double x:Key="Dialarium.Space.1">4</x:Double>
+  <x:Double x:Key="Dialarium.Space.2">8</x:Double>
+  <x:Double x:Key="Dialarium.Space.3">12</x:Double>
+  <x:Double x:Key="Dialarium.Space.4">16</x:Double>
+  <x:Double x:Key="Dialarium.Space.5">20</x:Double>
+  <x:Double x:Key="Dialarium.Space.6">24</x:Double>
+  <x:Double x:Key="Dialarium.Space.8">32</x:Double>
+  <x:Double x:Key="Dialarium.FontSize.Caption">12</x:Double>
+  <x:Double x:Key="Dialarium.FontSize.Body">14</x:Double>
+  <x:Double x:Key="Dialarium.FontSize.Section">16</x:Double>
+  <x:Double x:Key="Dialarium.FontSize.Heading">24</x:Double>
+  <x:Double x:Key="Dialarium.FontSize.Measurement">40</x:Double>
+  <x:Double x:Key="Dialarium.Input.MinHeight">36</x:Double>
+  <Thickness x:Key="Dialarium.Input.Padding">12,8</Thickness>
+  <Thickness x:Key="Dialarium.Border.Thickness">1</Thickness>
+  <Thickness x:Key="Dialarium.Focus.Thickness">2</Thickness>
+  <Thickness x:Key="Dialarium.Focus.Margin">-3</Thickness>
+  <x:Boolean x:Key="Dialarium.Motion.Reduced">False</x:Boolean>
+  <x:TimeSpan x:Key="Dialarium.Motion.Duration">0:0:0.120</x:TimeSpan>
+</ResourceDictionary>

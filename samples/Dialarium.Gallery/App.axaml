@@ -1,0 +1,10 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:Dialarium.Avalonia.Themes"
+             x:Class="Dialarium.Gallery.App"
+             RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <themes:DialariumTheme />
+  </Application.Styles>
+</Application>

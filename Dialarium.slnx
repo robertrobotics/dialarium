@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Dialarium.Benchmarks/Dialarium.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Dialarium.Gallery/Dialarium.Gallery.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Dialarium.Avalonia/Dialarium.Avalonia.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dialarium.Avalonia.Tests/Dialarium.Avalonia.Tests.csproj" />
+  </Folder>
+</Solution>
