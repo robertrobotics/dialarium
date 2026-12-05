@@ -34,6 +34,7 @@ public sealed class GaugeLook
     public LinearGaugeMovementMode LinearMovementMode { get; init; }
     public LinearGaugePointerStyle LinearPointerStyle { get; init; }
     public string? AutomotiveAccent { get; init; }
+    public bool AdaptiveAutomotiveAppearance { get; init; }
     public required IReadOnlyList<GaugeLookRange> Ranges { get; init; }
 
     /// <summary>Shared, read-only ranges for the look's thumbnail.</summary>
@@ -261,8 +262,8 @@ public sealed class GaugeLook
     internal static GaugeLook RoadSpeed { get; } = new()
     {
         Name = "Touring speed", Industry = "Automotive & mobility", Category = "Automotive",
-        Palette = DialariumPalette.Modern, AutomotiveAccent = "#FF843A46",
-        Summary = "A refined speed dial with a dark face, swept sector, and central digital reading.",
+        Palette = DialariumPalette.Modern, AutomotiveAccent = "#2A856FCA", AdaptiveAutomotiveAppearance = true,
+        Summary = "A clean speed dial with a translucent sweep and a prominent digital reading.",
         Label = "Road speed", Unit = "mph", Minimum = 0, Maximum = 160, Value = 55,
         StartAngle = 230, SweepAngle = 260, MajorTicks = 9, Format = "F0", Ranges = [],
     };

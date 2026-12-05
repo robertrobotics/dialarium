@@ -156,10 +156,6 @@ internal static class GaugeXaml
         {
             return null;
         }
-        if (property == RadialGauge.BackgroundProperty && value is ISolidColorBrush { Color.A: 0 })
-        {
-            return null;
-        }
         // The reading is always worth showing; other values only when they differ from the control default.
         if (property != GaugeBase.ValueProperty && Equals(value, (property.GetMetadata(gauge.GetType()) as IStyledPropertyMetadata)?.DefaultValue))
         {

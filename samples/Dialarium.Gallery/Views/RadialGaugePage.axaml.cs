@@ -121,9 +121,9 @@ public sealed partial class RadialGaugePage : UserControl
         gauge.ClearValue(RadialGauge.ValueStyleProperty);
         gauge.ClearValue(RadialGauge.ForegroundProperty);
         gauge.Background = Brushes.Transparent;
-        if (ViewModel.SelectedGaugeLook.AutomotiveAccent is { } accent)
+        if (ViewModel.SelectedGaugeLook.AutomotiveAccent is not null)
         {
-            GaugeEditing.ApplyAutomotiveAppearance(gauge, accent);
+            GaugeEditing.ApplyAutomotiveAppearance(gauge, ViewModel.SelectedGaugeLook);
         }
 
         foreach (var editor in this.GetLogicalDescendants().OfType<TextBox>())

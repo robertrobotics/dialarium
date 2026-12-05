@@ -989,12 +989,44 @@ public sealed class GalleryTests
             Assert.Equal("Road speed", gauge.Label);
             Assert.Equal(55, gauge.Value);
             Assert.Equal(RadialGaugeValueStyle.Sector, gauge.ValueStyle);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(gauge.Background).Color);
             page.UpdateXaml();
             Assert.Contains("ValueStyle=\"Sector\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+            Assert.Contains($"Background=\"#{Colors.Transparent.ToUInt32():X8}\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
             window.ViewModel.Palette = DialariumPalette.Classic;
             using var changed = window.CaptureRenderedFrame();
             Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
             Assert.Equal(DialariumPalette.Classic, Required<ListBox>(window, "PalettePicker").SelectedItem);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void TouringSpeedAdaptsToBrightnessAndPreservesCustomBrushes()
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.Brightness = GalleryBrightness.Light;
+        window.Show();
+        try
+        {
+            using var light = window.CaptureRenderedFrame();
+            var gauge = Required<RadialGauge>(Required<RadialGaugePage>(window, "RadialPage"), "LiveGauge");
+            var lightText = Assert.IsAssignableFrom<ISolidColorBrush>(gauge.Foreground).Color;
+            var lightTicks = Assert.IsAssignableFrom<ISolidColorBrush>(gauge.TickBrush).Color;
+            gauge.ValueBrush = Brush.Parse("#FF123456");
+            window.ViewModel.Brightness = GalleryBrightness.Dark;
+            using var dark = window.CaptureRenderedFrame();
+            Assert.NotEqual(lightText, Assert.IsAssignableFrom<ISolidColorBrush>(gauge.Foreground).Color);
+            Assert.NotEqual(lightTicks, Assert.IsAssignableFrom<ISolidColorBrush>(gauge.TickBrush).Color);
+            Assert.Equal(Color.Parse("#FF123456"), Assert.IsAssignableFrom<ISolidColorBrush>(gauge.ValueBrush).Color);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(gauge.Background).Color);
+            window.ViewModel.ResetGauge();
+            Assert.Equal(Color.Parse(GaugeLook.RoadSpeed.AutomotiveAccent!),
+                Assert.IsAssignableFrom<ISolidColorBrush>(gauge.ValueBrush).Color);
         }
         finally
         {
@@ -1228,6 +1260,20 @@ public sealed class GalleryTests
                 Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
                 Assert.Equal(look.Value, live.Value);
                 Assert.Equal(Color.Parse(look.AutomotiveAccent!), Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color);
+                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(preview.ValueBrush).Color);
+                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(preview.Background).Color);
+                if (look == GaugeLook.RoadSpeed)
+                {
+                    Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
+                    Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.TickBrush).Color,
+                        Assert.IsAssignableFrom<ISolidColorBrush>(preview.TickBrush).Color);
+                }
+                else
+                {
+                    Assert.Equal(Color.Parse("#FF10141B"), Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
+                }
                 page.UpdateXaml();
                 var source = window.ViewModel.ExampleSource;
                 Assert.Contains("ValueStyle=\"Sector\"", source, StringComparison.Ordinal);
@@ -1241,6 +1287,8 @@ public sealed class GalleryTests
                     Assert.IsAssignableFrom<ISolidColorBrush>(loaded.Background).Color);
                 Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color,
                     Assert.IsAssignableFrom<ISolidColorBrush>(loaded.ValueBrush).Color);
+                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.TrackBrush).Color,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(loaded.TrackBrush).Color);
                 FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-selected-cards-{brightness}".ToLowerInvariant());
                 Required<ScrollViewer>(window, "PageScroll").Offset = default;
                 FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-{look.Name.Replace(' ', '-')}-{brightness}".ToLowerInvariant());

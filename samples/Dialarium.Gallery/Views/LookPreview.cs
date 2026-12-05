@@ -97,9 +97,9 @@ public sealed class LookPreview : Border
                 radial.ClearValue(RadialGauge.ForegroundProperty);
                 radial.StartAngle = look.StartAngle;
                 radial.SweepAngle = look.SweepAngle;
-                if (look.AutomotiveAccent is { } accent)
+                if (look.AutomotiveAccent is not null)
                 {
-                    GaugeEditing.ApplyAutomotiveAppearance(radial, accent);
+                    GaugeEditing.ApplyAutomotiveAppearance(radial, look);
                 }
 
                 radial.ShowTickLabels = look.AutomotiveAccent is not null;

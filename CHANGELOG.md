@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Refined the default Touring speed dial with a transparent, theme-adaptive face.
 - Added bindable, templatable extra readout content to both gauges and a
   plain-text editor with XAML export in the gallery.
 - Added airspeed tape, battery charge, reversed tank depth, and servo position
