@@ -67,6 +67,17 @@ omits the duplicate terminal tick/label at the shared minimum/maximum position.
 `ShowNeedle`, `ShowValue`, `ShowTickLabels`, unit,
 typography, brushes, and dimensions are independently configurable.
 
+`ValueStyle` defaults to `Arc`. Set it to `Sector` for an annular fill beneath
+the scale ticks and labels; the center stays clear and the endpoint marker is
+omitted. The sector uses `EffectiveValueBrush`, follows the same signed sweep,
+quality rules, and optional animation as the arc, and works independently of
+`ShowNeedle`.
+
+```xml
+<controls:RadialGauge Label="Road speed" Unit="mph" Minimum="0" Maximum="160"
+    Value="{Binding Speed}" FormatString="F0" ValueStyle="Sector" />
+```
+
 The needle is a **constant-length peripheral pointer**, not a full line hidden
 behind a rectangular value label. Both endpoints rotate about the same center.
 Its visible length does not change with orientation or the center readout's
@@ -105,6 +116,36 @@ timers, dispatch background work, or integrate communication protocols.
 
 ## Customization and accessibility
 
+### Additional readout content
+
+Both gauges accept optional `ReadoutContent` below the number and unit. Set a
+string, bind a value and supply `ReadoutContentTemplate`, or place Avalonia
+controls there for fully styled, bound text:
+
+```xml
+<controls:RadialGauge Label="Pressure" Unit="bar" Value="{Binding Pressure}"
+                      AutomationProperties.HelpText="{Binding TargetSummary}">
+    <controls:RadialGauge.ReadoutContent>
+        <StackPanel Spacing="2">
+            <TextBlock Text="{Binding TargetSummary}" FontSize="11" TextAlignment="Center" />
+            <TextBlock Text="{Binding EquipmentName}" FontSize="10" TextAlignment="Center" />
+        </StackPanel>
+    </controls:RadialGauge.ReadoutContent>
+</controls:RadialGauge>
+```
+
+Content inherits the gauge's data context. For a data object, define an Avalonia
+`IDataTemplate` in `ReadoutContentTemplate`; its data context is that object.
+The default readout and status remain intact. `ShowValue="False"` hides the
+additional content together with the value and unit. Content is noninteractive;
+keep it compact and give the gauge enough space, particularly on radial dials.
+The built-in gallery lets you try and export a plain-text note on the Style tab.
+
+String content is included in the gauge's automation help text. Custom controls
+and data templates are not exposed as separate automation children: provide an
+equivalent `AutomationProperties.HelpText` for their important information.
+This API uses Avalonia XAML; native WPF controls are not currently shipped.
+
 Override styled brushes (`ValueBrush`, `NeedleBrush`, `TickBrush`, range/state
 brushes), native font/background/border/padding properties, or the
 `Dialarium.Instrument.*` resources. Local property values survive theme changes.
@@ -112,7 +153,7 @@ Set `Strings` to a `GaugeStrings` record for localized state/configuration
 messages, or replace `Dialarium.Gauge.Strings` at the desired resource scope.
 
 `ValueColoring` (`None` by default, `Arc`, `Readout`, or `All`) makes the
-value arc/marker and/or the readout text follow the active range's color: the
+value arc/marker or sector and/or the readout text follow the active range's color: the
 range's own `Brush`, otherwise its severity brush. Outside every range, and for
 missing or Bad readings, they fall back to `ValueBrush` and `Foreground`.
 The resolved colors are exposed as read-only `EffectiveValueBrush` and
@@ -138,12 +179,13 @@ The playground exposes all Dialarium-specific writable gauge properties
 
 - **Reading:** scenarios, raw value, quality, and both scale bounds.
 - **Appearance:** numeric sweep magnitude and direction, start angle, major
-  ticks, unit, freely editable number format, display options, animation
+  ticks, unit, freely editable number format, arc/sector presentation, display options, animation
   duration, easing, and reduced motion.
 - **Labels & ticks:** label, minor ticks, tick-label visibility/format,
   culture selection, and status-message presets (`Strings`).
 - **Threshold ranges:** add/remove intervals; edit endpoints, label,
-  severity, and optional brush. The preview legend follows these edits.
+  severity, and optional brush. The compact preview legend follows these edits,
+  showing the configured bounds and actual band colors; it hides when empty.
 - **Dimensions & typography:** all eight gauge-specific dimension/font sizes.
 - **Colors:** all eight gauge-specific brushes, using named colors or
   `#AARRGGBB`. Invalid input shows validation feedback and preserves the last
@@ -151,6 +193,14 @@ The playground exposes all Dialarium-specific writable gauge properties
   stroke colors hide the stroke.
 
 Manual value editing pauses the local signal and switches to Custom.
+Use **Browse by industry** beside the look cards to filter presets without
+changing the current instrument. The category switch supports keyboard use,
+adapts to compact windows, and respects reduced motion.
+The Automotive category includes radial-only Touring speed and Sport tachometer
+examples with dark faces and animated sectors; these are illustrative displays,
+not certified vehicle instruments. Touring speed is the initial radial look.
+The header's icon switches select the design family and system/light/dark
+appearance, with keyboard navigation and reduced-motion-aware transitions.
 The numeric editor preserves out-of-range readings; the finite slider's
 clamped thumb position never writes back into those readings. Scenarios
 use the edited bounds/ranges; selecting Custom preserves the current value.

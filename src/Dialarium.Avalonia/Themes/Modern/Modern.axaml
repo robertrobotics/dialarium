@@ -4,6 +4,7 @@
                     xmlns:primitives="using:Dialarium.Avalonia.Primitives">
   <ResourceDictionary.MergedDictionaries>
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -56,6 +57,9 @@
                       OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
                   <TextBlock Text="{TemplateBinding Unit}" TextAlignment="Center" FontSize="12"
                              Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                  <ContentPresenter x:Name="PART_ReadoutContent" Content="{TemplateBinding ReadoutContent}"
+                      ContentTemplate="{TemplateBinding ReadoutContentTemplate}" IsVisible="{TemplateBinding HasReadoutContent}"
+                      HorizontalContentAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" IsHitTestVisible="False" />
                 </StackPanel>
               </Border>
             </primitives:RadialGaugePresenter>
@@ -66,6 +70,8 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.LinearGauge" TargetType="controls:LinearGauge"
+                BasedOn="{StaticResource Dialarium.ControlTheme.LinearGauge.Base}" />
   <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">
     <Setter Property="Template">
       <ControlTemplate>

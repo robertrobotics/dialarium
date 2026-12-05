@@ -134,7 +134,8 @@ The library groups each control's implementation by feature rather than by
 technical role. For example, [Controls/RadialGauge](../src/Dialarium.Avalonia/Controls/RadialGauge)
 contains the control, its presenter, and its rendering implementation. Place
 future control-specific code in its own control folder, with role-specific
-subfolders when useful.
+subfolders when useful. [Controls/LinearGauge](../src/Dialarium.Avalonia/Controls/LinearGauge)
+follows the same organization for oriented scale and value rendering.
 
 [Controls/Shared](../src/Dialarium.Avalonia/Controls/Shared) contains the
 common gauge contract. Shared measurement logic, reusable primitives, and
@@ -142,6 +143,12 @@ automation remain in their respective top-level folders. Promote implementation
 to shared infrastructure when it is actually reused, not in anticipation of a
 future control. Themes remain grouped by design family under
 [Themes](../src/Dialarium.Avalonia/Themes).
+
+`InstrumentGaugeBase` shares styled instrument dimensions, brushes, and range
+color resolution between radial and linear gauges. `GaugeValueLayer` shares
+visual interpolation and retargeting; each control retains its own geometry
+and static scale cache. The shared instrument theme provides default resources
+and status styles, with control-specific templates and family refinements.
 
 Folders organize source code; they do not define the public API namespaces.
 Keep existing public namespaces stable when moving files.

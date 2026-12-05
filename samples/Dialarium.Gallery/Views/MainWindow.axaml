@@ -3,6 +3,7 @@
         xmlns:vm="using:Dialarium.Gallery.ViewModels"
         xmlns:views="using:Dialarium.Gallery.Views"
         xmlns:controls="using:Dialarium.Avalonia.Controls"
+        xmlns:themes="using:Dialarium.Avalonia.Themes"
         xmlns:chrome="using:Avalonia.Controls.Chrome"
         x:Class="Dialarium.Gallery.Views.MainWindow"
         x:DataType="vm:GalleryViewModel"
@@ -27,11 +28,19 @@
         <Border x:Name="SidebarDragArea" Margin="-16,-24,-16,0" Background="Transparent"
                 chrome:WindowDecorationProperties.ElementRole="TitleBar" />
         <StackPanel Orientation="Horizontal" Spacing="12" Margin="8,0,0,24" IsHitTestVisible="False">
-          <Border Width="40" Height="40" CornerRadius="12" Background="{DynamicResource Gallery.AccentSurface}">
-            <Path Width="22" Height="22" Stretch="Uniform"
-                  Stroke="{DynamicResource Gallery.Accent}" StrokeThickness="2"
-                  Data="M 4,25 A 14,14 0 1 1 28,25 M 16,18 L 24,8 M 9,27 L 23,27" />
-          </Border>
+          <Viewbox x:Name="ApplicationMark" Width="40" Height="40">
+            <Canvas Width="256" Height="256">
+              <Border Canvas.Left="8" Canvas.Top="8" Width="240" Height="240" CornerRadius="60"
+                      Background="{DynamicResource Gallery.AccentSurface}" />
+              <Path Data="M 71.431 182.569 A 80 80 0 1 1 184.569 182.569" Stroke="{DynamicResource Gallery.Accent}"
+                    Opacity="0.35" StrokeThickness="16" StrokeLineCap="Round" />
+              <Path Data="M 71.431 182.569 A 80 80 0 0 1 179.423 64.716" Stroke="{DynamicResource Gallery.Accent}"
+                    StrokeThickness="16" StrokeLineCap="Round" />
+              <Path Data="M 128 126 L 165 80" Stroke="{DynamicResource Gallery.Text}" StrokeThickness="12" StrokeLineCap="Round" />
+              <Ellipse Canvas.Left="115" Canvas.Top="113" Width="26" Height="26" Fill="{DynamicResource Gallery.Accent}" />
+              <Path Data="M 100 195 L 156 195" Stroke="{DynamicResource Gallery.Accent}" StrokeThickness="9" StrokeLineCap="Round" />
+            </Canvas>
+          </Viewbox>
           <StackPanel Spacing="2" VerticalAlignment="Center">
             <TextBlock Text="dialarium" FontSize="21" FontWeight="SemiBold" LetterSpacing="-0.6" />
             <TextBlock Text="Engineering controls" Classes="muted" FontSize="11" />
@@ -85,8 +94,8 @@
         </Panel>
         <Border Grid.Row="3" Classes="inset" Margin="0,16,0,0">
           <StackPanel Spacing="8">
-            <TextBlock Text="1 OF 6 INSTRUMENTS LIVE" Classes="eyebrow" />
-            <ProgressBar Minimum="0" Maximum="6" Value="1" Height="4" MinHeight="4" CornerRadius="2"
+            <TextBlock Text="2 OF 6 INSTRUMENTS LIVE" Classes="eyebrow" />
+            <ProgressBar Minimum="0" Maximum="6" Value="2" Height="4" MinHeight="4" CornerRadius="2"
                          Foreground="{DynamicResource Gallery.Accent}" Background="{DynamicResource Gallery.Border}"
                          AutomationProperties.Name="Instruments available" />
             <TextBlock Text="Each instrument ships complete: three themes, accessibility, tests, and docs."
@@ -101,7 +110,7 @@
               Background="Transparent" Padding="28,14"
               chrome:WindowDecorationProperties.ElementRole="TitleBar">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
-          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsHitTestVisible="False">
+          <StackPanel x:Name="Breadcrumbs" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsHitTestVisible="False">
             <TextBlock x:Name="BreadcrumbTrail" Text="{Binding BreadcrumbTrail}" Classes="muted" FontSize="12"
                        VerticalAlignment="Center" />
             <TextBlock Text="/" Classes="muted" FontSize="12" VerticalAlignment="Center" />
@@ -119,18 +128,39 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <TextBlock Text="Theme" Classes="field-label" />
-            <ComboBox x:Name="PalettePicker" Width="124" chrome:WindowDecorationProperties.ElementRole="User"
-                      ItemsSource="{Binding Palettes}" SelectedItem="{Binding Palette, Mode=TwoWay}"
-                      AutomationProperties.Name="Design family" />
+            <Border Classes="appearance-switch" chrome:WindowDecorationProperties.ElementRole="User">
+              <ListBox x:Name="PalettePicker" Classes="appearance-options" Classes.motion="{Binding !ReducedMotion}"
+                       chrome:WindowDecorationProperties.ElementRole="User"
+                       ItemsSource="{Binding Palettes}" SelectedItem="{Binding Palette, Mode=OneWay}"
+                       SelectionChanged="OnPaletteChanged" ContainerPrepared="OnAppearanceContainerPrepared"
+                       AutomationProperties.Name="Design family">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="themes:DialariumPalette">
+                    <Path Classes="appearance-icon" Data="{Binding Converter={x:Static views:MainWindow.PaletteIcon}}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
           </StackPanel>
-          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8">
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <TextBlock Text="Mode" Classes="field-label" />
-            <ComboBox x:Name="BrightnessPicker" Width="100" chrome:WindowDecorationProperties.ElementRole="User"
-                      ItemsSource="{Binding BrightnessOptions}"
-                      SelectedItem="{Binding Brightness, Mode=TwoWay}"
-                      AutomationProperties.Name="Light or dark appearance" />
+            <Border Classes="appearance-switch" chrome:WindowDecorationProperties.ElementRole="User">
+              <ListBox x:Name="BrightnessPicker" Classes="appearance-options" Classes.motion="{Binding !ReducedMotion}"
+                       chrome:WindowDecorationProperties.ElementRole="User"
+                       ItemsSource="{Binding BrightnessOptions}" SelectedItem="{Binding Brightness, Mode=OneWay}"
+                       SelectionChanged="OnBrightnessChanged" ContainerPrepared="OnAppearanceContainerPrepared"
+                       AutomationProperties.Name="Light or dark appearance">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:GalleryBrightness">
+                    <Path Classes="appearance-icon" Data="{Binding Converter={x:Static views:MainWindow.BrightnessIcon}}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Border>
           </StackPanel>
           <StackPanel x:Name="WindowButtons" Grid.Column="4" Orientation="Horizontal" Spacing="2"
                       Margin="8,-6,-16,-6" VerticalAlignment="Center">
@@ -169,7 +199,7 @@
                   <TextBlock Text="MEET YOUR FIRST INSTRUMENT" Classes="eyebrow" />
                   <TextBlock Text="A clearer view&#10;of every value." FontSize="34" FontWeight="SemiBold"
                              LetterSpacing="-1" TextWrapping="Wrap" LineHeight="40" />
-                  <TextBlock Text="RadialGauge brings your measurements into focus. Precise scales, meaningful thresholds, eight industry looks, and three distinct visual characters."
+                  <TextBlock Text="RadialGauge brings your measurements into focus. Precise scales, meaningful thresholds, industry looks, and three distinct visual characters."
                              Classes="muted" FontSize="13" LineHeight="21" />
                   <Button x:Name="OpenPlaygroundButton" Content="Open the playground" Classes="gallery-primary"
                           HorizontalAlignment="Left" Click="OnOpenPlayground" />
@@ -221,10 +251,11 @@
           </StackPanel>
 
           <views:RadialGaugePage x:Name="RadialPage" IsVisible="{Binding IsRadialGauge}" />
+          <views:LinearGaugePage x:Name="LinearPage" IsVisible="{Binding IsLinearGauge}" />
 
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="DIALARIUM" Classes="eyebrow" />
-            <TextBlock Grid.Column="1" Text="Phase 3 / RadialGauge preview" Classes="dialarium-caption" />
+            <TextBlock Grid.Column="1" Text="Measurement instruments preview" Classes="dialarium-caption" />
           </Grid>
         </StackPanel>
       </ScrollViewer>

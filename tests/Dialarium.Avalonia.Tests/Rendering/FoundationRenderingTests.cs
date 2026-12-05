@@ -158,7 +158,7 @@ public sealed class FoundationRenderingTests
         }
     }
 
-    private static void CaptureReviewFrame(MainWindow window, string name)
+    internal static void CaptureReviewFrame(MainWindow window, string name)
     {
         using var frame = window.CaptureRenderedFrame();
         Assert.NotNull(frame);

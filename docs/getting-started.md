@@ -51,17 +51,19 @@ The gallery works without services, hardware, a database, or network access.
 Instruments are grouped in the sidebar (Instrumentation, Status, Input);
 press Cmd+K (macOS) or Ctrl+K to search them, Enter to open the first match,
 and Escape to clear. **Home** shows the instrument catalogue. In the
-RadialGauge playground, start from one of the industry **looks** (process
+RadialGauge or LinearGauge playground, start from one of the industry **looks** (process
 plant, power grid, motorsport, laboratory, and more): each applies a theme,
 scale, thresholds, and a typical reading in one click. Then fine-tune in the
 inspector: **Reading** covers scenario, value, quality, and motion; **Scale**
-covers range, angles, ticks, and threshold ranges; **Style** covers text,
+covers range, angles (radial) or orientation/direction (linear), ticks, and
+threshold ranges; **Style** covers text,
 elements, dimensions, and colors. Reset returns to the active look.
 
 **Play** starts a deterministic local 20 Hz signal. **Step** pauses and advances
 one sample. Editing the manual value or selecting a scenario pauses playback.
-**Reset** restores the instrument configuration. Playback stops when leaving
-the instrument page or closing the window; controls themselves own no timers.
+**Reset** restores the instrument configuration. The two playgrounds share
+configuration and playback. Playback pauses on Home and stops when closing
+the window; controls themselves own no timers.
 
 The shell collapses navigation and stacks the inspector below the specimen at
 narrow widths. Theme family and system/light/dark appearance are independent.

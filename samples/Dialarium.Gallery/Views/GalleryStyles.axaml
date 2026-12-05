@@ -143,6 +143,30 @@
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="Padding" Value="14" />
   </Style>
+  <Style Selector="Border.range-legend">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="12,10,4,4" />
+  </Style>
+  <Style Selector="Border.range-legend-item">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Card}" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="8,6" />
+  </Style>
+  <Style Selector="TextBlock.range-legend-title">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="0.8" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.range-legend-name">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
     <Setter Property="TextWrapping" Value="Wrap" />
@@ -184,6 +208,119 @@
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Border.category-sidebar">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="ListBox.look-categories">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Border.appearance-switch">
+    <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="11" />
+    <Setter Property="Padding" Value="3" />
+  </Style>
+  <Style Selector="ListBox.appearance-options">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="Padding" Value="7" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.appearance-options.motion ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.2" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.appearance-options ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem:selected">
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Path.appearance-icon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="Stroke" Value="{Binding $parent[ListBoxItem].Foreground}" />
+    <Setter Property="StrokeThickness" Value="1.7" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+    <Setter Property="Opacity" Value="0.7" />
+  </Style>
+  <Style Selector="ListBox.appearance-options.motion Path.appearance-icon">
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.2" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.appearance-options ListBoxItem:selected Path.appearance-icon, ListBox.appearance-options ListBoxItem:pointerover Path.appearance-icon">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="ListBox.look-categories ListBoxItem">
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="ListBox.look-categories ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Muted}" />
+  </Style>
+  <Style Selector="ListBox.look-categories.motion ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.18" />
+        <BrushTransition Property="Foreground" Duration="0:0:0.18" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.look-categories ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.InputHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Text}" />
+  </Style>
+  <Style Selector="ListBox.look-categories ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.look-categories ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Gallery.AccentSurface}" />
+    <Setter Property="Foreground" Value="{DynamicResource Gallery.Accent}" />
+  </Style>
+  <Style Selector="ListBox.look-categories ListBoxItem:selected">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ListBox.look-categories ListBoxItem:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Accent}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.category-count">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Opacity" Value="0.8" />
   </Style>
   <Style Selector="ListBox.navigation ListBoxItem">
     <Setter Property="MinHeight" Value="38" />

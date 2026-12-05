@@ -21,14 +21,15 @@ public static class GaugeEditing
             Normal = "Operating", Warning = "[!] High", Critical = "[X] Limit" },
     ];
     public static IReadOnlyList<ThresholdSeverity> Severities { get; } = Enum.GetValues<ThresholdSeverity>();
+    public static IReadOnlyList<RadialGaugeValueStyle> RadialValueStyles { get; } = Enum.GetValues<RadialGaugeValueStyle>();
     public static FuncValueConverter<CultureInfo, string> CultureLabel { get; } =
         new(culture => culture is null ? string.Empty : culture.Name.Length == 0 ? "Invariant" : culture.Name);
     public static FuncValueConverter<GaugeValueColoring, string> ValueColoringLabel { get; } = new(coloring => coloring switch
     {
         GaugeValueColoring.None => "Fixed accent color",
-        GaugeValueColoring.Arc => "Arc follows range",
+        GaugeValueColoring.Arc => "Fill follows range",
         GaugeValueColoring.Readout => "Readout follows range",
-        GaugeValueColoring.All => "Arc and readout follow range",
+        GaugeValueColoring.All => "Fill and readout follow range",
         _ => coloring.ToString(),
     });
     public static FuncValueConverter<int, bool> CanAddRange { get; } = new(count => count < 256);
@@ -38,13 +39,48 @@ public static class GaugeEditing
     [
         GaugeBase.MinorTickCountProperty, GaugeBase.ShowTickLabelsProperty,
         GaugeBase.TickLabelFormatProperty, GaugeBase.CultureProperty, GaugeBase.StringsProperty,
-        RadialGauge.TrackThicknessProperty, RadialGauge.RangeThicknessProperty, RadialGauge.MajorTickLengthProperty,
-        RadialGauge.MinorTickLengthProperty, RadialGauge.TickThicknessProperty, RadialGauge.NeedleThicknessProperty,
-        RadialGauge.ValueFontSizeProperty, RadialGauge.TickFontSizeProperty,
-        RadialGauge.TrackBrushProperty, RadialGauge.ValueBrushProperty, RadialGauge.NeedleBrushProperty,
-        RadialGauge.TickBrushProperty, RadialGauge.NormalRangeBrushProperty, RadialGauge.WarningRangeBrushProperty,
-        RadialGauge.CriticalRangeBrushProperty, RadialGauge.StateBrushProperty,
+        InstrumentGaugeBase.TrackThicknessProperty, InstrumentGaugeBase.RangeThicknessProperty, InstrumentGaugeBase.MajorTickLengthProperty,
+        InstrumentGaugeBase.MinorTickLengthProperty, InstrumentGaugeBase.TickThicknessProperty, InstrumentGaugeBase.NeedleThicknessProperty,
+        InstrumentGaugeBase.ValueFontSizeProperty, InstrumentGaugeBase.TickFontSizeProperty,
+        InstrumentGaugeBase.TrackBrushProperty, InstrumentGaugeBase.ValueBrushProperty, InstrumentGaugeBase.NeedleBrushProperty,
+        InstrumentGaugeBase.TickBrushProperty, InstrumentGaugeBase.NormalRangeBrushProperty, InstrumentGaugeBase.WarningRangeBrushProperty,
+        InstrumentGaugeBase.CriticalRangeBrushProperty, InstrumentGaugeBase.StateBrushProperty,
     ];
+
+    internal static void ApplyHeadingAppearance(LinearGauge gauge)
+    {
+        gauge.MinorTickCount = 2;
+        gauge.TickLabelFormat = "000";
+        gauge.TrackThickness = 1;
+        gauge.RangeThickness = 0;
+        gauge.MajorTickLength = 12;
+        gauge.MinorTickLength = 5;
+        gauge.NeedleThickness = 2;
+        gauge.ValueFontSize = 44;
+        gauge.Bind(InstrumentGaugeBase.NeedleBrushProperty, gauge.GetObservable(InstrumentGaugeBase.ValueBrushProperty));
+    }
+
+    internal static void ApplyAutomotiveAppearance(RadialGauge gauge, string accent)
+    {
+        gauge.ValueStyle = RadialGaugeValueStyle.Sector;
+        gauge.Background = Brush.Parse("#FF10141B");
+        gauge.Foreground = Brush.Parse("#FFF5F7FA");
+        gauge.TickBrush = Brush.Parse("#FFE8EDF2");
+        gauge.TrackBrush = Brush.Parse("#FF66717B");
+        gauge.NeedleBrush = Brush.Parse("#FFFFFFFF");
+        gauge.ValueBrush = Brush.Parse(accent);
+        gauge.StateBrush = Brush.Parse("#FFB6C2CC");
+        gauge.CriticalRangeBrush = Brush.Parse("#FFFF5360");
+        gauge.TrackThickness = 2;
+        gauge.RangeThickness = 3;
+        gauge.MajorTickLength = 12;
+        gauge.MinorTickLength = 5;
+        gauge.TickThickness = 1.5;
+        gauge.NeedleThickness = 2;
+        gauge.MinorTickCount = 3;
+        gauge.TickFontSize = 14;
+        gauge.ValueFontSize = 64;
+    }
 
     private sealed class BrushTextConverter : IValueConverter
     {

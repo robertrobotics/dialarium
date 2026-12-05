@@ -1,0 +1,290 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             xmlns:controls="using:Dialarium.Avalonia.Controls"
+             xmlns:views="using:Dialarium.Gallery.Views"
+             x:Class="Dialarium.Gallery.Views.LinearGaugePage"
+             x:DataType="vm:GalleryViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.heading-deck">
+      <Setter Property="Background" Value="{DynamicResource Gallery.Inset}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Gallery.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="20">
+    <Grid x:Name="GaugeLayout" ColumnDefinitions="*,328" ColumnSpacing="20">
+      <Border Classes="gallery-card" Background="{DynamicResource Gallery.Stage}" VerticalAlignment="Top">
+        <StackPanel Spacing="20">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="6">
+              <TextBlock Text="LIVE PREVIEW" Classes="eyebrow" />
+              <TextBlock Text="Instrument preview" Classes="section-title" />
+            </StackPanel>
+            <Button x:Name="LookBadge" Grid.Column="1" Classes="look-badge" VerticalAlignment="Center" Click="OnShowLooks"
+                    ToolTip.Tip="Browse industry looks" AutomationProperties.Name="Current linear look, browse looks">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="Look" Opacity="0.7" />
+                <TextBlock Text="{Binding LookBadgeText}" FontWeight="SemiBold" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Border x:Name="InstrumentDeck" Classes.heading-deck="{Binding LinearMovementMode, Converter={x:Static views:LinearGaugePage.IsMovingScale}}"
+                  MaxWidth="{Binding LinearOrientation, Converter={x:Static views:LinearGaugePage.DeckWidth}}">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding SelectedGaugeLook.IsCyclic}">
+                <TextBlock Text="HEADING TAPE" Classes="eyebrow" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="1" Classes="pill live">
+                  <TextBlock x:Name="HeadingCompassPoint"
+                             Text="{Binding #LiveGauge.EffectiveValue, Converter={x:Static views:LinearGaugePage.CompassPoint}}" />
+                </Border>
+              </Grid>
+              <controls:LinearGauge x:Name="LiveGauge" Label="{Binding GaugeLabel}"
+                  Background="Transparent" BorderThickness="0" Padding="4"
+                  Minimum="{Binding GaugeMinimum}" Maximum="{Binding GaugeMaximum}" Value="{Binding GaugeReading}"
+                  Unit="{Binding GaugeUnit}" ReadoutContent="{Binding GaugeReadoutNote}" Quality="{Binding GaugeQuality}" FormatString="{Binding GaugeFormat}"
+                  Ranges="{Binding GaugeRanges}" Orientation="{Binding LinearOrientation}"
+                  IsDirectionReversed="{Binding LinearDirectionReversed}" MajorTickCount="{Binding GaugeMajorTicks}"
+                  MovementMode="{Binding LinearMovementMode}" PointerStyle="{Binding LinearPointerStyle}"
+                  IsCyclic="{Binding LinearIsCyclic}"
+                  ShowNeedle="{Binding GaugeShowNeedle}" ShowValue="{Binding GaugeShowValue}"
+                  ValueColoring="{Binding GaugeValueColoring}" IsAnimationEnabled="{Binding GaugeAnimate}"
+                  AnimationDuration="{Binding GaugeAnimationDuration}" AnimationEasing="{Binding GaugeAnimationEasing}"
+                  AutomationProperties.Name="Live linear gauge preview">
+                <controls:LinearGauge.Resources>
+                  <BoxShadows x:Key="Dialarium.Surface.Shadow">none</BoxShadows>
+                </controls:LinearGauge.Resources>
+              </controls:LinearGauge>
+            </StackPanel>
+          </Border>
+          <views:RangeLegend x:Name="GaugeRangeLegend" Gauge="{Binding #LiveGauge}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button x:Name="GaugePlayButton" Classes="gallery-primary" Content="{Binding GaugePlaybackText}" Click="OnPlay" />
+            <Button Classes="gallery-secondary" Content="Step" Click="OnStep" />
+            <Button x:Name="GaugeMotionButton" Classes="gallery-secondary" Content="Preview motion" Click="OnPreviewMotion"
+                    IsEnabled="{Binding !ReducedMotion}" />
+          </StackPanel>
+          <TextBlock Text="{Binding GaugeSimulationPosition}" Classes="muted" FontSize="11" />
+        </StackPanel>
+      </Border>
+      <Border x:Name="GaugeInspector" Grid.Column="1" Classes="gallery-card" VerticalAlignment="Top">
+        <StackPanel Spacing="18">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Properties" Classes="section-title" />
+            <Button x:Name="GaugeResetButton" Grid.Column="1" Classes="gallery-secondary" Content="Reset" Click="OnReset" />
+          </Grid>
+          <TabControl x:Name="InspectorTabs" Theme="{DynamicResource Gallery.SegmentedTabs}">
+            <TabControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="3" /></ItemsPanelTemplate></TabControl.ItemsPanel>
+            <TabItem Header="Reading">
+              <ScrollViewer Classes="inspector-scroll">
+                <StackPanel Classes="inspector-body">
+                  <TextBlock Text="Scenario" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding GaugeScenarios}" SelectedItem="{Binding GaugeScenario, Mode=TwoWay}"
+                            AutomationProperties.Name="Linear reading scenario">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:GaugeScenario">
+                        <TextBlock Text="{Binding Converter={x:Static views:RadialGaugePage.ScenarioLabel}}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Text="Raw value" Classes="field-label" />
+                  <NumericUpDown x:Name="GaugeValueEditor" Increment="0.1" FormatString="F1"
+                                 Value="{Binding GaugeValue, Mode=TwoWay}" AutomationProperties.Name="Manual linear gauge value" />
+                  <Slider Minimum="{Binding GaugeEditorMinimum}" Maximum="{Binding GaugeEditorMaximum}"
+                          Value="{Binding GaugeSliderValue, Mode=TwoWay}" AutomationProperties.Name="Raw linear gauge value" />
+                  <TextBlock Text="Measurement quality" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding GaugeQuality, Mode=TwoWay}"
+                            AutomationProperties.Name="Linear gauge quality" />
+                  <Border Classes="inset">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="{Binding #LiveGauge.FormattedValue}" FontSize="24" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding #LiveGauge.StatusText}" Classes="muted" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Border>
+                  <CheckBox Content="Animate pointer and bar" IsChecked="{Binding GaugeAnimate, Mode=TwoWay}" IsEnabled="{Binding !ReducedMotion}" />
+                  <TextBlock Text="Duration (ms)" Classes="field-label" />
+                  <NumericUpDown Minimum="0" Maximum="1000" Increment="50" Value="{Binding GaugeAnimationMilliseconds, Mode=TwoWay}"
+                                 IsEnabled="{Binding !ReducedMotion}" AutomationProperties.Name="Linear animation duration" />
+                  <ComboBox ItemsSource="{Binding AnimationEasings}" SelectedItem="{Binding GaugeAnimationEasing, Mode=TwoWay}"
+                            IsEnabled="{Binding !ReducedMotion}" AutomationProperties.Name="Linear animation easing" />
+                  <CheckBox Content="Reduced motion" IsChecked="{Binding ReducedMotion, Mode=TwoWay}" />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Scale">
+              <ScrollViewer Classes="inspector-scroll">
+                <StackPanel Classes="inspector-body">
+                  <TextBlock Text="Movement" Classes="field-label" />
+                  <ComboBox x:Name="GaugeMovementModeEditor" ItemsSource="{Binding LinearMovementModes}"
+                            SelectedItem="{Binding LinearMovementMode, Mode=TwoWay}" AutomationProperties.Name="Linear movement mode">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="controls:LinearGaugeMovementMode">
+                        <TextBlock Text="{Binding Converter={x:Static views:LinearGaugePage.MovementLabel}}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Text="Moving scale keeps the pointer centered while the ticks, labels, and threshold bands slide beneath it."
+                             Classes="hint" />
+                  <CheckBox x:Name="GaugeCyclicEditor" Content="Cyclic / closed-loop scale" IsChecked="{Binding LinearIsCyclic, Mode=TwoWay}" />
+                  <TextBlock Text="Wraps at the bounds instead of stopping. Try Navigation heading below: Play or Step through 360 back to 0."
+                             Classes="hint" />
+                  <TextBlock Text="Orientation" Classes="field-label" />
+                  <ComboBox x:Name="GaugeOrientationEditor" ItemsSource="{Binding Orientations}"
+                            SelectedItem="{Binding LinearOrientation, Mode=TwoWay}" AutomationProperties.Name="Linear scale orientation" />
+                  <CheckBox x:Name="GaugeDirectionEditor" Content="Reverse direction" IsChecked="{Binding LinearDirectionReversed, Mode=TwoWay}" />
+                  <TextBlock Text="Horizontal increases rightward; vertical increases upward." Classes="hint" />
+                  <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <StackPanel Spacing="6">
+                      <TextBlock Text="Minimum" Classes="field-label" />
+                      <NumericUpDown x:Name="GaugeMinimumEditor" Value="{Binding GaugeMinimum, Mode=TwoWay}" AutomationProperties.Name="Linear minimum" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="6">
+                      <TextBlock Text="Maximum" Classes="field-label" />
+                      <NumericUpDown x:Name="GaugeMaximumEditor" Value="{Binding GaugeMaximum, Mode=TwoWay}" AutomationProperties.Name="Linear maximum" />
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock Text="Major ticks" Classes="field-label" />
+                  <NumericUpDown Minimum="2" Maximum="101" Value="{Binding GaugeMajorTicks, Mode=TwoWay}" AutomationProperties.Name="Linear major ticks" />
+                  <TextBlock Text="Minor ticks per interval" Classes="field-label" />
+                  <NumericUpDown Minimum="0" Maximum="10" Value="{Binding #LiveGauge.MinorTickCount, Mode=TwoWay}" AutomationProperties.Name="Linear minor ticks" />
+                  <CheckBox Content="Show tick labels" IsChecked="{Binding #LiveGauge.ShowTickLabels, Mode=TwoWay}" />
+                  <TextBlock Text="Tick label format" Classes="field-label" />
+                  <TextBox Text="{Binding #LiveGauge.TickLabelFormat, Mode=TwoWay}" AutomationProperties.Name="Linear tick format" />
+                  <Expander Header="Threshold ranges">
+                    <StackPanel Spacing="8">
+                      <ItemsControl ItemsSource="{Binding GaugeRanges}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="controls:GaugeRange">
+                            <Border Classes="inset" Margin="0,4">
+                              <StackPanel Spacing="6">
+                                <TextBox Text="{Binding Label, Mode=TwoWay}" AutomationProperties.Name="Range label" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                  <NumericUpDown Value="{Binding From, Mode=TwoWay}" AutomationProperties.Name="Range start" />
+                                  <NumericUpDown Grid.Column="1" Value="{Binding To, Mode=TwoWay}" AutomationProperties.Name="Range end" />
+                                </Grid>
+                                <ComboBox ItemsSource="{x:Static views:GaugeEditing.Severities}" SelectedItem="{Binding Severity, Mode=TwoWay}"
+                                          AutomationProperties.Name="Range severity" />
+                                <TextBox Text="{Binding Brush, Mode=TwoWay, Converter={x:Static views:GaugeEditing.BrushText}}"
+                                         PlaceholderText="Color (optional)" AutomationProperties.Name="Range color" />
+                                <Button Content="Remove" Classes="gallery-secondary" Click="OnRemoveRange" />
+                              </StackPanel>
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <Button Content="Add range" Classes="gallery-secondary" Click="OnAddRange"
+                              IsEnabled="{Binding GaugeRanges.Count, Converter={x:Static views:GaugeEditing.CanAddRange}}" />
+                    </StackPanel>
+                  </Expander>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Style">
+              <ScrollViewer Classes="inspector-scroll">
+                <StackPanel Classes="inspector-body">
+                  <TextBlock Text="Label" Classes="field-label" />
+                  <TextBox Text="{Binding GaugeLabel, Mode=TwoWay}" AutomationProperties.Name="Linear label" />
+                  <TextBlock Text="Unit" Classes="field-label" />
+                  <TextBox Text="{Binding GaugeUnit, Mode=TwoWay}" AutomationProperties.Name="Linear unit" />
+                  <TextBlock Text="Additional readout text" Classes="field-label" />
+                  <TextBox x:Name="ReadoutNoteEditor" Text="{Binding GaugeReadoutNote, Mode=TwoWay}" AutomationProperties.Name="Additional linear readout text" />
+                  <TextBlock Text="Readout format" Classes="field-label" />
+                  <TextBox Text="{Binding GaugeFormat, Mode=TwoWay}" AutomationProperties.Name="Linear readout format" />
+                  <CheckBox Content="Show pointer" IsChecked="{Binding GaugeShowNeedle, Mode=TwoWay}" />
+                  <TextBlock Text="Pointer style" Classes="field-label" />
+                  <ComboBox x:Name="GaugePointerStyleEditor" ItemsSource="{Binding LinearPointerStyles}"
+                            SelectedItem="{Binding LinearPointerStyle, Mode=TwoWay}" AutomationProperties.Name="Linear pointer style">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="controls:LinearGaugePointerStyle">
+                        <TextBlock Text="{Binding Converter={x:Static views:LinearGaugePage.PointerLabel}}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Text="Auto uses a triangle for a moving pointer and a plain line for a moving scale." Classes="hint" />
+                  <CheckBox Content="Show value and unit" IsChecked="{Binding GaugeShowValue, Mode=TwoWay}" />
+                  <TextBlock Text="Range coloring (Arc colors the linear bar)" Classes="field-label" />
+                  <ComboBox ItemsSource="{Binding ValueColorings}" SelectedItem="{Binding GaugeValueColoring, Mode=TwoWay}"
+                            AutomationProperties.Name="Linear value coloring" />
+                  <TextBlock Text="Track thickness" Classes="field-label" />
+                  <NumericUpDown Minimum="0" Maximum="1024" Value="{Binding #LiveGauge.TrackThickness, Mode=TwoWay}" AutomationProperties.Name="Linear track thickness" />
+                  <TextBlock Text="Range thickness" Classes="field-label" />
+                  <NumericUpDown Minimum="0" Maximum="1024" Value="{Binding #LiveGauge.RangeThickness, Mode=TwoWay}" AutomationProperties.Name="Linear range thickness" />
+                  <TextBlock Text="Value font size" Classes="field-label" />
+                  <NumericUpDown Minimum="1" Maximum="512" Value="{Binding #LiveGauge.ValueFontSize, Mode=TwoWay}" AutomationProperties.Name="Linear value font size" />
+                  <TextBlock Text="Value color" Classes="field-label" />
+                  <TextBox Text="{Binding #LiveGauge.ValueBrush, Mode=TwoWay, Converter={x:Static views:GaugeEditing.BrushText}}"
+                           AutomationProperties.Name="Linear value color" />
+                  <TextBlock Text="Tick color" Classes="field-label" />
+                  <TextBox Text="{Binding #LiveGauge.TickBrush, Mode=TwoWay, Converter={x:Static views:GaugeEditing.BrushText}}"
+                           AutomationProperties.Name="Linear tick color" />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <StackPanel x:Name="LookSection" Spacing="14">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Start from a look" Classes="section-title" />
+          <TextBlock Text="Industry-ready starting points: theme, scale, thresholds, and a typical reading in one click. Fine-tune anything afterwards."
+                     Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding FilteredLinearGaugeLooks.Count, StringFormat={}{0} looks}" Classes="muted" FontSize="11"
+                   VerticalAlignment="Bottom" />
+      </Grid>
+      <Grid x:Name="LookBrowser" ColumnDefinitions="190,*" ColumnSpacing="16">
+      <views:LookCategoryPicker x:Name="LookCategories" />
+      <StackPanel x:Name="LookResults" Grid.Column="1" Spacing="10">
+      <TextBlock Text="{Binding LookBadgeText, StringFormat='Current look: {0}'}" Classes="muted" FontSize="11" />
+      <ListBox x:Name="GaugeLookPicker" Classes="look-picker" ItemsSource="{Binding FilteredLinearGaugeLooks}" AutoScrollToSelectedItem="False"
+               SelectedItem="{Binding SelectedGaugeLook, Mode=OneWay}"
+               SelectionChanged="OnLookSelectionChanged" AutomationProperties.Name="Linear gauge looks">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:GaugeLook">
+            <Border Classes="look-card" AutomationProperties.Name="{Binding Name}">
+              <StackPanel Spacing="10">
+                <Border Classes="look-stage">
+                  <views:LookPreview Look="{Binding}" IsLinear="True" Height="176" />
+                </Border>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{Binding Industry}" Classes="eyebrow" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <Border Grid.Column="1" Classes="pill live active-pill">
+                    <TextBlock Text="Active" />
+                  </Border>
+                </Grid>
+                <StackPanel Spacing="3">
+                  <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="11" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Classes="muted" FontSize="10">
+                  <Run Text="{Binding Palette}" /><Run Text=" theme / " /><Run Text="{Binding Unit}" />
+                </TextBlock>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      </StackPanel>
+      </Grid>
+    </StackPanel>
+
+    <Border Classes="gallery-card">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="XAML / CURRENT CONFIGURATION" Classes="eyebrow" />
+          <Button Grid.Column="1" Classes="gallery-primary" Content="Copy XAML" Click="OnCopy" />
+        </Grid>
+        <SelectableTextBlock Text="{Binding ExampleSource}" TextWrapping="Wrap" FontSize="12"
+                             FontFamily="Menlo, Consolas, DejaVu Sans Mono, Liberation Mono" />
+        <TextBlock Text="{Binding CopyStatus}" Classes="muted" AutomationProperties.LiveSetting="Polite" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

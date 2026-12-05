@@ -18,6 +18,7 @@ public sealed class RadialGaugePresenter : Panel
         AvaloniaProperty.Register<RadialGaugePresenter, Control?>(nameof(Readout));
 
     private readonly RadialScaleLayer _scale = new();
+    private readonly RadialSectorLayer _sector = new();
     private readonly RadialValueLayer _value = new();
     private RadialGauge? _subscribedGauge;
     private bool _attached;
@@ -30,8 +31,10 @@ public sealed class RadialGaugePresenter : Panel
     public RadialGaugePresenter()
     {
         IsHitTestVisible = false;
+        Children.Add(_sector);
         Children.Add(_scale);
         Children.Add(_value);
+        _value.PropertyChanged += OnValueChanged;
     }
 
     /// <summary>Gets or sets the instrument supplying already-resolved styled configuration.</summary>
@@ -56,6 +59,7 @@ public sealed class RadialGaugePresenter : Panel
     /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
+        _sector.Arrange(new Rect(finalSize));
         _scale.Arrange(new Rect(finalSize));
         _value.Arrange(new Rect(finalSize));
         if (_size != finalSize)
@@ -126,7 +130,7 @@ public sealed class RadialGaugePresenter : Panel
 
             if (Readout is { } current)
             {
-                Children.Insert(1, current);
+                Children.Insert(2, current);
             }
 
             InvalidateMeasure();
@@ -164,6 +168,7 @@ public sealed class RadialGaugePresenter : Panel
         {
             _value.Configure(Gauge, _size);
             _value.InvalidateVisual();
+            _sector.Configure(Gauge, _size);
         }
         else if (property == RadialGauge.ShowNeedleProperty)
         {
@@ -190,6 +195,14 @@ public sealed class RadialGaugePresenter : Panel
 
     private void OnScalingChanged(object? sender, EventArgs e) => InvalidateScale();
 
+    private void OnValueChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
+    {
+        if (change.Property == GaugeValueLayer.ProgressProperty)
+        {
+            _sector.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
+        }
+    }
+
     private void Rebuild()
     {
         if (!_dirty || !_attached)
@@ -198,6 +211,7 @@ public sealed class RadialGaugePresenter : Panel
         }
 
         _dirty = false;
+        _sector.Configure(Gauge, _size);
         _scale.Configure(Gauge, _size);
         _value.Configure(Gauge, _size);
         if (_snapAfterRebuild)
@@ -215,5 +229,6 @@ public sealed class RadialGaugePresenter : Panel
         _value.UpdateReading(progress, gauge?.HasUsableReading == true,
             !snap && _attached && gauge?.IsAnimationEnabled == true && !gauge.ReducedMotion,
             gauge?.AnimationDuration ?? TimeSpan.Zero, gauge?.AnimationEasing ?? GaugeAnimationEasing.Linear);
+        _sector.UpdateReading(_value.Progress, gauge?.HasUsableReading == true);
     }
 }

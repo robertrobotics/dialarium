@@ -58,6 +58,9 @@
   <Style Selector=":is(controls|RadialGauge)">
     <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.RadialGauge}" />
   </Style>
+  <Style Selector=":is(controls|LinearGauge)">
+    <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.LinearGauge}" />
+  </Style>
   <Style Selector="ContentControl.dialarium-surface">
     <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.Surface}" />
     <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Control}" />

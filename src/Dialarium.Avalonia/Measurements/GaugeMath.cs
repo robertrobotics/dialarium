@@ -4,6 +4,37 @@ namespace Dialarium.Measurements;
 
 internal static class GaugeMath
 {
+    public static double Wrap(double value, double minimum, double maximum)
+    {
+        if (value >= minimum && value < maximum)
+        {
+            return value;
+        }
+
+        var span = maximum - minimum;
+        // Reduce operands separately so subtracting opposite-sign finite values cannot overflow.
+        var valueRemainder = value % span;
+        var minimumRemainder = minimum % span;
+        if (valueRemainder < 0)
+        {
+            valueRemainder += span;
+        }
+
+        if (minimumRemainder < 0)
+        {
+            minimumRemainder += span;
+        }
+
+        var offset = valueRemainder - minimumRemainder;
+        if (offset < 0)
+        {
+            offset += span;
+        }
+
+        var result = minimum + offset;
+        return result >= maximum ? minimum : result;
+    }
+
     public static double Normalize(double value, double minimum, double maximum)
     {
         var span = maximum - minimum;

@@ -14,8 +14,10 @@ native styles. It does not globally restyle all buttons or content controls.
 | `TextBlock.dialarium-heading` | Primary heading typography |
 
 These are foundation specimens/shared styles. The implemented
-[RadialGauge](components/radial-gauge.md) has its own implicit native control
-theme and does not require a CSS-style class.
+[RadialGauge](components/radial-gauge.md) and
+[LinearGauge](components/linear-gauge.md) each have an implicit native control
+theme and do not require a CSS-style class. Both use the shared instrument
+dimensions, brushes, status styling, and readout presenter.
 
 ## Family and brightness
 
@@ -55,7 +57,7 @@ Do not share a mutable theme instance across multiple owners.
 | Input | `Dialarium.Input.MinHeight` (`double`), `Dialarium.Input.Padding` (`Thickness`) |
 | Motion | `Dialarium.Motion.Reduced` (`bool`), `Dialarium.Motion.Duration` (`TimeSpan`) |
 | Templates | `Dialarium.ControlTheme.Surface`, `Dialarium.ControlTheme.Action` (`ControlTheme`) |
-| Gauge template | `Dialarium.ControlTheme.RadialGauge` (`ControlTheme`) |
+| Gauge templates | `Dialarium.ControlTheme.RadialGauge`, `Dialarium.ControlTheme.LinearGauge` (`ControlTheme`) |
 | Gauge dimensions | `Dialarium.Instrument.TrackThickness/RangeThickness/MajorTickLength/MinorTickLength/TickThickness/NeedleThickness/ValueFontSize` (`double`) |
 | Gauge messages | `Dialarium.Gauge.Strings` (`GaugeStrings`) |
 

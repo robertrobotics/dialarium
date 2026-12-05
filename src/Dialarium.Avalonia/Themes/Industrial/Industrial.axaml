@@ -4,6 +4,7 @@
                     xmlns:primitives="using:Dialarium.Avalonia.Primitives">
   <ResourceDictionary.MergedDictionaries>
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -56,6 +57,9 @@
                       OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
                   <TextBlock Text="{TemplateBinding Unit}" TextAlignment="Center" FontSize="12"
                              Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                  <ContentPresenter x:Name="PART_ReadoutContent" Content="{TemplateBinding ReadoutContent}"
+                      ContentTemplate="{TemplateBinding ReadoutContentTemplate}" IsVisible="{TemplateBinding HasReadoutContent}"
+                      HorizontalContentAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" IsHitTestVisible="False" />
                 </StackPanel>
               </Border>
             </primitives:RadialGaugePresenter>
@@ -67,6 +71,35 @@
         </Border>
       </ControlTemplate>
     </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.LinearGauge" TargetType="controls:LinearGauge"
+                BasedOn="{StaticResource Dialarium.ControlTheme.LinearGauge.Base}">
+    <Style Selector="^ /template/ Border#PART_LinearHeader">
+      <Setter Property="BorderBrush" Value="{Binding ValueBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_LinearLabel">
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+    <Style Selector="^ /template/ Border#PART_LinearReadout">
+      <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_LinearValue">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^ /template/ Border#PART_LinearStatus">
+      <Setter Property="BorderBrush" Value="{Binding StateBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_LinearStatusText">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextAlignment" Value="Left" />
+    </Style>
   </ControlTheme>
   <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">
     <Setter Property="Template">

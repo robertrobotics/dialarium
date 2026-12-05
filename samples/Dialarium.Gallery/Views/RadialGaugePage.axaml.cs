@@ -5,6 +5,7 @@ using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Markup.Xaml;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -65,13 +66,14 @@ public sealed partial class RadialGaugePage : UserControl
         {
             _subscribed.GaugeLookApplied += OnGaugeLookApplied;
             _subscribed.PropertyChanged += OnViewModelChanged;
+            OnGaugeLookApplied(this, EventArgs.Empty);
             ScheduleXaml();
         }
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(GalleryViewModel.Palette) or nameof(GalleryViewModel.IsGaugePlaying))
+        if (e.PropertyName is nameof(GalleryViewModel.Palette) or nameof(GalleryViewModel.IsGaugePlaying) or nameof(GalleryViewModel.Section))
         {
             ScheduleXaml();
         }
@@ -101,7 +103,7 @@ public sealed partial class RadialGaugePage : UserControl
     internal void UpdateXaml()
     {
         _xamlPending = false;
-        if (_subscribed is { } viewModel)
+        if (_subscribed is { IsLinearGauge: false } viewModel)
         {
             viewModel.ExampleSource = GaugeXaml.Write(Require<RadialGauge>("LiveGauge"), viewModel.Palette);
         }
@@ -116,6 +118,14 @@ public sealed partial class RadialGaugePage : UserControl
             gauge.ClearValue(property);
         }
 
+        gauge.ClearValue(RadialGauge.ValueStyleProperty);
+        gauge.ClearValue(RadialGauge.ForegroundProperty);
+        gauge.Background = Brushes.Transparent;
+        if (ViewModel.SelectedGaugeLook.AutomotiveAccent is { } accent)
+        {
+            GaugeEditing.ApplyAutomotiveAppearance(gauge, accent);
+        }
+
         foreach (var editor in this.GetLogicalDescendants().OfType<TextBox>())
         {
             BindingOperations.GetBindingExpressionBase(editor, TextBox.TextProperty)?.UpdateTarget();
@@ -125,7 +135,9 @@ public sealed partial class RadialGaugePage : UserControl
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
         var width = e.NewSize.Width;
-        var columns = width >= 900 ? 4 : width >= 520 ? 2 : 1;
+        var compact = width < 780;
+        var resultsWidth = width - (compact ? 0 : 206);
+        var columns = resultsWidth >= 760 ? 3 : resultsWidth >= 460 ? 2 : 1;
         if (columns != _lookColumns)
         {
             _lookColumns = columns;
@@ -133,13 +145,20 @@ public sealed partial class RadialGaugePage : UserControl
                 new FuncTemplate<Panel?>(() => new UniformGrid { Columns = columns, ColumnSpacing = 14, RowSpacing = 14 });
         }
 
-        var compact = width < 780;
         if (_compact == compact)
         {
             return;
         }
 
         _compact = compact;
+        var browser = Require<Grid>("LookBrowser");
+        var results = Require<StackPanel>("LookResults");
+        browser.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "190,*");
+        browser.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "Auto");
+        browser.RowSpacing = compact ? 14 : 0;
+        Grid.SetColumn(results, compact ? 0 : 1);
+        Grid.SetRow(results, compact ? 1 : 0);
+        Require<LookCategoryPicker>("LookCategories").IsCompact = compact;
         var layout = Require<Grid>("GaugeLayout");
         var inspector = Require<Border>("GaugeInspector");
         layout.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,328");
@@ -150,6 +169,24 @@ public sealed partial class RadialGaugePage : UserControl
     }
 
     private void OnPlay(object? sender, RoutedEventArgs e) => ViewModel.IsGaugePlaying = !ViewModel.IsGaugePlaying;
+    private void OnLookSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(e.Source, sender) && sender is ListBox picker && _subscribed is { IsRadialGauge: true } viewModel)
+        {
+            if (picker.SelectedItem is GaugeLook look)
+            {
+                viewModel.SelectedGaugeLook = look;
+            }
+            else
+            {
+                if (picker.Items.Contains(viewModel.SelectedGaugeLook))
+                {
+                    picker.SetCurrentValue(SelectingItemsControl.SelectedItemProperty, viewModel.SelectedGaugeLook);
+                }
+            }
+        }
+    }
+
     private void OnPreviewMotion(object? sender, RoutedEventArgs e) => ViewModel.PreviewGaugeMotion();
     private void OnStep(object? sender, RoutedEventArgs e)
     {

@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+- Added bindable, templatable extra readout content to both gauges and a
+  plain-text editor with XAML export in the gallery.
+- Added airspeed tape, battery charge, reversed tank depth, and servo position
+  linear examples; Touring speed is now the initial radial look.
+- Replaced gallery appearance dropdowns with keyboard-accessible animated icon
+  switches, including a reduced-motion option.
+- Prevented moving linear tapes from showing partially clipped scale labels.
+- Added an opt-in animated radial sector presentation and two original
+  automotive radial presets, with inspector controls and copyable XAML.
+- Added responsive industry category navigation to the radial and linear look
+  galleries, with counts, keyboard selection, and reduced-motion-aware transitions.
+- Redesigned the radial and linear gallery threshold legends as compact,
+  responsive range cards with live severity, labels, bounds, and band colors.
+- Fixed look-picker null writeback when choosing linear-only presets or switching
+  gauge pages; inactive pickers no longer overwrite the active instrument look.
+- Refined heading presets with framed navigation panels, compass-direction badges,
+  three-digit bearings, quieter tapes, and larger-scale vertical thumbnails.
+- Centered vertical LinearGauge tracks over their readouts and added clickable
+  Navigation heading, Vertical level, and Vertical heading gallery examples.
+- Added opt-in cyclic LinearGauge scales with wrapped readouts and range state,
+  seamless repeated moving tapes, shortest-path seam animation, and XAML export.
+- Added LinearGauge moving-scale mode: cached ticks, labels, and bands slide
+  beneath a fixed centered pointer. Added Auto, Triangle, and Line pointer styles,
+  gallery editors, and copyable XAML for both options.
+- Aligned the gallery's native application icon and header mark with its violet
+  branding, including theme-aware colors for the in-app mark.
+- Refined LinearGauge with an accurately clipped rounded fill and a single
+  foreground pointer that leaves the threshold strip unobstructed.
+- Replaced the linear gallery's look dropdown with clickable, palette-scoped
+  instrument preview cards, active badges, and responsive visual selection.
+- Added LinearGauge with horizontal/vertical and reversed scales, threshold
+  bands, range-colored bar/readout, quality and accessible status, animation,
+  Modern/Industrial/Classic light/dark themes, and a live gallery playground.
+- Shared instrument presentation and visual interpolation between radial and
+  linear gauges without changing their public namespaces.
 - Added an application icon for the gallery and screenshots to the README.
 - Added linear and ease-out pointer animation options to RadialGauge and its playground.
 - Added the first RadialGauge preview with configurable scales, ranges,

@@ -26,7 +26,7 @@
           <controls:RadialGauge x:Name="LiveGauge" Label="{Binding GaugeLabel}" Height="350" MaxWidth="420"
               Background="Transparent" BorderThickness="0" Padding="4"
               Minimum="{Binding GaugeMinimum}" Maximum="{Binding GaugeMaximum}" Value="{Binding GaugeReading}"
-              Unit="{Binding GaugeUnit}" Quality="{Binding GaugeQuality}" FormatString="{Binding GaugeFormat}"
+              Unit="{Binding GaugeUnit}" ReadoutContent="{Binding GaugeReadoutNote}" Quality="{Binding GaugeQuality}" FormatString="{Binding GaugeFormat}"
               Ranges="{Binding GaugeRanges}" StartAngle="{Binding GaugeStartAngle}" SweepAngle="{Binding GaugeSweepAngle}"
               MajorTickCount="{Binding GaugeMajorTicks}" ShowNeedle="{Binding GaugeShowNeedle}"
               ShowValue="{Binding GaugeShowValue}" ValueColoring="{Binding GaugeValueColoring}" IsAnimationEnabled="{Binding GaugeAnimate}"
@@ -36,12 +36,7 @@
               <BoxShadows x:Key="Dialarium.Surface.Shadow">none</BoxShadows>
             </controls:RadialGauge.Resources>
           </controls:RadialGauge>
-          <Border Classes="inset">
-            <StackPanel Spacing="6">
-              <TextBlock Text="THRESHOLD RANGES" Classes="eyebrow" />
-              <TextBlock x:Name="GaugeRangeLegend" Text="{Binding #LiveGauge.RangeDescription}" TextWrapping="Wrap" FontSize="12" />
-            </StackPanel>
-          </Border>
+          <views:RangeLegend x:Name="GaugeRangeLegend" Gauge="{Binding #LiveGauge}" />
           </StackPanel>
           <StackPanel Grid.Row="2" Spacing="12">
           <Border Height="1" Background="{DynamicResource Gallery.Border}" />
@@ -139,7 +134,7 @@
                           AutomationProperties.Name="Pointer easing" />
               </StackPanel>
               <CheckBox x:Name="GaugeReducedMotionEditor" Content="Reduced motion" IsChecked="{Binding ReducedMotion, Mode=TwoWay}" />
-              <TextBlock Text="Reduced motion overrides animation for every gauge. Motion affects only the pointer; the number always shows the current reading."
+              <TextBlock Text="Reduced motion overrides animation for every gauge. Motion affects the pointer and fill; the number always shows the current reading."
                          Classes="hint" />
             </StackPanel>
             </ScrollViewer>
@@ -278,6 +273,10 @@
                   <TextBox x:Name="GaugeFormatEditor" Text="{Binding GaugeFormat, Mode=TwoWay}" AutomationProperties.Name="Numeric format" />
                 </StackPanel>
               </Grid>
+              <StackPanel Spacing="6">
+                <TextBlock Text="Additional readout text" Classes="field-label" />
+                <TextBox x:Name="ReadoutNoteEditor" Text="{Binding GaugeReadoutNote, Mode=TwoWay}" AutomationProperties.Name="Additional readout text" />
+              </StackPanel>
               <StackPanel Spacing="14" DataContext="{Binding #LiveGauge}" x:DataType="controls:RadialGauge">
                 <StackPanel Spacing="6">
                   <TextBlock Text="Culture" Classes="field-label" />
@@ -304,6 +303,12 @@
               </Grid>
               <CheckBox x:Name="GaugeNeedleEditor" Content="Show needle" IsChecked="{Binding GaugeShowNeedle, Mode=TwoWay}" />
               <CheckBox x:Name="GaugeValueVisibilityEditor" Content="Center display" IsChecked="{Binding GaugeShowValue, Mode=TwoWay}" />
+              <StackPanel Spacing="6" DataContext="{Binding #LiveGauge}" x:DataType="controls:RadialGauge">
+                <TextBlock Text="Value presentation" Classes="field-label" />
+                <ComboBox x:Name="GaugeValueStyleEditor" ItemsSource="{x:Static views:GaugeEditing.RadialValueStyles}"
+                          SelectedItem="{Binding ValueStyle, Mode=TwoWay}" AutomationProperties.Name="Radial value presentation" />
+                <TextBlock Text="Arc follows the track. Sector fills beneath the scale, leaving the center clear." Classes="hint" TextWrapping="Wrap" />
+              </StackPanel>
               <StackPanel Spacing="6">
                 <TextBlock Text="Value coloring" Classes="field-label" />
                 <ComboBox x:Name="ValueColoringEditor" ItemsSource="{Binding ValueColorings}" HorizontalAlignment="Stretch"
@@ -413,11 +418,16 @@
           <TextBlock Text="Industry-ready starting points: theme, scale, thresholds, and a typical reading in one click. Fine-tune anything afterwards."
                      Classes="muted" FontSize="12" />
         </StackPanel>
-        <TextBlock Grid.Column="1" Text="{Binding GaugeLooks.Count, StringFormat={}{0} looks}" Classes="muted" FontSize="11"
+        <TextBlock Grid.Column="1" Text="{Binding FilteredGaugeLooks.Count, StringFormat={}{0} looks}" Classes="muted" FontSize="11"
                    VerticalAlignment="Bottom" />
       </Grid>
-      <ListBox x:Name="GaugeLookPicker" Classes="look-picker" ItemsSource="{Binding GaugeLooks}" AutoScrollToSelectedItem="False"
-               SelectedItem="{Binding SelectedGaugeLook, Mode=TwoWay}" AutomationProperties.Name="Gauge looks">
+      <Grid x:Name="LookBrowser" ColumnDefinitions="190,*" ColumnSpacing="16">
+      <views:LookCategoryPicker x:Name="LookCategories" />
+      <StackPanel x:Name="LookResults" Grid.Column="1" Spacing="10">
+      <TextBlock Text="{Binding LookBadgeText, StringFormat='Current look: {0}'}" Classes="muted" FontSize="11" />
+      <ListBox x:Name="GaugeLookPicker" Classes="look-picker" ItemsSource="{Binding FilteredGaugeLooks}" AutoScrollToSelectedItem="False"
+               SelectedItem="{Binding SelectedGaugeLook, Mode=OneWay}"
+               SelectionChanged="OnLookSelectionChanged" AutomationProperties.Name="Gauge looks">
         <ListBox.ItemsPanel>
           <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
         </ListBox.ItemsPanel>
@@ -446,6 +456,8 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+      </StackPanel>
+      </Grid>
     </StackPanel>
 
     <Border Classes="gallery-card">

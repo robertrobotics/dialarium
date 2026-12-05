@@ -5,20 +5,31 @@
 Dialarium is a library of Avalonia controls for displaying measurements and
 instrumentation in .NET desktop applications on Windows, macOS, and Linux.
 
-## RadialGauge
+## Measurement instruments
 
-The current preview includes a configurable, read-only radial gauge with
+The current preview includes configurable, read-only **RadialGauge** and
+**LinearGauge** controls with
 threshold ranges, measurement quality and status, optional pointer animation,
 and Modern, Industrial, and Classic themes in light and dark variants.
 
-The offline Dialarium Gallery lets you explore the gauge, try eight instrument
-looks, edit properties, preview simulated readings, and copy the resulting XAML.
+LinearGauge supports horizontal and vertical scales, with optional reversed
+direction, moving-pointer or fixed-pointer/moving-scale modes, cyclic closed-loop
+scales, and line or triangle pointer styles. Both controls share range coloring, readout formatting,
+and styling.
+Both gauges accept bound, styled [additional readout content](docs/components/radial-gauge.md#additional-readout-content).
+Dialarium currently ships Avalonia controls, not native WPF controls.
+
+The offline Dialarium Gallery lets you explore both gauges, try eight shared
+instrument looks plus automotive radial dials and linear tape, charge, depth, and heading examples, edit properties,
+preview simulated readings, and copy the resulting XAML.
 
 With `DialariumTheme` configured, use the gauge in an Avalonia view:
 
 ```xml
 <controls:RadialGauge Label="Line pressure" Unit="kPa"
                       Minimum="0" Maximum="100" Value="{Binding Pressure}" />
+<controls:LinearGauge Label="Tank level" Unit="%" Orientation="Vertical"
+                      Minimum="0" Maximum="100" Value="{Binding Level}" />
 ```
 
 Declare `xmlns:controls="using:Dialarium.Avalonia.Controls"` on the view's root
@@ -59,6 +70,7 @@ The gallery works without external services or hardware.
 - [Getting started and platform setup](docs/getting-started.md)
 - [Themes and customization](docs/themes.md)
 - [RadialGauge and playground](docs/components/radial-gauge.md)
+- [LinearGauge and playground](docs/components/linear-gauge.md)
 - [Architecture](docs/architecture.md)
 - [Performance methodology](docs/performance/README.md)
 - [Contributing](CONTRIBUTING.md)

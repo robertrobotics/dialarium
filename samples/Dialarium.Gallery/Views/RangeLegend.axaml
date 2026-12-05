@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:Dialarium.Gallery.Views"
+             xmlns:controls="using:Dialarium.Avalonia.Controls"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             x:Class="Dialarium.Gallery.Views.RangeLegend"
+             x:DataType="vm:GalleryViewModel"
+             IsVisible="{Binding GaugeRanges.Count, Converter={x:Static views:RangeLegend.HasRanges}}">
+  <Border Classes="range-legend">
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Text="THRESHOLD RANGES" Classes="range-legend-title" />
+        <TextBlock Grid.Column="1" Text="{Binding GaugeRanges.Count, StringFormat={}{0} configured}"
+                   Classes="muted" FontSize="10" VerticalAlignment="Center" />
+      </Grid>
+      <ItemsControl x:Name="RangeItems" ItemsSource="{Binding GaugeRanges}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="controls:GaugeRange">
+            <Border Classes="range-legend-item" Margin="0,0,8,6">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <Border Width="4" CornerRadius="2" VerticalAlignment="Stretch">
+                  <Border.Background>
+                    <MultiBinding Converter="{x:Static views:RangeLegend.RangeBrush}">
+                      <Binding Path="Brush" />
+                      <Binding Path="Severity" />
+                      <ReflectionBinding Path="Gauge.NormalRangeBrush" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                      <ReflectionBinding Path="Gauge.WarningRangeBrush" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                      <ReflectionBinding Path="Gauge.CriticalRangeBrush" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                    </MultiBinding>
+                  </Border.Background>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="range-legend-name" TextTrimming="CharacterEllipsis" MaxWidth="190"
+                             ToolTip.Tip="{Binding $self.Text}">
+                    <TextBlock.Text>
+                      <MultiBinding Converter="{x:Static views:RangeLegend.RangeName}">
+                        <Binding Path="Label" />
+                        <Binding Path="Severity" />
+                        <ReflectionBinding Path="Gauge.Strings" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                  <TextBlock Classes="muted" FontSize="11">
+                    <TextBlock.Text>
+                      <MultiBinding Converter="{x:Static views:RangeLegend.RangeBounds}">
+                        <Binding Path="From" />
+                        <Binding Path="To" />
+                        <ReflectionBinding Path="Gauge.TickLabelFormat" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                        <ReflectionBinding Path="Gauge.Culture" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                        <ReflectionBinding Path="Gauge.ConfigurationError" RelativeSource="{RelativeSource FindAncestor, AncestorType={x:Type views:RangeLegend}}" />
+                      </MultiBinding>
+                    </TextBlock.Text>
+                  </TextBlock>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </Border>
+</UserControl>

@@ -10,7 +10,9 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Styling;
@@ -19,6 +21,7 @@ using Avalonia.VisualTree;
 using Dialarium.Avalonia.Controls;
 using Dialarium.Avalonia.Primitives;
 using Dialarium.Avalonia.Tests.Themes;
+using Dialarium.Avalonia.Tests.Rendering;
 using Dialarium.Avalonia.Themes;
 using Dialarium.Gallery.ViewModels;
 using Dialarium.Gallery.Views;
@@ -28,11 +31,273 @@ namespace Dialarium.Avalonia.Tests.Gallery;
 
 public sealed class GalleryTests
 {
+    [AvaloniaTheory]
+    [InlineData(GallerySection.RadialGauge)]
+    [InlineData(GallerySection.LinearGauge)]
+    public void IndustryCategoriesFilterCardsWithoutChangingTheLiveLookAndRespectReducedMotion(GallerySection section)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = section;
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var page = section == GallerySection.RadialGauge
+                ? (Control)Required<RadialGaugePage>(window, "RadialPage")
+                : Required<LinearGaugePage>(window, "LinearPage");
+            var categoryPicker = Required<LookCategoryPicker>(page, "LookCategories");
+            var categories = Required<ListBox>(categoryPicker, "Categories");
+            var looks = Required<ListBox>(page, "GaugeLookPicker");
+            categoryPicker.BringIntoView();
+            using var displayed = window.CaptureRenderedFrame();
+            var all = section == GallerySection.RadialGauge ? GaugeLook.Radial : GaugeLook.Linear;
+            Assert.Equal(GalleryViewModel.AllLookCategories, Assert.IsType<LookCategory>(categories.SelectedItem).Name);
+            Assert.Equal(all.Count, looks.ItemCount);
+            var current = window.ViewModel.SelectedGaugeLook;
+            var industrial = Assert.Single(window.ViewModel.LookCategories, category => category.Name == "Industrial");
+            Assert.Equal(all.Count(look => look.Category == "Industrial"), industrial.Count);
+            var categoryItem = Assert.IsType<ListBoxItem>(categories.ContainerFromItem(industrial));
+            categoryItem.BringIntoView();
+            using var scrolled = window.CaptureRenderedFrame();
+            var point = categoryItem.TranslatePoint(new Point(categoryItem.Bounds.Width / 2, categoryItem.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            using var filtered = window.CaptureRenderedFrame();
+            Assert.Equal("Industrial", window.ViewModel.SelectedLookCategory);
+            Assert.Same(current, window.ViewModel.SelectedGaugeLook);
+            Assert.Equal(industrial.Count, looks.ItemCount);
+            Assert.All(looks.Items.Cast<GaugeLook>(), look => Assert.Equal("Industrial", look.Category));
+            categories.SelectedItem = null;
+            Assert.Equal("Industrial", Assert.IsType<LookCategory>(categories.SelectedItem).Name);
+            var selectedCategory = Assert.IsType<ListBoxItem>(categories.ContainerFromItem(categories.SelectedItem));
+            var categoryPresenter = Assert.Single(selectedCategory.GetVisualDescendants().OfType<ContentPresenter>(),
+                presenter => presenter.Name == "PART_ContentPresenter");
+            Assert.NotEmpty(categoryPresenter.Transitions!);
+            window.ViewModel.ReducedMotion = true;
+            using var reduced = window.CaptureRenderedFrame();
+            Assert.True(categoryPresenter.Transitions is null || categoryPresenter.Transitions.Count == 0);
+
+            FoundationRenderingTests.CaptureReviewFrame(window, $"industry-{section}-desktop");
+            var lookToApply = Assert.Single(looks.Items.Cast<GaugeLook>(), look => look.Name == "Process plant");
+            var lookCard = Assert.IsType<ListBoxItem>(looks.ContainerFromItem(lookToApply));
+            lookCard.BringIntoView();
+            using var lookFrame = window.CaptureRenderedFrame();
+            var lookPoint = lookCard.TranslatePoint(new Point(lookCard.Bounds.Width / 2, lookCard.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(lookPoint, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(lookPoint, MouseButton.Left, RawInputModifiers.None);
+            using var applied = window.CaptureRenderedFrame();
+            Assert.Same(lookToApply, window.ViewModel.SelectedGaugeLook);
+
+            window.Width = 720;
+            FoundationRenderingTests.CaptureReviewFrame(window, $"industry-{section}-compact");
+            Assert.True(categoryPicker.IsCompact);
+            window.ViewModel.SelectedLookCategory = GalleryViewModel.AllLookCategories;
+            using var allFrame = window.CaptureRenderedFrame();
+            Assert.Equal(all.Count, looks.ItemCount);
+            Assert.Same(lookToApply, looks.SelectedItem);
+            var allCategory = Assert.IsType<ListBoxItem>(categories.ContainerFromItem(categories.SelectedItem));
+            Assert.True(allCategory.Focus());
+            window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            window.KeyRelease(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            using var keyboard = window.CaptureRenderedFrame();
+            Assert.NotEqual(GalleryViewModel.AllLookCategories, window.ViewModel.SelectedLookCategory);
+            Assert.Same(lookToApply, window.ViewModel.SelectedGaugeLook);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void IndustryCategorySwitchesBetweenGaugesAndFallsBackWhenUnavailable()
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.LinearGauge;
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            window.ViewModel.SelectedLookCategory = "Navigation";
+            using var navigation = window.CaptureRenderedFrame();
+            var linear = Required<LinearGaugePage>(window, "LinearPage");
+            var linearLooks = Required<ListBox>(linear, "GaugeLookPicker");
+            Assert.Equal(3, linearLooks.ItemCount);
+            var heading = Assert.Single(GaugeLook.Linear, look => look.Name == "Vertical heading");
+            var card = Assert.IsType<ListBoxItem>(linearLooks.ContainerFromItem(heading));
+            card.BringIntoView();
+            using var scrolled = window.CaptureRenderedFrame();
+            var point = card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            using var selected = window.CaptureRenderedFrame();
+            Assert.Same(heading, window.ViewModel.SelectedGaugeLook);
+            window.ViewModel.Section = GallerySection.RadialGauge;
+            using var radial = window.CaptureRenderedFrame();
+            Assert.Equal(GalleryViewModel.AllLookCategories, window.ViewModel.SelectedLookCategory);
+            Assert.Equal(GaugeLook.Radial.Count, Required<ListBox>(Required<RadialGaugePage>(window, "RadialPage"), "GaugeLookPicker").ItemCount);
+            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            window.ViewModel.SelectedLookCategory = "Robotics";
+            window.ViewModel.Section = GallerySection.LinearGauge;
+            using var returned = window.CaptureRenderedFrame();
+            Assert.Equal("Robotics", window.ViewModel.SelectedLookCategory);
+            Assert.Equal(2, linearLooks.ItemCount);
+            Assert.All(linearLooks.Items.Cast<GaugeLook>(), look => Assert.Equal("Robotics", look.Category));
+            var category = Required<ListBox>(Required<LookCategoryPicker>(linear, "LookCategories"), "Categories");
+            Assert.Equal("Robotics", Assert.IsType<LookCategory>(category.SelectedItem).Name);
+            window.ViewModel.Section = GallerySection.Overview;
+            window.ViewModel.Section = GallerySection.LinearGauge;
+            using var reopened = window.CaptureRenderedFrame();
+            Assert.Equal("Robotics", Assert.IsType<LookCategory>(category.SelectedItem).Name);
+            Assert.Equal(2, linearLooks.ItemCount);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(GallerySection.RadialGauge)]
+    [InlineData(GallerySection.LinearGauge)]
+    public void RangeLegendTracksEditsColorsFormattingAndEmptyState(GallerySection section)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = section;
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var legend = section == GallerySection.RadialGauge
+                ? Required<RangeLegend>(Required<RadialGaugePage>(window, "RadialPage"), "GaugeRangeLegend")
+                : Required<RangeLegend>(Required<LinearGaugePage>(window, "LinearPage"), "GaugeRangeLegend");
+            var gauge = Assert.IsAssignableFrom<InstrumentGaugeBase>(legend.Gauge);
+            var range = window.ViewModel.GaugeRanges[0];
+            var cards = Required<ItemsControl>(legend, "RangeItems");
+            Assert.Equal(3, cards.ItemCount);
+            Assert.True(legend.IsVisible);
+
+            range.Label = "Custom zone";
+            range.From = 2.5;
+            range.To = 12.5;
+            range.Severity = ThresholdSeverity.Warning;
+            range.Brush = Brushes.Magenta;
+            gauge.Culture = CultureInfo.GetCultureInfo("de-DE");
+            gauge.TickLabelFormat = "F1";
+            gauge.Strings = GaugeEditing.Messages[1];
+            using var edited = window.CaptureRenderedFrame();
+            var card = Assert.Single(cards.GetVisualDescendants().OfType<Border>(),
+                border => border.Classes.Contains("range-legend-item") && ReferenceEquals(border.DataContext, range));
+            Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text == "[!] High · Custom zone");
+            Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "2,5 – 12,5");
+            var swatch = Assert.Single(card.GetVisualDescendants().OfType<Border>(), border => border.Width == 4);
+            Assert.Same(Brushes.Magenta, swatch.Background);
+            range.Brush = null;
+            gauge.WarningRangeBrush = Brushes.Cyan;
+            using var recolored = window.CaptureRenderedFrame();
+            Assert.Same(Brushes.Cyan, swatch.Background);
+
+            gauge.TickLabelFormat = "Q";
+            using var invalid = window.CaptureRenderedFrame();
+            Assert.NotNull(gauge.ConfigurationError);
+            Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "2,5 – 12,5");
+            gauge.TickLabelFormat = "F1";
+            window.Width = 720;
+            FoundationRenderingTests.CaptureReviewFrame(window, $"range-legend-{section}-compact");
+            Assert.True(legend.IsVisible);
+            window.ViewModel.GaugeRanges.Clear();
+            using var empty = window.CaptureRenderedFrame();
+            Assert.Equal(0, cards.ItemCount);
+            Assert.False(legend.IsVisible);
+            window.ViewModel.GaugeRanges.Add(range);
+            using var restored = window.CaptureRenderedFrame();
+            Assert.True(legend.IsVisible);
+            Assert.Equal(1, cards.ItemCount);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void LinearOnlyLookSelectionNeverWritesAnEmptySelectionFromTheHiddenRadialPicker()
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.LinearGauge;
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var page = Required<LinearGaugePage>(window, "LinearPage");
+            var picker = Required<ListBox>(page, "GaugeLookPicker");
+            var radialPicker = Required<ListBox>(Required<RadialGaugePage>(window, "RadialPage"), "GaugeLookPicker");
+            foreach (var look in GaugeLook.Linear.Where(look => !GaugeLook.All.Contains(look)))
+            {
+                var card = Assert.IsType<ListBoxItem>(picker.ContainerFromItem(look));
+                card.BringIntoView();
+                using var scrolled = window.CaptureRenderedFrame();
+                var point = card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
+                window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+                window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+                using var selected = window.CaptureRenderedFrame();
+                Assert.Same(look, window.ViewModel.SelectedGaugeLook);
+                radialPicker.SelectedItem = GaugeLook.All[1];
+                radialPicker.SelectedItem = null;
+                Assert.Same(look, window.ViewModel.SelectedGaugeLook);
+                Assert.False(DataValidationErrors.GetHasErrors(radialPicker));
+                picker.SelectedItem = null;
+                Dispatcher.UIThread.RunJobs();
+                Assert.Same(look, window.ViewModel.SelectedGaugeLook);
+                Assert.False(DataValidationErrors.GetHasErrors(picker));
+                Assert.Same(look, picker.SelectedItem);
+                window.ViewModel.Section = GallerySection.RadialGauge;
+                using var radial = window.CaptureRenderedFrame();
+                Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+                window.ViewModel.Section = GallerySection.LinearGauge;
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void GalleryWindowLoadsItsApplicationIcon()
     {
         var window = new MainWindow();
         Assert.NotNull(window.Icon);
+        window.Show();
+        try
+        {
+            using var frame = window.CaptureRenderedFrame();
+            var mark = Required<Viewbox>(window, "ApplicationMark");
+            var glyphs = mark.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>().ToArray();
+            Assert.NotEmpty(glyphs);
+            var dark = glyphs[1].Stroke;
+            window.ViewModel.Brightness = GalleryBrightness.Light;
+            using var light = window.CaptureRenderedFrame();
+            Assert.NotSame(dark, glyphs[1].Stroke);
+            Assert.True(window.TryFindResource("Gallery.Accent", out var accent));
+            Assert.Same(accent, glyphs[1].Stroke);
+            window.ViewModel.Brightness = GalleryBrightness.Dark;
+            using var restored = window.CaptureRenderedFrame();
+            var output = Environment.GetEnvironmentVariable("DIALARIUM_SCREENSHOTS");
+            if (!string.IsNullOrWhiteSpace(output))
+            {
+                Directory.CreateDirectory(output);
+                using var icon = new RenderTargetBitmap(new PixelSize(256, 256), new Vector(96, 96));
+                icon.Render(mark.Child!);
+                icon.Save(System.IO.Path.Combine(output, "application-icon.png"), PngBitmapEncoderOptions.Default);
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     [AvaloniaFact]
@@ -123,6 +388,7 @@ public sealed class GalleryTests
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
         window.ViewModel.Brightness = brightness;
         window.Show();
         try
@@ -172,8 +438,10 @@ public sealed class GalleryTests
                 editor => ReferenceEquals(editor.DataContext, range));
             severity.SelectedItem = ThresholdSeverity.Critical;
             Assert.Same(range, gauge.ActiveRange);
-            var legend = Required<TextBlock>(page, "GaugeRangeLegend");
-            Assert.Contains("New range", legend.Text, StringComparison.Ordinal);
+            var legend = Required<RangeLegend>(page, "GaugeRangeLegend");
+            using var legendFrame = window.CaptureRenderedFrame();
+            Assert.Contains(legend.GetVisualDescendants().OfType<TextBlock>(),
+                text => text.Text?.Contains("New range", StringComparison.Ordinal) == true);
             var remove = Assert.Single(page.GetVisualDescendants().OfType<Button>(),
                 button => ReferenceEquals(button.DataContext, range) && Equals(button.Content, "Remove range"));
             Activate(window, remove);
@@ -239,6 +507,7 @@ public sealed class GalleryTests
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
         window.Show();
         try
         {
@@ -355,6 +624,7 @@ public sealed class GalleryTests
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
         window.ViewModel.Palette = palette;
         window.ViewModel.Brightness = brightness;
         window.Show();
@@ -491,6 +761,7 @@ public sealed class GalleryTests
     public void PlaygroundEditorsExposeValuesAndPausePlaybackWhenEdited()
     {
         var window = new MainWindow();
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
         window.Show();
         try
         {
@@ -549,19 +820,19 @@ public sealed class GalleryTests
             using var overview = window.CaptureRenderedFrame();
             var navigation = Required<ListBox>(window, "Navigation");
             var upcoming = Assert.IsType<ListBoxItem>(navigation.ContainerFromItem(
-                window.ViewModel.NavigationItems.First(entry => entry.Title == "LinearGauge")));
+                window.ViewModel.NavigationItems.First(entry => entry.Title == "DigitalDisplay")));
             Assert.False(upcoming.IsEffectivelyEnabled);
             var header = Assert.IsType<ListBoxItem>(navigation.ContainerFromItem(
                 window.ViewModel.NavigationItems.First(entry => entry.IsHeader)));
             Assert.False(header.IsEffectivelyEnabled);
-            window.ViewModel.SelectedNavigationEntry = window.ViewModel.NavigationItems.First(entry => entry.Title == "LinearGauge");
+            window.ViewModel.SelectedNavigationEntry = window.ViewModel.NavigationItems.First(entry => entry.Title == "DigitalDisplay");
             Assert.Equal(GallerySection.Overview, window.ViewModel.Section);
 
             var catalogue = Required<ItemsControl>(window, "InstrumentCatalogue");
             var cards = catalogue.GetVisualDescendants().OfType<Button>().ToArray();
             Assert.Equal(NavigationEntry.All.Count(entry => entry.IsInstrument), cards.Length);
-            Assert.Single(cards, card => card.IsEffectivelyEnabled);
-            Activate(window, Assert.Single(cards, card => card.IsEffectivelyEnabled));
+            Assert.Equal(2, cards.Count(card => card.IsEffectivelyEnabled));
+            Activate(window, Assert.Single(cards, card => card.DataContext is NavigationEntry { Section: GallerySection.RadialGauge }));
             Assert.Equal(GallerySection.RadialGauge, window.ViewModel.Section);
             Assert.Equal("RadialGauge", window.ViewModel.BreadcrumbCurrent);
             Assert.Same(navigation.SelectedItem, window.ViewModel.SelectedNavigationEntry);
@@ -587,8 +858,8 @@ public sealed class GalleryTests
             Assert.Equal(GallerySection.RadialGauge, window.ViewModel.Section);
             window.ViewModel.NavigationFilter = string.Empty;
 
-            Required<ComboBox>(window, "PalettePicker").SelectedItem = DialariumPalette.Industrial;
-            Required<ComboBox>(window, "BrightnessPicker").SelectedItem = GalleryBrightness.Light;
+            Required<ListBox>(window, "PalettePicker").SelectedItem = DialariumPalette.Industrial;
+            Required<ListBox>(window, "BrightnessPicker").SelectedItem = GalleryBrightness.Light;
             window.UpdateLayout();
             Assert.Equal(DialariumPalette.Industrial, window.ViewModel.Palette);
             Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
@@ -641,11 +912,151 @@ public sealed class GalleryTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(1280)]
+    [InlineData(720)]
+    public void AppearanceIconsSupportClickKeyboardProgrammaticChangesAndReducedMotion(int width)
+    {
+        var window = new MainWindow { Width = width };
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var palettes = Required<ListBox>(window, "PalettePicker");
+            var modes = Required<ListBox>(window, "BrightnessPicker");
+            Assert.Equal(3, palettes.ItemCount);
+            Assert.Equal(3, modes.ItemCount);
+            foreach (var value in Enum.GetValues<DialariumPalette>())
+            {
+                var item = Assert.IsType<ListBoxItem>(palettes.ContainerFromItem(value));
+                Assert.Equal(value.ToString(), AutomationProperties.GetName(item));
+                var point = item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), window)!.Value;
+                Assert.InRange(point.X, 0, window.Bounds.Width);
+                window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+                window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+                Assert.Equal(value, window.ViewModel.Palette);
+            }
+
+            var light = Assert.IsType<ListBoxItem>(modes.ContainerFromItem(GalleryBrightness.Light));
+            Assert.Equal("Light", AutomationProperties.GetName(light));
+            var lightPoint = light.TranslatePoint(new Point(light.Bounds.Width / 2, light.Bounds.Height / 2), window)!.Value;
+            Assert.InRange(lightPoint.X, 0, window.Bounds.Width);
+            window.MouseDown(lightPoint, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(lightPoint, MouseButton.Left, RawInputModifiers.None);
+            Assert.Equal(GalleryBrightness.Light, window.ViewModel.Brightness);
+            Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
+            window.ViewModel.Brightness = GalleryBrightness.System;
+            window.ViewModel.Palette = DialariumPalette.Modern;
+            using var updated = window.CaptureRenderedFrame();
+            Assert.Equal(GalleryBrightness.System, modes.SelectedItem);
+            Assert.Equal(DialariumPalette.Modern, palettes.SelectedItem);
+            palettes.SelectedItem = null;
+            modes.SelectedItem = null;
+            Assert.Equal(DialariumPalette.Modern, palettes.SelectedItem);
+            Assert.Equal(GalleryBrightness.System, modes.SelectedItem);
+            var modern = Assert.IsType<ListBoxItem>(palettes.ContainerFromItem(DialariumPalette.Modern));
+            Assert.True(modern.Focus());
+            window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            window.KeyRelease(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
+            Assert.Equal(DialariumPalette.Industrial, window.ViewModel.Palette);
+            var selected = Assert.IsType<ListBoxItem>(palettes.ContainerFromItem(DialariumPalette.Industrial));
+            var presenter = Assert.Single(selected.GetVisualDescendants().OfType<ContentPresenter>(),
+                control => control.Name == "PART_ContentPresenter");
+            Assert.NotEmpty(presenter.Transitions!);
+            FoundationRenderingTests.CaptureReviewFrame(window, $"appearance-icons-{width}");
+            window.ViewModel.ReducedMotion = true;
+            using var reduced = window.CaptureRenderedFrame();
+            Assert.True(presenter.Transitions is null || presenter.Transitions.Count == 0);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void RadialPlaygroundInitiallyShowsTheRoadSpeedLook()
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.RadialGauge;
+        window.Show();
+        try
+        {
+            using var frame = window.CaptureRenderedFrame();
+            var page = Required<RadialGaugePage>(window, "RadialPage");
+            var gauge = Required<RadialGauge>(page, "LiveGauge");
+            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            Assert.Equal("Road speed", gauge.Label);
+            Assert.Equal(55, gauge.Value);
+            Assert.Equal(RadialGaugeValueStyle.Sector, gauge.ValueStyle);
+            page.UpdateXaml();
+            Assert.Contains("ValueStyle=\"Sector\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+            window.ViewModel.Palette = DialariumPalette.Classic;
+            using var changed = window.CaptureRenderedFrame();
+            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            Assert.Equal(DialariumPalette.Classic, Required<ListBox>(window, "PalettePicker").SelectedItem);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(GallerySection.RadialGauge)]
+    [InlineData(GallerySection.LinearGauge)]
+    public void ReadoutNoteEditorUpdatesAndExportsTheGauge(GallerySection section)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = section;
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var page = section == GallerySection.RadialGauge
+                ? (Control)Required<RadialGaugePage>(window, "RadialPage")
+                : Required<LinearGaugePage>(window, "LinearPage");
+            var gauge = section == GallerySection.RadialGauge
+                ? (InstrumentGaugeBase)Required<RadialGauge>(page, "LiveGauge")
+                : Required<LinearGauge>(page, "LiveGauge");
+            Required<TabControl>(page, "InspectorTabs").SelectedIndex = 2;
+            using var style = window.CaptureRenderedFrame();
+            Required<TextBox>(page, "ReadoutNoteEditor").Text = "Target: <50>";
+            using var edited = window.CaptureRenderedFrame();
+            Assert.Equal("Target: <50>", gauge.ReadoutContent);
+            Assert.True(gauge.HasReadoutContent);
+            if (page is RadialGaugePage radial)
+            {
+                radial.UpdateXaml();
+            }
+            else
+            {
+                ((LinearGaugePage)page).UpdateXaml();
+            }
+
+            var source = window.ViewModel.ExampleSource;
+            Assert.Contains("ReadoutContent=\"Target: &lt;50>\"", source, StringComparison.Ordinal);
+            var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
+                "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
+                + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
+                + source + "</UserControl>");
+            Assert.Equal("Target: <50>", Assert.IsAssignableFrom<InstrumentGaugeBase>(root.Content).ReadoutContent);
+            FoundationRenderingTests.CaptureReviewFrame(window, $"custom-readout-{section}".ToLowerInvariant());
+            window.ViewModel.ResetGauge();
+            Assert.False(gauge.HasReadoutContent);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void ExampleXamlFollowsLooksAndEditsAndLoadsIntoAnEquivalentGauge()
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
         window.Show();
         try
         {
@@ -726,8 +1137,8 @@ public sealed class GalleryTests
             var page = Required<RadialGaugePage>(window, "RadialPage");
             var gauge = Required<RadialGauge>(page, "LiveGauge");
             var picker = Required<ListBox>(page, "GaugeLookPicker");
-            Assert.Equal(GaugeLook.All.Count, picker.ItemCount);
-            Assert.Same(GaugeLook.All[0], picker.SelectedItem);
+            Assert.Equal(GaugeLook.Radial.Count, picker.ItemCount);
+            Assert.Same(GaugeLook.RoadSpeed, picker.SelectedItem);
 
             Required<TabControl>(page, "InspectorTabs").SelectedIndex = 2;
             Required<Expander>(page, "DimensionOptions").IsExpanded = true;
@@ -778,6 +1189,90 @@ public sealed class GalleryTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(GalleryBrightness.Dark)]
+    [InlineData(GalleryBrightness.Light)]
+    public void AutomotiveCardsApplyAndExportTheirAppearanceAndResetWhenSwitching(GalleryBrightness brightness)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.Brightness = brightness;
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var page = Required<RadialGaugePage>(window, "RadialPage");
+            var live = Required<RadialGauge>(page, "LiveGauge");
+            var picker = Required<ListBox>(page, "GaugeLookPicker");
+            window.ViewModel.SelectedLookCategory = "Automotive";
+            using var filtered = window.CaptureRenderedFrame();
+            Assert.Equal(3, picker.ItemCount);
+            picker.BringIntoView();
+            FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-cards-{brightness}".ToLowerInvariant());
+            var looks = GaugeLook.Radial.Where(look => look.AutomotiveAccent is not null).ToArray();
+            Assert.Equal(2, looks.Length);
+            foreach (var look in looks)
+            {
+                var card = Assert.IsType<ListBoxItem>(picker.ContainerFromItem(look));
+                var thumbnail = Assert.Single(card.GetVisualDescendants().OfType<LookPreview>());
+                var preview = Assert.Single(thumbnail.GetVisualDescendants().OfType<RadialGauge>());
+                Assert.Equal(RadialGaugeValueStyle.Sector, preview.ValueStyle);
+                Assert.Equal(look.Value, preview.Value);
+                card.BringIntoView();
+                using var scrolled = window.CaptureRenderedFrame();
+                var point = thumbnail.TranslatePoint(new Point(thumbnail.Bounds.Width / 2, thumbnail.Bounds.Height / 2), window)!.Value;
+                window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+                window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+                using var selected = window.CaptureRenderedFrame();
+                Assert.Same(look, window.ViewModel.SelectedGaugeLook);
+                Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
+                Assert.Equal(look.Value, live.Value);
+                Assert.Equal(Color.Parse(look.AutomotiveAccent!), Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color);
+                page.UpdateXaml();
+                var source = window.ViewModel.ExampleSource;
+                Assert.Contains("ValueStyle=\"Sector\"", source, StringComparison.Ordinal);
+                var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
+                    "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
+                    + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
+                    + source + "</UserControl>");
+                var loaded = Assert.IsType<RadialGauge>(root.Content);
+                Assert.Equal(live.ValueStyle, loaded.ValueStyle);
+                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(loaded.Background).Color);
+                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color,
+                    Assert.IsAssignableFrom<ISolidColorBrush>(loaded.ValueBrush).Color);
+                FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-selected-cards-{brightness}".ToLowerInvariant());
+                Required<ScrollViewer>(window, "PageScroll").Offset = default;
+                FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-{look.Name.Replace(' ', '-')}-{brightness}".ToLowerInvariant());
+            }
+
+            Required<TabControl>(page, "InspectorTabs").SelectedIndex = 2;
+            using var styleTab = window.CaptureRenderedFrame();
+            Required<ComboBox>(page, "GaugeValueStyleEditor").SelectedItem = RadialGaugeValueStyle.Arc;
+            Assert.Equal(RadialGaugeValueStyle.Arc, live.ValueStyle);
+            window.ViewModel.ResetGauge();
+            Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
+            window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
+            using var shared = window.CaptureRenderedFrame();
+            Assert.Equal(RadialGaugeValueStyle.Arc, live.ValueStyle);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
+            window.ViewModel.SelectedGaugeLook = looks[0];
+            using var selectedAgain = window.CaptureRenderedFrame();
+            Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
+            window.ViewModel.Section = GallerySection.LinearGauge;
+            using var linear = window.CaptureRenderedFrame();
+            Assert.Contains(window.ViewModel.SelectedGaugeLook, GaugeLook.Linear);
+            window.ViewModel.Section = GallerySection.RadialGauge;
+            using var restored = window.CaptureRenderedFrame();
+            Assert.Equal(RadialGaugeValueStyle.Arc, live.ValueStyle);
+            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaFact]
     public void NarrowLayoutKeepsNavigationAndInspectorReachable()
     {
@@ -787,6 +1282,7 @@ public sealed class GalleryTests
         {
             window.UpdateLayout();
             Assert.False(Required<Border>(window, "Sidebar").IsVisible);
+            Assert.False(Required<StackPanel>(window, "Breadcrumbs").IsVisible);
             var navigation = Required<ComboBox>(window, "CompactNavigation");
             Assert.True(navigation.IsVisible);
             Assert.Equal(1, Grid.GetRow(Required<RadialGauge>(window, "HeroGauge")));
@@ -810,6 +1306,7 @@ public sealed class GalleryTests
             using var frame = window.CaptureRenderedFrame();
             Assert.Equal(1280, window.Bounds.Width);
             Assert.True(Required<Border>(window, "Sidebar").IsVisible);
+            Assert.True(Required<StackPanel>(window, "Breadcrumbs").IsVisible);
             Assert.False(navigation.IsVisible);
             Assert.Equal(0, Grid.GetRow(Required<RadialGauge>(window, "HeroGauge")));
         }
@@ -823,6 +1320,7 @@ public sealed class GalleryTests
     public void RadialPresetsPreserveSpecialValuesAndPlaybackStopsOutsideItsPage()
     {
         var window = new MainWindow();
+        window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
         window.Show();
         try
         {
@@ -855,6 +1353,338 @@ public sealed class GalleryTests
             Assert.True(window.IsSimulationActive);
             window.Close();
             Assert.False(window.IsSimulationActive);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void LinearPlaygroundEditsBothOrientationsCopiesRoundTrippableXamlAndResetsLocalOverrides()
+    {
+        var window = new MainWindow();
+        window.ViewModel.NavigationFilter = "linear";
+        Assert.True(window.ViewModel.OpenFirstNavigationResult());
+        Assert.Equal(GallerySection.LinearGauge, window.ViewModel.Section);
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var page = Required<LinearGaugePage>(window, "LinearPage");
+            var gauge = Required<LinearGauge>(page, "LiveGauge");
+            Required<TabControl>(page, "InspectorTabs").SelectedIndex = 1;
+            using var scale = window.CaptureRenderedFrame();
+            Required<ComboBox>(page, "GaugeOrientationEditor").SelectedItem = Orientation.Vertical;
+            Required<CheckBox>(page, "GaugeDirectionEditor").IsChecked = true;
+            Assert.Equal(Orientation.Vertical, gauge.Orientation);
+            Assert.True(gauge.IsDirectionReversed);
+            Required<ComboBox>(page, "GaugeMovementModeEditor").SelectedItem = LinearGaugeMovementMode.MovingScale;
+            Assert.Equal(LinearGaugeMovementMode.MovingScale, gauge.MovementMode);
+            Assert.Equal(LinearGaugePointerStyle.Line, gauge.ResolvedPointerStyle);
+            Required<TabControl>(page, "InspectorTabs").SelectedIndex = 2;
+            using var style = window.CaptureRenderedFrame();
+            Required<ComboBox>(page, "GaugePointerStyleEditor").SelectedItem = LinearGaugePointerStyle.Triangle;
+            Assert.Equal(LinearGaugePointerStyle.Triangle, gauge.PointerStyle);
+            window.ViewModel.GaugeAnimate = false;
+            window.ViewModel.GaugeValue = 150;
+            Assert.Equal(150, gauge.Value);
+            Assert.Equal(100, gauge.EffectiveValue);
+            gauge.TrackThickness = 9;
+            window.ViewModel.GaugeRanges[0].Label = "Edited range";
+            Dispatcher.UIThread.RunJobs();
+            var source = window.ViewModel.ExampleSource;
+            Assert.Contains("controls:LinearGauge.Ranges", source, StringComparison.Ordinal);
+            Assert.Contains("Orientation=\"Vertical\"", source, StringComparison.Ordinal);
+            Assert.Contains("IsDirectionReversed=\"True\"", source, StringComparison.Ordinal);
+            Assert.Contains("TrackThickness=\"9\"", source, StringComparison.Ordinal);
+            Assert.Contains("MovementMode=\"MovingScale\"", source, StringComparison.Ordinal);
+            Assert.Contains("PointerStyle=\"Triangle\"", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("StartAngle", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("RadialGauge", source, StringComparison.Ordinal);
+            var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
+                "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
+                + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
+                + source + "</UserControl>");
+            var loaded = Assert.IsType<LinearGauge>(root.Content);
+            Assert.Equal(150, loaded.Value);
+            Assert.Equal(Orientation.Vertical, loaded.Orientation);
+            Assert.True(loaded.IsDirectionReversed);
+            Assert.Equal(9, loaded.TrackThickness);
+            Assert.Equal(LinearGaugeMovementMode.MovingScale, loaded.MovementMode);
+            Assert.Equal(LinearGaugePointerStyle.Triangle, loaded.PointerStyle);
+            Assert.Equal("Edited range", Assert.Single(loaded.Ranges!, range => range.From == 0).Label);
+            window.ViewModel.IsGaugePlaying = true;
+            Assert.True(window.IsSimulationActive);
+            window.ViewModel.ResetGauge();
+            using var reset = window.CaptureRenderedFrame();
+            Assert.Equal(Orientation.Horizontal, gauge.Orientation);
+            Assert.False(gauge.IsDirectionReversed);
+            Assert.Equal(LinearGaugeMovementMode.MovingPointer, gauge.MovementMode);
+            Assert.Equal(LinearGaugePointerStyle.Auto, gauge.PointerStyle);
+            Assert.Equal(5, gauge.TrackThickness);
+            Assert.False(window.IsSimulationActive);
+            foreach (var look in GaugeLook.All)
+            {
+                window.ViewModel.SelectedGaugeLook = look;
+                using var frame = window.CaptureRenderedFrame();
+                Assert.Equal(look.Palette, window.ViewModel.Palette);
+                Assert.Equal(look.Minimum, gauge.Minimum);
+                Assert.Equal(look.Maximum, gauge.Maximum);
+                Assert.Equal(look.Value, gauge.Value);
+                Assert.Equal(look.Ranges.Count, gauge.Ranges!.Count());
+            }
+
+            window.ViewModel.Section = GallerySection.RadialGauge;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains("controls:RadialGauge", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+            window.ViewModel.Section = GallerySection.LinearGauge;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains("controls:LinearGauge", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+            window.ViewModel.Section = GallerySection.Overview;
+            Assert.False(window.IsSimulationActive);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void LinearLookCardsRenderTheirOwnPalettesSelectByThumbnailAndRemainReachableWhenNarrow()
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.LinearGauge;
+        window.Show();
+        try
+        {
+            FoundationRenderingTests.CaptureReviewFrame(window, "modern-dark-lineargauge-preview");
+            var page = Required<LinearGaugePage>(window, "LinearPage");
+            var picker = Required<ListBox>(page, "GaugeLookPicker");
+            Assert.Equal(GaugeLook.Linear.Count, picker.ItemCount);
+            Assert.DoesNotContain(page.GetVisualDescendants().OfType<ComboBox>(), box => box.Name == "GaugeLookPicker");
+            Activate(window, Required<Button>(page, "LookBadge"));
+            FoundationRenderingTests.CaptureReviewFrame(window, "modern-dark-lineargauge-looks");
+            Assert.True(Required<ScrollViewer>(window, "PageScroll").Offset.Y > 0);
+            foreach (var look in GaugeLook.Linear)
+            {
+                var card = Assert.IsType<ListBoxItem>(picker.ContainerFromItem(look));
+                var thumbnail = Assert.Single(card.GetVisualDescendants().OfType<LookPreview>());
+                var preview = Assert.Single(thumbnail.GetVisualDescendants().OfType<LinearGauge>());
+                Assert.Equal(look.Value, preview.Value);
+                Assert.Equal(look.Minimum, preview.Minimum);
+                Assert.Equal(look.Maximum, preview.Maximum);
+                Assert.Equal(look.ValueColoring, preview.ValueColoring);
+                Assert.Equal(look.LinearOrientation, preview.Orientation);
+                Assert.Equal(look.IsCyclic, preview.IsCyclic);
+                Assert.Equal(look.LinearDirectionReversed, preview.IsDirectionReversed);
+                Assert.Equal(look.LinearMovementMode, preview.MovementMode);
+                Assert.Equal(look.LinearPointerStyle, preview.PointerStyle);
+                Assert.False(preview.IsAnimationEnabled);
+                Assert.True(preview.TryFindResource("Dialarium.ControlTheme.LinearGauge", out var theme));
+                Assert.Same(theme, preview.Theme);
+                card.BringIntoView();
+                using var scrolled = window.CaptureRenderedFrame();
+                var point = thumbnail.TranslatePoint(new Point(thumbnail.Bounds.Width / 2, thumbnail.Bounds.Height / 2), window)!.Value;
+                window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+                window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+                using var selected = window.CaptureRenderedFrame();
+                Assert.Same(look, window.ViewModel.SelectedGaugeLook);
+                Assert.Equal(look.Palette, window.ViewModel.Palette);
+                var live = Required<LinearGauge>(page, "LiveGauge");
+                Assert.Equal(look.Value, live.Value);
+                Assert.Equal(look.LinearOrientation, live.Orientation);
+                Assert.Equal(look.IsCyclic, live.IsCyclic);
+                Assert.Equal(look.LinearDirectionReversed, live.IsDirectionReversed);
+                Assert.Equal(look.LinearMovementMode, live.MovementMode);
+                Assert.Equal(look.LinearPointerStyle, live.PointerStyle);
+                var pill = Assert.Single(card.GetVisualDescendants().OfType<Border>(), border => border.Classes.Contains("active-pill"));
+                Assert.True(pill.IsVisible);
+                Assert.Contains(look.Name, Required<Button>(page, "LookBadge").GetVisualDescendants().OfType<TextBlock>()
+                    .Select(block => block.Text ?? string.Empty).Aggregate(string.Concat), StringComparison.Ordinal);
+                if (look.LinearOrientation == Orientation.Vertical)
+                {
+                    Required<ScrollViewer>(window, "PageScroll").Offset = default;
+                    FoundationRenderingTests.CaptureReviewFrame(window, look.Name.Replace(' ', '-').ToLowerInvariant() + "-preview");
+                }
+                if (look.Name is "Airspeed tape" or "Battery charge" or "Tank depth" or "Servo position")
+                {
+                    Required<ScrollViewer>(window, "PageScroll").Offset = default;
+                    FoundationRenderingTests.CaptureReviewFrame(window, "linear-" + look.Name.Replace(' ', '-').ToLowerInvariant());
+                    page.UpdateXaml();
+                    var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
+                        "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
+                        + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
+                        + window.ViewModel.ExampleSource + "</UserControl>");
+                    var loaded = Assert.IsType<LinearGauge>(root.Content);
+                    Assert.Equal(live.Orientation, loaded.Orientation);
+                    Assert.Equal(live.MovementMode, loaded.MovementMode);
+                    Assert.Equal(live.IsDirectionReversed, loaded.IsDirectionReversed);
+                    Assert.Equal(live.PointerStyle, loaded.PointerStyle);
+                    Assert.Equal(live.Value, loaded.Value);
+                    window.ViewModel.ResetGauge();
+                    Assert.Equal(look.LinearMovementMode, live.MovementMode);
+                    Assert.Equal(look.LinearDirectionReversed, live.IsDirectionReversed);
+                }
+            }
+
+            window.ViewModel.SelectedGaugeLook = GaugeLook.All.First(look => look.Name == "Process plant");
+            window.ViewModel.Brightness = GalleryBrightness.Light;
+            Required<ScrollViewer>(window, "PageScroll").Offset = default;
+            FoundationRenderingTests.CaptureReviewFrame(window, "industrial-light-lineargauge-preview");
+            window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
+            window.ViewModel.Brightness = GalleryBrightness.Dark;
+            window.Width = 720;
+            using var narrow = window.CaptureRenderedFrame();
+            Assert.Equal(1, Grid.GetRow(Required<Border>(page, "GaugeInspector")));
+            var panel = Assert.IsType<UniformGrid>(picker.ItemsPanelRoot);
+            Assert.Equal(2, panel.Columns);
+            Activate(window, Required<Button>(page, "LookBadge"));
+            FoundationRenderingTests.CaptureReviewFrame(window, "modern-dark-lineargauge-looks-compact");
+            var lastCard = Assert.IsType<ListBoxItem>(picker.ContainerFromItem(GaugeLook.Linear[^1]));
+            lastCard.BringIntoView();
+            using var last = window.CaptureRenderedFrame();
+            FoundationRenderingTests.CaptureReviewFrame(window, "vertical-examples-looks-compact");
+            var lastPoint = lastCard.TranslatePoint(new Point(lastCard.Bounds.Width / 2, lastCard.Bounds.Height / 2), window)!.Value;
+            Assert.InRange(lastPoint.Y, 0, window.Bounds.Height);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Navigation heading")]
+    [InlineData("Vertical heading")]
+    public void HeadingExamplesWrapThroughNorthExportTheirConfigurationAndReset(string name)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.LinearGauge;
+        var look = Assert.Single(GaugeLook.Linear, look => look.Name == name);
+        window.ViewModel.SelectedGaugeLook = look;
+        window.ViewModel.GaugeAnimate = false;
+        window.Show();
+        try
+        {
+            var page = Required<LinearGaugePage>(window, "LinearPage");
+            var gauge = Required<LinearGauge>(page, "LiveGauge");
+            Required<TabControl>(page, "InspectorTabs").SelectedIndex = 1;
+            FoundationRenderingTests.CaptureReviewFrame(window, name.Replace(' ', '-').ToLowerInvariant());
+            Assert.True(Required<CheckBox>(page, "GaugeCyclicEditor").IsChecked);
+            Assert.Equal(look.LinearOrientation, gauge.Orientation);
+            Assert.Equal(LinearGaugeMovementMode.MovingScale, gauge.MovementMode);
+            Assert.Equal(LinearGaugePointerStyle.Line, gauge.ResolvedPointerStyle);
+            Assert.Equal(2, gauge.MinorTickCount);
+            Assert.Equal("000", gauge.TickLabelFormat);
+            Assert.Equal(0, gauge.RangeThickness);
+            Assert.Contains("heading-deck", Required<Border>(page, "InstrumentDeck").Classes);
+            Assert.Equal("N / NORTH", Required<TextBlock>(page, "HeadingCompassPoint").Text);
+            foreach (var brightness in new[] { GalleryBrightness.Light, GalleryBrightness.Dark })
+            {
+                window.ViewModel.Brightness = brightness;
+                FoundationRenderingTests.CaptureReviewFrame(window, name.Replace(' ', '-').ToLowerInvariant() + "-" + brightness);
+                Assert.Same(gauge.ValueBrush, gauge.NeedleBrush);
+            }
+
+            var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<LinearGaugePresenter>());
+            var marker = presenter.Marker;
+            var source = window.ViewModel.ExampleSource;
+            Assert.Contains("IsCyclic=\"True\"", source, StringComparison.Ordinal);
+            var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
+                "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
+                + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
+                + source + "</UserControl>");
+            var loaded = Assert.IsType<LinearGauge>(root.Content);
+            Assert.True(loaded.IsCyclic);
+            Assert.Equal(look.LinearOrientation, loaded.Orientation);
+            Assert.Equal(LinearGaugeMovementMode.MovingScale, loaded.MovementMode);
+            Assert.Equal(gauge.MinorTickCount, loaded.MinorTickCount);
+            Assert.Equal(gauge.TickLabelFormat, loaded.TickLabelFormat);
+            Assert.Equal(gauge.TrackThickness, loaded.TrackThickness);
+            Assert.Equal(gauge.NeedleBrush?.ToString(), loaded.NeedleBrush?.ToString());
+
+            for (var index = 0; index < 3; index++)
+            {
+                window.ViewModel.AdvanceGauge();
+            }
+
+            Assert.Equal(1, gauge.Value, 9);
+            Assert.Equal("001", gauge.FormattedValue);
+            using var wrapped = window.CaptureRenderedFrame();
+            Assert.Equal(marker, presenter.Marker);
+            window.ViewModel.GaugeValue = 720;
+            Assert.Equal(720, gauge.Value);
+            Assert.Equal(0, gauge.EffectiveValue);
+            Assert.Equal("000", gauge.FormattedValue);
+            window.ViewModel.GaugeValue = 90;
+            Assert.Equal("E / EAST", Required<TextBlock>(page, "HeadingCompassPoint").Text);
+            window.ViewModel.GaugeScenario = GaugeScenario.Missing;
+            Assert.Equal("--", Required<TextBlock>(page, "HeadingCompassPoint").Text);
+            window.ViewModel.GaugeValue = 720;
+            Required<CheckBox>(page, "GaugeCyclicEditor").IsChecked = false;
+            Assert.Equal(ReadingState.AboveRange, gauge.ReadingState);
+            window.ViewModel.LinearOrientation = Orientation.Horizontal;
+            window.ViewModel.IsGaugePlaying = true;
+            Assert.True(window.IsSimulationActive);
+            window.ViewModel.ResetGauge();
+            using var reset = window.CaptureRenderedFrame();
+            Assert.False(window.IsSimulationActive);
+            Assert.True(gauge.IsCyclic);
+            Assert.Equal(look.LinearOrientation, gauge.Orientation);
+            Assert.Equal(355, gauge.Value);
+            window.ViewModel.Section = GallerySection.RadialGauge;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            Assert.DoesNotContain("IsCyclic", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void MovingScaleGalleryKeepsThePointerCenteredAcrossThemesAndOrientations()
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.LinearGauge;
+        window.ViewModel.GaugeAnimate = false;
+        window.ViewModel.LinearMovementMode = LinearGaugeMovementMode.MovingScale;
+        window.Show();
+        try
+        {
+            var page = Required<LinearGaugePage>(window, "LinearPage");
+            var gauge = Required<LinearGauge>(page, "LiveGauge");
+            Required<TabControl>(page, "InspectorTabs").SelectedIndex = 1;
+            foreach (var palette in Enum.GetValues<DialariumPalette>())
+            {
+                window.ViewModel.Palette = palette;
+                foreach (var brightness in new[] { GalleryBrightness.Light, GalleryBrightness.Dark })
+                {
+                    window.ViewModel.Brightness = brightness;
+                    window.ViewModel.GaugeValue = 40;
+                    FoundationRenderingTests.CaptureReviewFrame(window, $"{palette}-{brightness}-moving-scale");
+                    var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<LinearGaugePresenter>());
+                    var marker = presenter.Marker;
+                    window.ViewModel.GaugeValue = 70;
+                    using var moved = window.CaptureRenderedFrame();
+                    Assert.Equal(marker, presenter.Marker);
+                    Assert.True(presenter.ScaleOffset.X < 0);
+                    Assert.NotEmpty(presenter.LabelBounds);
+                    Assert.Equal(LinearGaugePointerStyle.Line, gauge.ResolvedPointerStyle);
+                }
+            }
+
+            window.ViewModel.Palette = DialariumPalette.Modern;
+            window.ViewModel.LinearOrientation = Orientation.Vertical;
+            window.ViewModel.GaugeValue = 60;
+            FoundationRenderingTests.CaptureReviewFrame(window, "modern-dark-moving-scale-vertical");
+            window.ViewModel.LinearDirectionReversed = true;
+            FoundationRenderingTests.CaptureReviewFrame(window, "modern-dark-moving-scale-vertical-reversed");
+            window.ViewModel.LinearPointerStyle = LinearGaugePointerStyle.Triangle;
+            FoundationRenderingTests.CaptureReviewFrame(window, "modern-dark-moving-scale-triangle");
+            Assert.Equal(LinearGaugePointerStyle.Triangle, gauge.ResolvedPointerStyle);
         }
         finally
         {

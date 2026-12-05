@@ -1,43 +1,9 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="using:Dialarium.Avalonia.Controls">
-  <ControlTheme x:Key="Dialarium.ControlTheme.RadialGauge.Base" TargetType="controls:RadialGauge">
-    <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Control}" />
-    <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Primary}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Border.Brush}" />
-    <Setter Property="BorderThickness" Value="{DynamicResource Dialarium.Border.Thickness}" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Dialarium.Radius.Panel}" />
-    <Setter Property="Padding" Value="12" />
-    <Setter Property="FontFamily" Value="{DynamicResource Dialarium.FontFamily}" />
-    <Setter Property="FontSize" Value="{DynamicResource Dialarium.FontSize.Body}" />
-    <Setter Property="Strings" Value="{DynamicResource Dialarium.Gauge.Strings}" />
-    <Setter Property="TrackBrush" Value="{DynamicResource Dialarium.Surface.Raised}" />
-    <Setter Property="ValueBrush" Value="{DynamicResource Dialarium.Accent.Brush}" />
-    <Setter Property="NeedleBrush" Value="{DynamicResource Dialarium.Text.Primary}" />
-    <Setter Property="TickBrush" Value="{DynamicResource Dialarium.Text.Secondary}" />
-    <Setter Property="NormalRangeBrush" Value="{DynamicResource Dialarium.State.Normal}" />
-    <Setter Property="WarningRangeBrush" Value="{DynamicResource Dialarium.State.Warning}" />
-    <Setter Property="CriticalRangeBrush" Value="{DynamicResource Dialarium.State.Critical}" />
-    <Setter Property="StateBrush" Value="{DynamicResource Dialarium.Text.Secondary}" />
-    <Setter Property="TrackThickness" Value="{DynamicResource Dialarium.Instrument.TrackThickness}" />
-    <Setter Property="RangeThickness" Value="{DynamicResource Dialarium.Instrument.RangeThickness}" />
-    <Setter Property="MajorTickLength" Value="{DynamicResource Dialarium.Instrument.MajorTickLength}" />
-    <Setter Property="MinorTickLength" Value="{DynamicResource Dialarium.Instrument.MinorTickLength}" />
-    <Setter Property="TickThickness" Value="{DynamicResource Dialarium.Instrument.TickThickness}" />
-    <Setter Property="NeedleThickness" Value="{DynamicResource Dialarium.Instrument.NeedleThickness}" />
-    <Setter Property="TickFontSize" Value="{DynamicResource Dialarium.FontSize.Caption}" />
-    <Setter Property="ValueFontSize" Value="{DynamicResource Dialarium.Instrument.ValueFontSize}" />
-    <Setter Property="ReducedMotion" Value="{DynamicResource Dialarium.Motion.Reduced}" />
-    <Setter Property="AnimationDuration" Value="{DynamicResource Dialarium.Motion.Duration}" />
-    <Setter Property="ToolTip.Tip" Value="{Binding FormattedValue, RelativeSource={RelativeSource Self}}" />
-    <Style Selector="^:uncertain, ^:stale, ^:out-of-range, ^:warning">
-      <Setter Property="StateBrush" Value="{DynamicResource Dialarium.State.Warning}" />
-    </Style>
-    <Style Selector="^:missing">
-      <Setter Property="StateBrush" Value="{DynamicResource Dialarium.State.Unknown}" />
-    </Style>
-    <Style Selector="^:critical, ^:bad, ^:invalid">
-      <Setter Property="StateBrush" Value="{DynamicResource Dialarium.State.Critical}" />
-    </Style>
-  </ControlTheme>
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/InstrumentGauge.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <ControlTheme x:Key="Dialarium.ControlTheme.RadialGauge.Base" TargetType="controls:RadialGauge"
+                BasedOn="{StaticResource Dialarium.ControlTheme.InstrumentGauge.Base}" />
 </ResourceDictionary>

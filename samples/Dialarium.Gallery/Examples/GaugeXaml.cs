@@ -21,17 +21,23 @@ internal static class GaugeXaml
         [GaugeBase.LabelProperty],
         [GaugeBase.MinimumProperty, GaugeBase.MaximumProperty, GaugeBase.ValueProperty, GaugeBase.QualityProperty],
         [GaugeBase.UnitProperty, GaugeBase.FormatStringProperty],
+        [InstrumentGaugeBase.ReadoutContentProperty],
         [RadialGauge.StartAngleProperty, RadialGauge.SweepAngleProperty],
+        [RadialGauge.ValueStyleProperty],
+        [LinearGauge.OrientationProperty, LinearGauge.IsDirectionReversedProperty],
+        [LinearGauge.MovementModeProperty, LinearGauge.PointerStyleProperty],
+        [LinearGauge.IsCyclicProperty],
         [GaugeBase.MajorTickCountProperty, GaugeBase.MinorTickCountProperty],
         [GaugeBase.ShowTickLabelsProperty, GaugeBase.TickLabelFormatProperty],
-        [RadialGauge.ShowNeedleProperty, RadialGauge.ShowValueProperty, RadialGauge.ValueColoringProperty],
-        [GaugeBase.IsAnimationEnabledProperty, GaugeBase.AnimationDurationProperty, RadialGauge.AnimationEasingProperty],
-        [RadialGauge.TrackThicknessProperty, RadialGauge.RangeThicknessProperty],
-        [RadialGauge.MajorTickLengthProperty, RadialGauge.MinorTickLengthProperty, RadialGauge.TickThicknessProperty],
-        [RadialGauge.NeedleThicknessProperty, RadialGauge.ValueFontSizeProperty, RadialGauge.TickFontSizeProperty],
-        [RadialGauge.TrackBrushProperty, RadialGauge.ValueBrushProperty],
-        [RadialGauge.NeedleBrushProperty, RadialGauge.TickBrushProperty, RadialGauge.StateBrushProperty],
-        [RadialGauge.NormalRangeBrushProperty, RadialGauge.WarningRangeBrushProperty, RadialGauge.CriticalRangeBrushProperty],
+        [InstrumentGaugeBase.ShowNeedleProperty, InstrumentGaugeBase.ShowValueProperty, InstrumentGaugeBase.ValueColoringProperty],
+        [GaugeBase.IsAnimationEnabledProperty, GaugeBase.AnimationDurationProperty, InstrumentGaugeBase.AnimationEasingProperty],
+        [InstrumentGaugeBase.TrackThicknessProperty, InstrumentGaugeBase.RangeThicknessProperty],
+        [InstrumentGaugeBase.MajorTickLengthProperty, InstrumentGaugeBase.MinorTickLengthProperty, InstrumentGaugeBase.TickThicknessProperty],
+        [InstrumentGaugeBase.NeedleThicknessProperty, InstrumentGaugeBase.ValueFontSizeProperty, InstrumentGaugeBase.TickFontSizeProperty],
+        [InstrumentGaugeBase.TrackBrushProperty, InstrumentGaugeBase.ValueBrushProperty],
+        [InstrumentGaugeBase.NeedleBrushProperty, InstrumentGaugeBase.TickBrushProperty, InstrumentGaugeBase.StateBrushProperty],
+        [InstrumentGaugeBase.NormalRangeBrushProperty, InstrumentGaugeBase.WarningRangeBrushProperty, InstrumentGaugeBase.CriticalRangeBrushProperty],
+        [RadialGauge.BackgroundProperty, RadialGauge.ForegroundProperty],
     ];
 
     private static readonly HashSet<AvaloniaProperty> Triggers = CreateTriggers();
@@ -39,7 +45,7 @@ internal static class GaugeXaml
     /// <summary>Gets whether a change to the property can change the written XAML.</summary>
     public static bool Affects(AvaloniaProperty property) => Triggers.Contains(property);
 
-    public static string Write(RadialGauge gauge, DialariumPalette palette)
+    public static string Write(InstrumentGaugeBase gauge, DialariumPalette palette)
     {
         ArgumentNullException.ThrowIfNull(gauge);
         var builder = new StringBuilder(1024);
@@ -68,7 +74,12 @@ internal static class GaugeXaml
         }
 
         builder.Append(" -->\n");
-        const string element = "controls:RadialGauge";
+        var element = gauge switch
+        {
+            RadialGauge => "controls:RadialGauge",
+            LinearGauge => "controls:LinearGauge",
+            _ => throw new ArgumentException("Unsupported instrument type.", nameof(gauge)),
+        };
         var continuation = new string(' ', element.Length + 2);
         builder.Append('<').Append(element);
         var firstAttribute = true;
@@ -94,7 +105,7 @@ internal static class GaugeXaml
         }
 
         builder.Append(">\n")
-            .Append(Indent).Append("<controls:RadialGauge.Ranges>\n")
+            .Append(Indent).Append('<').Append(element).Append(".Ranges>\n")
             .Append(Indent).Append(Indent).Append("<collections:AvaloniaList x:TypeArguments=\"controls:GaugeRange\">\n");
         foreach (var range in ranges)
         {
@@ -119,20 +130,38 @@ internal static class GaugeXaml
         }
 
         return builder.Append(Indent).Append(Indent).Append("</collections:AvaloniaList>\n")
-            .Append(Indent).Append("</controls:RadialGauge.Ranges>\n")
+            .Append(Indent).Append("</").Append(element).Append(".Ranges>\n")
             .Append("</").Append(element).Append(">\n").ToString();
     }
 
-    private static string? Format(RadialGauge gauge, AvaloniaProperty property)
+    private static string? Format(InstrumentGaugeBase gauge, AvaloniaProperty property)
     {
+        if ((property == RadialGauge.StartAngleProperty || property == RadialGauge.SweepAngleProperty
+                || property == RadialGauge.ValueStyleProperty || property == RadialGauge.BackgroundProperty
+                || property == RadialGauge.ForegroundProperty) && gauge is not RadialGauge
+            || (property == LinearGauge.OrientationProperty || property == LinearGauge.IsDirectionReversedProperty
+                || property == LinearGauge.MovementModeProperty || property == LinearGauge.PointerStyleProperty
+                || property == LinearGauge.IsCyclicProperty) && gauge is not LinearGauge)
+        {
+            return null;
+        }
+
         if (!IsLocal(gauge, property))
         {
             return null;
         }
 
         var value = gauge.GetValue(property);
+        if (property == InstrumentGaugeBase.ReadoutContentProperty && value is not string)
+        {
+            return null;
+        }
+        if (property == RadialGauge.BackgroundProperty && value is ISolidColorBrush { Color.A: 0 })
+        {
+            return null;
+        }
         // The reading is always worth showing; other values only when they differ from the control default.
-        if (property != GaugeBase.ValueProperty && Equals(value, (property.GetMetadata(typeof(RadialGauge)) as IStyledPropertyMetadata)?.DefaultValue))
+        if (property != GaugeBase.ValueProperty && Equals(value, (property.GetMetadata(gauge.GetType()) as IStyledPropertyMetadata)?.DefaultValue))
         {
             return null;
         }

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
+using Avalonia.Layout;
 using Dialarium.Avalonia.Controls;
 using Dialarium.Avalonia.Themes;
 using Dialarium.Measurements;
@@ -11,6 +12,7 @@ public enum GallerySection
 {
     Overview,
     RadialGauge,
+    LinearGauge,
 }
 
 public enum GaugeScenario
@@ -35,8 +37,13 @@ public enum GalleryBrightness
     Dark,
 }
 
+public sealed record LookCategory(string Name, int Count);
+
 public sealed class GalleryViewModel : INotifyPropertyChanged
 {
+    public const string AllLookCategories = "All looks";
+    private static readonly IReadOnlyList<LookCategory> RadialLookCategories = CreateLookCategories(GaugeLook.Radial);
+    private static readonly IReadOnlyList<LookCategory> LinearLookCategories = CreateLookCategories(GaugeLook.Linear);
     private DialariumPalette _palette;
     private GalleryBrightness _brightness = GalleryBrightness.Dark;
     private GallerySection _section;
@@ -46,7 +53,8 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private string _exampleSource = string.Empty;
     private string _navigationFilter = string.Empty;
     private IReadOnlyList<NavigationEntry> _navigationItems = NavigationEntry.All;
-    private GaugeLook _selectedGaugeLook = GaugeLook.All[0];
+    private GaugeLook _selectedGaugeLook = GaugeLook.RoadSpeed;
+    private string _lookCategory = AllLookCategories;
     private string _gaugeLabel = string.Empty;
     private GaugeScenario _gaugeScenario = GaugeScenario.Normal;
     private double _gaugeValue = 62.5;
@@ -67,6 +75,12 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private int _gaugeSample;
     private string _gaugeFormat = "F1";
     private string _gaugeUnit = "kPa";
+    private string _gaugeReadoutNote = string.Empty;
+    private Orientation _linearOrientation;
+    private bool _linearDirectionReversed;
+    private LinearGaugeMovementMode _linearMovementMode;
+    private LinearGaugePointerStyle _linearPointerStyle;
+    private bool _linearIsCyclic;
 
     public GalleryViewModel() => ApplyLook(_selectedGaugeLook);
 
@@ -83,8 +97,45 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public IReadOnlyList<GaugeScenario> GaugeScenarios { get; } = Enum.GetValues<GaugeScenario>();
     public IReadOnlyList<GaugeValueColoring> ValueColorings { get; } = Enum.GetValues<GaugeValueColoring>();
     public IReadOnlyList<GaugeAnimationEasing> AnimationEasings { get; } = Enum.GetValues<GaugeAnimationEasing>();
+    public IReadOnlyList<Orientation> Orientations { get; } = Enum.GetValues<Orientation>();
+    public Orientation LinearOrientation { get => _linearOrientation; set => Set(ref _linearOrientation, value); }
+    public bool LinearDirectionReversed { get => _linearDirectionReversed; set => Set(ref _linearDirectionReversed, value); }
+    public IReadOnlyList<LinearGaugeMovementMode> LinearMovementModes { get; } = Enum.GetValues<LinearGaugeMovementMode>();
+    public IReadOnlyList<LinearGaugePointerStyle> LinearPointerStyles { get; } = Enum.GetValues<LinearGaugePointerStyle>();
+    public LinearGaugeMovementMode LinearMovementMode { get => _linearMovementMode; set => Set(ref _linearMovementMode, value); }
+    public LinearGaugePointerStyle LinearPointerStyle { get => _linearPointerStyle; set => Set(ref _linearPointerStyle, value); }
+    public bool LinearIsCyclic { get => _linearIsCyclic; set => Set(ref _linearIsCyclic, value); }
     public ObservableCollection<GaugeRange> GaugeRanges { get; } = [];
-    public IReadOnlyList<GaugeLook> GaugeLooks => GaugeLook.All;
+    public IReadOnlyList<GaugeLook> GaugeLooks => GaugeLook.Radial;
+    public IReadOnlyList<GaugeLook> LinearGaugeLooks => GaugeLook.Linear;
+    public IReadOnlyList<GaugeLook> FilteredGaugeLooks => FilterLooks(GaugeLook.Radial);
+    public IReadOnlyList<GaugeLook> FilteredLinearGaugeLooks => FilterLooks(GaugeLook.Linear);
+    public IReadOnlyList<LookCategory> LookCategories => IsLinearGauge ? LinearLookCategories : RadialLookCategories;
+    public LookCategory? SelectedCategoryItem => LookCategories.FirstOrDefault(category => category.Name == SelectedLookCategory);
+
+    public string SelectedLookCategory
+    {
+        get => _lookCategory;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            if (Set(ref _lookCategory, value))
+            {
+                Notify(nameof(SelectedCategoryItem));
+                Notify(nameof(FilteredGaugeLooks));
+                Notify(nameof(FilteredLinearGaugeLooks));
+            }
+        }
+    }
+
+    private IReadOnlyList<GaugeLook> FilterLooks(IReadOnlyList<GaugeLook> looks) =>
+        SelectedLookCategory == AllLookCategories
+            ? looks : looks.Where(look => look.Category == SelectedLookCategory).ToArray();
+
+    private static IReadOnlyList<LookCategory> CreateLookCategories(IReadOnlyList<GaugeLook> looks) =>
+        [new(AllLookCategories, looks.Count),
+            .. looks.GroupBy(look => look.Category).OrderBy(group => group.Key)
+                .Select(group => new LookCategory(group.Key, group.Count()))];
     public IReadOnlyList<NavigationEntry> CompactNavigationItems { get; } =
         NavigationEntry.All.Where(entry => entry.IsAvailable).ToArray();
     public IReadOnlyList<NavigationEntry> Instruments { get; } =
@@ -186,8 +237,26 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         {
             if (Set(ref _section, value))
             {
+                if (value == GallerySection.RadialGauge && !GaugeLook.Radial.Contains(SelectedGaugeLook)
+                    || value == GallerySection.LinearGauge && !GaugeLook.Linear.Contains(SelectedGaugeLook))
+                {
+                    SelectedGaugeLook = value == GallerySection.RadialGauge ? GaugeLook.RoadSpeed : GaugeLook.All[0];
+                }
+
+                if (value is GallerySection.LinearGauge or GallerySection.RadialGauge)
+                {
+                    if (!LookCategories.Any(category => category.Name == SelectedLookCategory))
+                    {
+                        SelectedLookCategory = AllLookCategories;
+                    }
+
+                    Notify(nameof(LookCategories));
+                    Notify(nameof(SelectedCategoryItem));
+                }
+
                 Notify(nameof(IsOverview));
                 Notify(nameof(IsRadialGauge));
+                Notify(nameof(IsLinearGauge));
                 Notify(nameof(SelectedNavigationEntry));
                 Notify(nameof(PageEyebrow));
                 Notify(nameof(PageTitle));
@@ -213,6 +282,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
 
     public bool IsOverview => Section == GallerySection.Overview;
     public bool IsRadialGauge => Section == GallerySection.RadialGauge;
+    public bool IsLinearGauge => Section == GallerySection.LinearGauge;
     public string BreadcrumbTrail => IsOverview ? "Studio" : "Studio  /  Instrumentation";
     public string BreadcrumbCurrent => SelectedNavigationEntry?.Title ?? string.Empty;
 
@@ -220,6 +290,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     {
         GallerySection.Overview => "DIALARIUM / ENGINEERING CONTROLS",
         GallerySection.RadialGauge => "INSTRUMENTATION / RADIALGAUGE",
+        GallerySection.LinearGauge => "INSTRUMENTATION / LINEARGAUGE",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
@@ -227,6 +298,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     {
         GallerySection.Overview => "Precision begins with clarity.",
         GallerySection.RadialGauge => "RadialGauge playground",
+        GallerySection.LinearGauge => "LinearGauge playground",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
@@ -234,6 +306,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     {
         GallerySection.Overview => "A focused library of engineering controls. Pick an instrument to explore it live.",
         GallerySection.RadialGauge => "Start from a look for your industry, then fine-tune every property and see each change live.",
+        GallerySection.LinearGauge => "Explore horizontal and vertical measurements with the same looks, thresholds, and quality semantics.",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
@@ -389,6 +462,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public TimeSpan GaugeAnimationDuration => TimeSpan.FromMilliseconds(GaugeAnimationMilliseconds);
     public string GaugeFormat { get => _gaugeFormat; set => Set(ref _gaugeFormat, value); }
     public string GaugeUnit { get => _gaugeUnit; set => Set(ref _gaugeUnit, value); }
+    public string GaugeReadoutNote { get => _gaugeReadoutNote; set => Set(ref _gaugeReadoutNote, value ?? string.Empty); }
 
     public bool IsGaugePlaying
     {
@@ -409,7 +483,9 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     {
         _gaugeSample = checked(_gaugeSample + 1);
         Set(ref _gaugeScenario, GaugeScenario.Custom, nameof(GaugeScenario));
-        var progress = 0.5 + 0.45 * Math.Sin(_gaugeSample * 0.05 * 0.65);
+        var progress = IsLinearGauge && LinearIsCyclic
+            ? ((_gaugeSample / 180.0 + (SelectedGaugeLook.Value - GaugeMinimum) / (GaugeMaximum - GaugeMinimum)) % 1 + 1) % 1
+            : 0.5 + 0.45 * Math.Sin(_gaugeSample * 0.05 * 0.65);
         Set(ref _gaugeValue, GaugeMinimum + (GaugeMaximum - GaugeMinimum) * progress, nameof(GaugeValue));
         Notify(nameof(GaugeSliderValue));
         Notify(nameof(GaugeReading));
@@ -434,11 +510,17 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
 
     private void ApplyLook(GaugeLook look)
     {
+        LinearOrientation = look.LinearOrientation;
+        LinearDirectionReversed = look.LinearDirectionReversed;
+        LinearIsCyclic = look.IsCyclic;
+        LinearMovementMode = look.LinearMovementMode;
+        LinearPointerStyle = look.LinearPointerStyle;
         IsGaugePlaying = false;
         _gaugeSample = 0;
         Palette = look.Palette;
         GaugeLabel = look.Label;
         GaugeUnit = look.Unit;
+        GaugeReadoutNote = string.Empty;
         GaugeFormat = look.Format;
         GaugeMinimum = look.Minimum;
         GaugeMaximum = look.Maximum;

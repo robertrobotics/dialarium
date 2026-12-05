@@ -39,7 +39,8 @@ internal sealed class GaugeAutomationPeer : ControlAutomationPeer, IValueProvide
         var name = base.GetNameCore();
         return string.IsNullOrWhiteSpace(name) ? _gauge.Label : name;
     }
-    protected override string? GetHelpTextCore() => $"{base.GetHelpTextCore()} {_gauge.AccessibleValue}; {_gauge.RangeDescription}".Trim();
+    protected override string? GetHelpTextCore() =>
+        $"{base.GetHelpTextCore()} {_gauge.AccessibleValue}; {_gauge.RangeDescription} {(_gauge as InstrumentGaugeBase)?.ReadoutContent as string}".Trim();
     protected override string? GetItemStatusCore() => _gauge.StatusText;
     protected override IReadOnlyList<AutomationPeer> GetChildrenCore() => [];
 

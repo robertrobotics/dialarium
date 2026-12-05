@@ -5,6 +5,8 @@ using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -21,6 +23,76 @@ namespace Dialarium.Avalonia.Tests.Controls;
 
 public sealed class RadialGaugeTests
 {
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReadoutContentSupportsStringsControlsTemplatesAndThemeChanges(bool linear)
+    {
+        InstrumentGaugeBase gauge = linear ? new LinearGauge() : new RadialGauge();
+        gauge.Value = 42;
+        var theme = new DialariumTheme();
+        var window = CreateWindow(gauge, theme);
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var peer = ControlAutomationPeer.CreatePeerForElement(gauge)!;
+            Assert.False(gauge.HasReadoutContent);
+            gauge.ReadoutContent = "Target: 50";
+            using var textFrame = window.CaptureRenderedFrame();
+            Assert.True(gauge.HasReadoutContent);
+            Assert.Contains("Target: 50", peer.GetHelpText(), StringComparison.Ordinal);
+            foreach (var palette in Enum.GetValues<DialariumPalette>())
+            {
+                theme.Palette = palette;
+                foreach (var variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+                {
+                    window.RequestedThemeVariant = variant;
+                    using var frame = window.CaptureRenderedFrame();
+                    var content = Assert.Single(gauge.GetVisualDescendants().OfType<ContentPresenter>(),
+                        presenter => presenter.Name == "PART_ReadoutContent");
+                    Assert.True(content.IsEffectivelyVisible);
+                    Assert.Equal("Target: 50", content.Content);
+                    Assert.Contains(content.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Target: 50");
+                }
+            }
+
+            var source = new TextSource { Text = "Custom note" };
+            gauge.DataContext = source;
+            var custom = new TextBlock { FontWeight = FontWeight.Bold };
+            custom.Bind(TextBlock.TextProperty, new Binding(nameof(TextSource.Text)));
+            gauge.ReadoutContent = custom;
+            using var customFrame = window.CaptureRenderedFrame();
+            Assert.Contains(custom, gauge.GetVisualDescendants());
+            Assert.Equal("Custom note", custom.Text);
+            source.Text = "Updated note";
+            Assert.Equal("Updated note", custom.Text);
+            theme.Palette = DialariumPalette.Modern;
+            using var rethemed = window.CaptureRenderedFrame();
+            Assert.Contains(custom, gauge.GetVisualDescendants());
+            Assert.Equal("Updated note", custom.Text);
+            gauge.ReadoutContentTemplate = new FuncDataTemplate<string>((value, _) => new TextBlock { Text = "Styled " + value });
+            gauge.ReadoutContent = "details";
+            using var templateFrame = window.CaptureRenderedFrame();
+            Assert.Contains(gauge.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Styled details");
+            gauge.ShowValue = false;
+            using var hidden = window.CaptureRenderedFrame();
+            var hiddenContent = Assert.Single(gauge.GetVisualDescendants().OfType<ContentPresenter>(),
+                presenter => presenter.Name == "PART_ReadoutContent");
+            Assert.False(hiddenContent.IsEffectivelyVisible);
+            Assert.Equal(42, gauge.EffectiveValue);
+            gauge.ShowValue = true;
+            gauge.ReadoutContent = null;
+            using var cleared = window.CaptureRenderedFrame();
+            Assert.False(gauge.HasReadoutContent);
+            Assert.DoesNotContain("details", peer.GetHelpText(), StringComparison.Ordinal);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(GaugeAnimationEasing.Linear)]
     [InlineData(GaugeAnimationEasing.EaseOut)]
@@ -262,6 +334,7 @@ public sealed class RadialGaugeTests
         Assert.Throws<ArgumentException>(() => gauge.SetValue(GaugeBase.MinorTickCountProperty, 11));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.SweepAngleProperty, 0));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.SweepAngleProperty, -361));
+        Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.ValueStyleProperty, (RadialGaugeValueStyle)99));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(GaugeBase.AnimationDurationProperty, TimeSpan.FromSeconds(2)));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(RadialGauge.AnimationEasingProperty, (GaugeAnimationEasing)99));
         Assert.Throws<ArgumentException>(() => gauge.SetValue(GaugeBase.QualityProperty, (MeasurementQuality)99));
@@ -549,7 +622,7 @@ public sealed class RadialGaugeTests
         }
     }
 
-    internal static Window CreateWindow(RadialGauge gauge, DialariumTheme? theme = null)
+    internal static Window CreateWindow(GaugeBase gauge, DialariumTheme? theme = null)
     {
         var window = new Window { Width = 360, Height = 360, Content = gauge };
         window.Styles.Add(theme ?? new DialariumTheme());
@@ -560,6 +633,12 @@ public sealed class RadialGaugeTests
     {
         public static readonly StyledProperty<double> ValueProperty = AvaloniaProperty.Register<SampleSource, double>(nameof(Value));
         public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    }
+
+    private sealed class TextSource : AvaloniaObject
+    {
+        public static readonly StyledProperty<string> TextProperty = AvaloniaProperty.Register<TextSource, string>(nameof(Text), "");
+        public string Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
     }
 
     private sealed class EasingSource : AvaloniaObject

@@ -1,16 +1,11 @@
 using Avalonia;
-using Avalonia.Animation;
-using Avalonia.Animation.Easings;
-using Avalonia.Controls;
 using Avalonia.Media;
 using Dialarium.Avalonia.Controls;
 
 namespace Dialarium.Avalonia.Rendering;
 
-internal sealed class RadialValueLayer : Control
+internal sealed class RadialValueLayer : GaugeValueLayer
 {
-    internal static readonly StyledProperty<double> ProgressProperty =
-        AvaloniaProperty.Register<RadialValueLayer, double>(nameof(Progress));
     private readonly ArcSegment _first = new();
     private readonly ArcSegment _second = new();
     private readonly PathFigure _figure;
@@ -23,9 +18,6 @@ internal sealed class RadialValueLayer : Control
     private double _radius;
     private Pen? _valuePen;
     private Pen? _needlePen;
-    private bool _visible;
-    private DoubleTransition? _transition;
-    private GaugeAnimationEasing? _transitionEasing;
 
     public RadialValueLayer()
     {
@@ -33,7 +25,6 @@ internal sealed class RadialValueLayer : Control
         _arc = new PathGeometry { Figures = new PathFigures { _figure } };
     }
 
-    internal double Progress => GetValue(ProgressProperty);
     internal (Point Start, Point End) Needle => (_needleStart, _needleEnd);
 
     public void Configure(RadialGauge? gauge, Size size)
@@ -50,57 +41,7 @@ internal sealed class RadialValueLayer : Control
         UpdateGeometry();
     }
 
-    public void UpdateReading(double progress, bool visible, bool animate, TimeSpan duration, GaugeAnimationEasing easing)
-    {
-        if (!animate || !_visible || !visible || duration == TimeSpan.Zero)
-        {
-            Stop();
-        }
-        else
-        {
-            if (_transition is null || _transition.Duration != duration)
-            {
-                _transition = new DoubleTransition { Property = ProgressProperty, Duration = duration };
-                _transitionEasing = null;
-                Transitions = new Transitions { _transition };
-            }
-
-            if (_transitionEasing != easing)
-            {
-                _transition.Easing = easing switch
-                {
-                    GaugeAnimationEasing.Linear => new LinearEasing(),
-                    GaugeAnimationEasing.EaseOut => new CubicEaseOut(),
-                    _ => throw new ArgumentOutOfRangeException(nameof(easing), easing, "Unknown gauge animation easing."),
-                };
-                _transitionEasing = easing;
-            }
-        }
-
-        _visible = visible;
-        // Retarget the base value, not the current animation-priority value.
-        SetValue(ProgressProperty, progress);
-        InvalidateVisual();
-    }
-
-    public void Stop()
-    {
-        Transitions = null;
-        _transition = null;
-        _transitionEasing = null;
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == ProgressProperty)
-        {
-            UpdateGeometry();
-            InvalidateVisual();
-        }
-    }
-
-    private void UpdateGeometry()
+    protected override void UpdateGeometry()
     {
         if (_gauge is not { } gauge)
         {
@@ -124,12 +65,12 @@ internal sealed class RadialValueLayer : Control
 
     public override void Render(DrawingContext context)
     {
-        if (!_visible || _radius <= 0 || _gauge is not { } gauge)
+        if (!HasReading || _radius <= 0 || _gauge is not { } gauge)
         {
             return;
         }
 
-        if (Progress > 0)
+        if (gauge.ValueStyle == RadialGaugeValueStyle.Arc && Progress > 0)
         {
             context.DrawGeometry(null, _valuePen, _arc);
         }
@@ -139,6 +80,9 @@ internal sealed class RadialValueLayer : Control
             context.DrawLine(_needlePen!, _needleStart, _needleEnd);
         }
 
-        context.DrawEllipse(gauge.EffectiveValueBrush, null, _marker, Math.Max(2, gauge.TrackThickness * 0.65), Math.Max(2, gauge.TrackThickness * 0.65));
+        if (gauge.ValueStyle == RadialGaugeValueStyle.Arc)
+        {
+            context.DrawEllipse(gauge.EffectiveValueBrush, null, _marker, Math.Max(2, gauge.TrackThickness * 0.65), Math.Max(2, gauge.TrackThickness * 0.65));
+        }
     }
 }

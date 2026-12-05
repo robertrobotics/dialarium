@@ -19,6 +19,130 @@ namespace Dialarium.Avalonia.Tests.Rendering;
 
 public sealed class RadialGaugeRenderingTests
 {
+    [AvaloniaFact]
+    public async Task SectorFollowsAnimatedProgressWithoutRebuildingTheScale()
+    {
+        var gauge = new RadialGauge
+        {
+            ValueStyle = RadialGaugeValueStyle.Sector, StartAngle = 0, SweepAngle = 270, Value = 0,
+            ShowNeedle = false, ShowValue = false, ShowTickLabels = false, MajorTickLength = 0, MinorTickLength = 0,
+            TrackThickness = 2, ValueBrush = Brushes.Magenta, IsAnimationEnabled = true,
+            AnimationDuration = TimeSpan.FromSeconds(1),
+        };
+        var window = RadialGaugeTests.CreateWindow(gauge);
+        window.Show();
+        try
+        {
+            using var initial = window.CaptureRenderedFrame();
+            var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
+            var builds = presenter.ScaleBuildCount;
+            gauge.Value = 100;
+            for (var index = 0; index < 12; index++)
+            {
+                await Task.Delay(16);
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            }
+
+            using var intermediate = window.CaptureRenderedFrame();
+            Assert.NotNull(intermediate);
+            Assert.InRange(presenter.VisualProgress, 0.02, 0.9);
+            var (center, radius) = RadialScaleLayer.Layout(presenter.Bounds.Size, gauge.TrackThickness);
+            var filled = presenter.TranslatePoint(RadialGeometry.PointAt(center, (radius - 1) * 0.8,
+                270 * presenter.VisualProgress / 2), window)!.Value;
+            var unfilled = presenter.TranslatePoint(RadialGeometry.PointAt(center, (radius - 1) * 0.8,
+                270 * (presenter.VisualProgress + (1 - presenter.VisualProgress) / 2)), window)!.Value;
+            Assert.Equal(Colors.Magenta, Pixel(intermediate, filled));
+            Assert.NotEqual(Colors.Magenta, Pixel(intermediate, unfilled));
+            Assert.NotEqual(Colors.Magenta, Pixel(intermediate, presenter.TranslatePoint(center, window)!.Value));
+            Assert.Equal(builds, presenter.ScaleBuildCount);
+            gauge.ReducedMotion = true;
+            using var snapped = window.CaptureRenderedFrame();
+            Assert.Equal(1, presenter.VisualProgress);
+            Assert.Equal(Colors.Magenta, Pixel(snapped!, unfilled));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void SectorIsBehindScaleTicks()
+    {
+        var gauge = new RadialGauge
+        {
+            ValueStyle = RadialGaugeValueStyle.Sector, StartAngle = 0, SweepAngle = 180, Value = 100,
+            MajorTickCount = 3, MinorTickCount = 0, ShowNeedle = false, ShowValue = false,
+            TrackThickness = 2, RangeThickness = 3, MajorTickLength = 12, TickThickness = 3,
+            TickBrush = Brushes.White, ValueBrush = Brushes.Magenta,
+        };
+        var window = RadialGaugeTests.CreateWindow(gauge);
+        window.Show();
+        try
+        {
+            using var frame = window.CaptureRenderedFrame();
+            var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
+            var (center, radius) = RadialScaleLayer.Layout(presenter.Bounds.Size, gauge.TrackThickness);
+            var tickRadius = radius - gauge.TrackThickness / 2 - gauge.RangeThickness - 8;
+            var point = presenter.TranslatePoint(RadialGeometry.PointAt(center, tickRadius - 6, 90), window)!.Value;
+            Assert.Equal(Colors.White, Pixel(frame!, point));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(270)]
+    [InlineData(-270)]
+    [InlineData(360)]
+    [InlineData(-360)]
+    public void SectorFillsOnlyTheMeasuredPartAndDisappearsForUnusableData(double sweep)
+    {
+        var gauge = new RadialGauge
+        {
+            ValueStyle = RadialGaugeValueStyle.Sector, StartAngle = 0, SweepAngle = sweep,
+            Value = 0, ShowNeedle = false, ShowValue = false, ShowTickLabels = false,
+            MajorTickLength = 0, MinorTickLength = 0, TrackThickness = 2,
+            ValueBrush = Brushes.Magenta,
+        };
+        var window = RadialGaugeTests.CreateWindow(gauge);
+        window.Show();
+        try
+        {
+            var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
+            Color SectorAt(double fraction)
+            {
+                using var frame = window.CaptureRenderedFrame();
+                Assert.NotNull(frame);
+                var (center, radius) = RadialScaleLayer.Layout(presenter.Bounds.Size, gauge.TrackThickness);
+                var point = presenter.TranslatePoint(RadialGeometry.PointAt(center, (radius - 1) * 0.8, sweep * fraction), window)!.Value;
+                return Pixel(frame, point);
+            }
+
+            Assert.NotEqual(Colors.Magenta, SectorAt(0.25));
+            gauge.Value = 50;
+            Assert.Equal(Colors.Magenta, SectorAt(0.25));
+            Assert.NotEqual(Colors.Magenta, SectorAt(0.75));
+            gauge.Value = 100;
+            Assert.Equal(Colors.Magenta, SectorAt(0.75));
+            gauge.ValueStyle = RadialGaugeValueStyle.Arc;
+            Assert.NotEqual(Colors.Magenta, SectorAt(0.25));
+            gauge.ValueStyle = RadialGaugeValueStyle.Sector;
+            Assert.Equal(Colors.Magenta, SectorAt(0.25));
+            gauge.Quality = MeasurementQuality.Bad;
+            Assert.NotEqual(Colors.Magenta, SectorAt(0.25));
+            gauge.Quality = MeasurementQuality.Good;
+            gauge.Value = double.NaN;
+            Assert.NotEqual(Colors.Magenta, SectorAt(0.25));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
     [AvaloniaTheory]
     [InlineData(DialariumPalette.Modern)]
     [InlineData(DialariumPalette.Industrial)]
@@ -291,7 +415,7 @@ public sealed class RadialGaugeRenderingTests
         }
     }
 
-    private static Color Pixel(WriteableBitmap bitmap, Point point)
+    internal static Color Pixel(WriteableBitmap bitmap, Point point)
     {
         using var pixels = bitmap.Lock();
         Assert.True(pixels.Format == PixelFormat.Bgra8888 || pixels.Format == PixelFormat.Rgba8888);

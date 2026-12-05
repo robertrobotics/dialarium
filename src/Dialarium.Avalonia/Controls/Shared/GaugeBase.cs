@@ -133,15 +133,15 @@ public abstract class GaugeBase : TemplatedControl
     public bool ReducedMotion { get => GetValue(ReducedMotionProperty); set => SetValue(ReducedMotionProperty, value); }
     /// <summary>Gets or sets a transition duration from zero to one second.</summary>
     public TimeSpan AnimationDuration { get => GetValue(AnimationDurationProperty); set => SetValue(AnimationDurationProperty, value); }
-    /// <summary>Gets the clamped finite drawing value, or null for unusable data/configuration.</summary>
+    /// <summary>Gets the clamped or cyclically wrapped finite drawing value, or null for unusable data/configuration.</summary>
     public double? EffectiveValue => _effectiveValue;
-    /// <summary>Gets the scale-related state of the raw reading, independently of quality.</summary>
+    /// <summary>Gets the scale-related state of the raw or cyclically wrapped reading, independently of quality.</summary>
     public ReadingState ReadingState => _readingState;
-    /// <summary>Gets the winning interval evaluated against the raw value, or null.</summary>
+    /// <summary>Gets the winning interval evaluated against the raw or cyclically wrapped reading, or null.</summary>
     public GaugeRange? ActiveRange => _activeRange;
     /// <summary>Gets a visible configuration error, or null when configuration is usable.</summary>
     public string? ConfigurationError => _configurationError;
-    /// <summary>Gets the full raw formatted reading, including values outside the scale.</summary>
+    /// <summary>Gets the formatted reading, preserving raw out-of-range values unless a cyclic instrument wraps them.</summary>
     public string FormattedValue => _formattedValue;
     /// <summary>Gets color-independent quality, range, and configuration descriptions.</summary>
     public string StatusText => _statusText;
@@ -165,6 +165,9 @@ public abstract class GaugeBase : TemplatedControl
 
     /// <summary>Revalidates shape-specific configuration without modifying the supplied values.</summary>
     protected void RefreshConfiguration() => RebuildScale();
+
+    /// <summary>Resolves a finite reading for presentation without modifying Value. Called only with usable configuration.</summary>
+    protected virtual double GetPresentationValue(double value) => value;
 
     /// <inheritdoc />
     protected override AutomationPeer OnCreateAutomationPeer() => new GaugeAutomationPeer(this);
@@ -375,19 +378,20 @@ public abstract class GaugeBase : TemplatedControl
         var previousState = ReadingState;
         var previousRange = ActiveRange;
         var finite = double.IsFinite(Value);
+        var reading = finite && ConfigurationError is null ? GetPresentationValue(Value) : Value;
         var state = !HasValidBounds ? ReadingState.InvalidRange
             : double.IsNaN(Value) ? ReadingState.Missing
             : !finite ? ReadingState.InvalidValue
-            : Value < Minimum ? ReadingState.BelowRange
-            : Value > Maximum ? ReadingState.AboveRange : ReadingState.Normal;
+            : reading < Minimum ? ReadingState.BelowRange
+            : reading > Maximum ? ReadingState.AboveRange : ReadingState.Normal;
         SetAndRaise(ReadingStateProperty, ref _readingState, state);
         SetAndRaise(EffectiveValueProperty, ref _effectiveValue,
-            ConfigurationError is null && finite ? Math.Clamp(Value, Minimum, Maximum) : null);
+            ConfigurationError is null && finite ? Math.Clamp(reading, Minimum, Maximum) : null);
         SetAndRaise(ActiveRangeProperty, ref _activeRange,
-            ConfigurationError is null && finite ? SelectRange(Value) : null);
+            ConfigurationError is null && finite ? SelectRange(reading) : null);
         var formatted = double.IsNaN(Value) ? Messages.MissingValue
             : !finite || !_validFormats ? Messages.InvalidValue
-            : Value.ToString(FormatString, Culture ?? CultureInfo.CurrentCulture);
+            : reading.ToString(FormatString, Culture ?? CultureInfo.CurrentCulture);
         SetAndRaise(FormattedValueProperty, ref _formattedValue, formatted);
 
         if (snap || state != previousState || !ReferenceEquals(previousRange, ActiveRange))

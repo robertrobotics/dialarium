@@ -1,0 +1,56 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Dialarium.Avalonia.Controls"
+                    xmlns:primitives="using:Dialarium.Avalonia.Primitives">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/InstrumentGauge.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <ControlTheme x:Key="Dialarium.ControlTheme.LinearGauge.Base" TargetType="controls:LinearGauge"
+                BasedOn="{StaticResource Dialarium.ControlTheme.InstrumentGauge.Base}">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_LinearSurface" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                BoxShadow="{DynamicResource Dialarium.Surface.Shadow}">
+          <Border x:Name="PART_LinearFrame" BorderBrush="{TemplateBinding BorderBrush}">
+          <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
+            <Border x:Name="PART_LinearHeader">
+              <TextBlock x:Name="PART_LinearLabel" Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <primitives:LinearGaugePresenter x:Name="PART_Scale" Grid.Row="1"
+                                             Gauge="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+            <Border x:Name="PART_LinearReadout" Grid.Row="2" IsVisible="{TemplateBinding ShowValue}">
+              <StackPanel Spacing="2">
+                <primitives:GaugeValuePresenter x:Name="PART_LinearValue" ValueText="{TemplateBinding FormattedValue}"
+                    Foreground="{TemplateBinding EffectiveReadoutBrush}" MaximumFontSize="{TemplateBinding ValueFontSize}"
+                    TextAlignment="Center"
+                    OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
+                <TextBlock Text="{TemplateBinding Unit}" TextAlignment="Center" FontSize="12"
+                           Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                <ContentPresenter x:Name="PART_ReadoutContent" Content="{TemplateBinding ReadoutContent}"
+                    ContentTemplate="{TemplateBinding ReadoutContentTemplate}" IsVisible="{TemplateBinding HasReadoutContent}"
+                    HorizontalContentAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" IsHitTestVisible="False" />
+              </StackPanel>
+            </Border>
+            <Border x:Name="PART_LinearStatus" Grid.Row="3">
+              <TextBlock x:Name="PART_LinearStatusText" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StateBrush}"
+                         FontSize="11" TextWrapping="Wrap" />
+            </Border>
+          </Grid>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^ /template/ TextBlock#PART_LinearLabel">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_LinearValue">
+      <Setter Property="FontWeight" Value="Light" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_LinearStatusText">
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

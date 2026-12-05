@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             x:Class="Dialarium.Gallery.Views.LookCategoryPicker"
+             x:DataType="vm:GalleryViewModel" x:Name="Root">
+  <Border Classes="category-sidebar">
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="*,Auto" Margin="8,4,8,0">
+        <TextBlock Text="BROWSE BY INDUSTRY" Classes="range-legend-title" />
+        <TextBlock Grid.Column="1" Text="Scroll →" Classes="muted" FontSize="10" IsVisible="{Binding #Root.IsCompact}" />
+      </Grid>
+      <ListBox x:Name="Categories" Classes="look-categories" Classes.motion="{Binding !ReducedMotion}"
+               ItemsSource="{Binding LookCategories}" SelectedItem="{Binding SelectedCategoryItem, Mode=OneWay}"
+               SelectionChanged="OnSelectionChanged"
+               AutoScrollToSelectedItem="False" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+               ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Look industry categories">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LookCategory">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Count}" Classes="category-count" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </StackPanel>
+  </Border>
+</UserControl>

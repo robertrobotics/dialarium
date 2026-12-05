@@ -1,6 +1,6 @@
 namespace Dialarium.Avalonia.Controls;
 
-/// <summary>Controls how the animated gauge pointer approaches a new reading.</summary>
+/// <summary>Controls how the animated gauge pointer and value indicator approach a new reading.</summary>
 public enum GaugeAnimationEasing
 {
     /// <summary>Moves at a constant speed.</summary>
