@@ -40,7 +40,7 @@ public sealed partial class LookCategoryPicker : UserControl
         {
             if (picker.SelectedItem is LookCategory category)
             {
-                viewModel.SelectedLookCategory = category.Name;
+                viewModel.SelectedLookCategory = category.Category;
             }
             else if (viewModel.SelectedCategoryItem is { } selected && picker.Items.Contains(selected))
             {

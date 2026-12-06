@@ -7,6 +7,19 @@ namespace Dialarium.Gallery.ViewModels;
 
 public sealed record GaugeLookRange(double From, double To, ThresholdSeverity Severity, string Label);
 
+public enum GaugeLookCategory
+{
+    General,
+    Automotive,
+    Buildings,
+    Energy,
+    Industrial,
+    Laboratory,
+    Navigation,
+    Robotics,
+    Water,
+}
+
 /// <summary>An industry-flavored instrument starting point: theme, scale, thresholds, and a typical reading.</summary>
 public sealed class GaugeLook
 {
@@ -14,7 +27,7 @@ public sealed class GaugeLook
 
     public required string Name { get; init; }
     public required string Industry { get; init; }
-    public string Category { get; init; } = "General";
+    public GaugeLookCategory Category { get; init; } = GaugeLookCategory.General;
     public required string Summary { get; init; }
     public required DialariumPalette Palette { get; init; }
     public required string Label { get; init; }
@@ -70,7 +83,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Process plant", Industry = "Oil, gas & chemicals", Category = "Industrial", Palette = DialariumPalette.Industrial,
+            Name = "Process plant", Industry = "Oil, gas & chemicals", Category = GaugeLookCategory.Industrial, Palette = DialariumPalette.Industrial,
             Summary = "High-contrast vessel pressure with a hard trip zone.",
             Label = "Separator pressure", Unit = "bar", Minimum = 0, Maximum = 16, Value = 8.4, MajorTicks = 9,
             ValueColoring = GaugeValueColoring.All,
@@ -83,7 +96,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Power grid", Industry = "Utilities & energy", Category = "Energy", Palette = DialariumPalette.Classic,
+            Name = "Power grid", Industry = "Utilities & energy", Category = GaugeLookCategory.Energy, Palette = DialariumPalette.Classic,
             Summary = "Half-dial frequency band centered on nominal.",
             Label = "Grid frequency", Unit = "Hz", Minimum = 47.5, Maximum = 52.5, Value = 50.02,
             StartAngle = 270, SweepAngle = 180, MajorTicks = 6, Format = "F2",
@@ -98,7 +111,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Motorsport", Industry = "Automotive & test benches", Category = "Automotive", Palette = DialariumPalette.Modern,
+            Name = "Motorsport", Industry = "Automotive & test benches", Category = GaugeLookCategory.Automotive, Palette = DialariumPalette.Modern,
             Summary = "Tachometer with a shift light band and redline.",
             Label = "Engine speed", Unit = "rpm", Minimum = 0, Maximum = 9000, Value = 4200, MajorTicks = 10, Format = "F0",
             ValueColoring = GaugeValueColoring.Readout,
@@ -111,7 +124,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Building climate", Industry = "HVAC & facilities", Category = "Buildings", Palette = DialariumPalette.Modern,
+            Name = "Building climate", Industry = "HVAC & facilities", Category = GaugeLookCategory.Buildings, Palette = DialariumPalette.Modern,
             Summary = "Comfort band with gentle warnings on both sides.",
             Label = "Supply air", Unit = "°C", Minimum = 10, Maximum = 30, Value = 21.5, MajorTicks = 5,
             Ranges =
@@ -123,7 +136,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Laboratory", Industry = "Life sciences", Category = "Laboratory", Palette = DialariumPalette.Classic,
+            Name = "Laboratory", Industry = "Life sciences", Category = GaugeLookCategory.Laboratory, Palette = DialariumPalette.Classic,
             Summary = "Symmetric pH scale for precise bench readings.",
             Label = "Sample acidity", Unit = "pH", Minimum = 0, Maximum = 14, Value = 7.21,
             StartAngle = 270, SweepAngle = 180, MajorTicks = 8, Format = "F2",
@@ -138,7 +151,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Robotics", Industry = "Robotics & automation", Category = "Robotics", Palette = DialariumPalette.Industrial,
+            Name = "Robotics", Industry = "Robotics & automation", Category = GaugeLookCategory.Robotics, Palette = DialariumPalette.Industrial,
             Summary = "Bidirectional joint load with symmetric limits.",
             Label = "Joint torque", Unit = "N·m", Minimum = -60, Maximum = 60, Value = 12.5,
             StartAngle = 210, SweepAngle = 300, MajorTicks = 7,
@@ -154,7 +167,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Water treatment", Industry = "Water & wastewater", Category = "Water", Palette = DialariumPalette.Industrial,
+            Name = "Water treatment", Industry = "Water & wastewater", Category = GaugeLookCategory.Water, Palette = DialariumPalette.Industrial,
             Summary = "Needle-free tank level ring with alarm bands.",
             Label = "Tank level", Unit = "%", Minimum = 0, Maximum = 100, Value = 64,
             StartAngle = 200, SweepAngle = 320, MajorTicks = 11, Format = "F0", ShowNeedle = false,
@@ -172,7 +185,7 @@ public sealed class GaugeLook
 
     private static GaugeLook Heading { get; } = new()
     {
-        Name = "Navigation heading", Industry = "Navigation & avionics", Category = "Navigation", Palette = DialariumPalette.Modern,
+        Name = "Navigation heading", Industry = "Navigation & avionics", Category = GaugeLookCategory.Navigation, Palette = DialariumPalette.Modern,
         Summary = "A continuous heading tape: 360 degrees wraps to zero beneath a fixed line.",
         Label = "Heading", Unit = "°", Minimum = 0, Maximum = 360, Value = 355,
         MajorTicks = 13, Format = "000", IsCyclic = true, LinearMovementMode = LinearGaugeMovementMode.MovingScale, Ranges = [],
@@ -184,7 +197,7 @@ public sealed class GaugeLook
         Heading,
         new()
         {
-            Name = "Vertical level", Industry = "Storage & process", Category = "Industrial", Palette = DialariumPalette.Industrial,
+            Name = "Vertical level", Industry = "Storage & process", Category = GaugeLookCategory.Industrial, Palette = DialariumPalette.Industrial,
             Summary = "An upright tank-level scale, centered over its numeric readout.",
             Label = "Tank level", Unit = "%", Minimum = 0, Maximum = 100, Value = 64,
             MajorTicks = 6, Format = "F0", LinearOrientation = Orientation.Vertical,
@@ -197,7 +210,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Vertical heading", Industry = "Navigation & avionics", Category = "Navigation", Palette = DialariumPalette.Modern,
+            Name = "Vertical heading", Industry = "Navigation & avionics", Category = GaugeLookCategory.Navigation, Palette = DialariumPalette.Modern,
             Summary = "A vertical closed-loop heading tape with a fixed line and seamless north crossing.",
             Label = "Heading", Unit = "°", Minimum = 0, Maximum = 360, Value = 355,
             MajorTicks = 13, Format = "000", IsCyclic = true, LinearOrientation = Orientation.Vertical,
@@ -206,7 +219,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Airspeed tape", Industry = "Aviation & simulation", Category = "Navigation", Palette = DialariumPalette.Modern,
+            Name = "Airspeed tape", Industry = "Aviation & simulation", Category = GaugeLookCategory.Navigation, Palette = DialariumPalette.Modern,
             Summary = "A vertical moving scale with a fixed line and speed bands.",
             Label = "Airspeed", Unit = "kt", Minimum = 0, Maximum = 300, Value = 145, Format = "F0",
             MajorTicks = 7, LinearOrientation = Orientation.Vertical, LinearMovementMode = LinearGaugeMovementMode.MovingScale,
@@ -220,7 +233,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Battery charge", Industry = "Energy & mobility", Category = "Energy", Palette = DialariumPalette.Modern,
+            Name = "Battery charge", Industry = "Energy & mobility", Category = GaugeLookCategory.Energy, Palette = DialariumPalette.Modern,
             Summary = "A clear charge bar with low-reserve and critical bands.",
             Label = "State of charge", Unit = "%", Minimum = 0, Maximum = 100, Value = 68, Format = "F0",
             MajorTicks = 6, LinearPointerStyle = LinearGaugePointerStyle.Line, ValueColoring = GaugeValueColoring.Arc,
@@ -233,7 +246,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Tank depth", Industry = "Water & storage", Category = "Water", Palette = DialariumPalette.Industrial,
+            Name = "Tank depth", Industry = "Water & storage", Category = GaugeLookCategory.Water, Palette = DialariumPalette.Industrial,
             Summary = "A reversed vertical scale: zero is at the top and depth increases downward.",
             Label = "Water depth", Unit = "m", Minimum = 0, Maximum = 20, Value = 7.2,
             MajorTicks = 6, LinearOrientation = Orientation.Vertical, LinearDirectionReversed = true,
@@ -246,7 +259,7 @@ public sealed class GaugeLook
         },
         new()
         {
-            Name = "Servo position", Industry = "Robotics & motion", Category = "Robotics", Palette = DialariumPalette.Industrial,
+            Name = "Servo position", Industry = "Robotics & motion", Category = GaugeLookCategory.Robotics, Palette = DialariumPalette.Industrial,
             Summary = "A signed position tape that moves beneath a fixed center marker.",
             Label = "Axis position", Unit = "mm", Minimum = -100, Maximum = 100, Value = 24.5,
             MajorTicks = 9, LinearMovementMode = LinearGaugeMovementMode.MovingScale,
@@ -261,7 +274,7 @@ public sealed class GaugeLook
 
     internal static GaugeLook RoadSpeed { get; } = new()
     {
-        Name = "Touring speed", Industry = "Automotive & mobility", Category = "Automotive",
+        Name = "Touring speed", Industry = "Automotive & mobility", Category = GaugeLookCategory.Automotive,
         Palette = DialariumPalette.Modern, AutomotiveAccent = "#2A856FCA", AdaptiveAutomotiveAppearance = true,
         Summary = "A clean speed dial with a translucent sweep and a prominent digital reading.",
         Label = "Road speed", Unit = "mph", Minimum = 0, Maximum = 160, Value = 55,
@@ -274,7 +287,7 @@ public sealed class GaugeLook
         RoadSpeed,
         new()
         {
-            Name = "Sport tachometer", Industry = "Automotive & motorsport", Category = "Automotive",
+            Name = "Sport tachometer", Industry = "Automotive & motorsport", Category = GaugeLookCategory.Automotive,
             Palette = DialariumPalette.Modern, AutomotiveAccent = "#50245C88",
             Summary = "A performance-oriented engine dial with a sweep and a redline band.",
             Label = "Engine speed", Unit = "rpm", Minimum = 0, Maximum = 8000, Value = 4250,

@@ -31,6 +31,15 @@ namespace Dialarium.Avalonia.Tests.Gallery;
 
 public sealed class GalleryTests
 {
+    [AvaloniaFact]
+    public void InvalidLookCategoryDoesNotChangeTheFilter()
+    {
+        var viewModel = new GalleryViewModel { SelectedLookCategory = GaugeLookCategory.Industrial };
+        Assert.Throws<ArgumentOutOfRangeException>(() => viewModel.SelectedLookCategory = (GaugeLookCategory)999);
+        Assert.Equal(GaugeLookCategory.Industrial, viewModel.SelectedLookCategory);
+        Assert.All(viewModel.FilteredGaugeLooks, look => Assert.Equal(GaugeLookCategory.Industrial, look.Category));
+    }
+
     [AvaloniaTheory]
     [InlineData(GallerySection.RadialGauge)]
     [InlineData(GallerySection.LinearGauge)]
@@ -51,11 +60,13 @@ public sealed class GalleryTests
             categoryPicker.BringIntoView();
             using var displayed = window.CaptureRenderedFrame();
             var all = section == GallerySection.RadialGauge ? GaugeLook.Radial : GaugeLook.Linear;
-            Assert.Equal(GalleryViewModel.AllLookCategories, Assert.IsType<LookCategory>(categories.SelectedItem).Name);
+            Assert.Null(Assert.IsType<LookCategory>(categories.SelectedItem).Category);
+            Assert.Equal("All looks", Assert.IsType<LookCategory>(categories.SelectedItem).Name);
             Assert.Equal(all.Count, looks.ItemCount);
             var current = window.ViewModel.SelectedGaugeLook;
-            var industrial = Assert.Single(window.ViewModel.LookCategories, category => category.Name == "Industrial");
-            Assert.Equal(all.Count(look => look.Category == "Industrial"), industrial.Count);
+            var industrial = Assert.Single(window.ViewModel.LookCategories, category => category.Category == GaugeLookCategory.Industrial);
+            Assert.Equal("Industrial", industrial.Name);
+            Assert.Equal(all.Count(look => look.Category == GaugeLookCategory.Industrial), industrial.Count);
             var categoryItem = Assert.IsType<ListBoxItem>(categories.ContainerFromItem(industrial));
             categoryItem.BringIntoView();
             using var scrolled = window.CaptureRenderedFrame();
@@ -63,10 +74,10 @@ public sealed class GalleryTests
             window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
             window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
             using var filtered = window.CaptureRenderedFrame();
-            Assert.Equal("Industrial", window.ViewModel.SelectedLookCategory);
+            Assert.Equal(GaugeLookCategory.Industrial, window.ViewModel.SelectedLookCategory);
             Assert.Same(current, window.ViewModel.SelectedGaugeLook);
             Assert.Equal(industrial.Count, looks.ItemCount);
-            Assert.All(looks.Items.Cast<GaugeLook>(), look => Assert.Equal("Industrial", look.Category));
+            Assert.All(looks.Items.Cast<GaugeLook>(), look => Assert.Equal(GaugeLookCategory.Industrial, look.Category));
             categories.SelectedItem = null;
             Assert.Equal("Industrial", Assert.IsType<LookCategory>(categories.SelectedItem).Name);
             var selectedCategory = Assert.IsType<ListBoxItem>(categories.ContainerFromItem(categories.SelectedItem));
@@ -91,7 +102,7 @@ public sealed class GalleryTests
             window.Width = 720;
             FoundationRenderingTests.CaptureReviewFrame(window, $"industry-{section}-compact");
             Assert.True(categoryPicker.IsCompact);
-            window.ViewModel.SelectedLookCategory = GalleryViewModel.AllLookCategories;
+            window.ViewModel.SelectedLookCategory = null;
             using var allFrame = window.CaptureRenderedFrame();
             Assert.Equal(all.Count, looks.ItemCount);
             Assert.Same(lookToApply, looks.SelectedItem);
@@ -100,7 +111,7 @@ public sealed class GalleryTests
             window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
             window.KeyRelease(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
             using var keyboard = window.CaptureRenderedFrame();
-            Assert.NotEqual(GalleryViewModel.AllLookCategories, window.ViewModel.SelectedLookCategory);
+            Assert.NotNull(window.ViewModel.SelectedLookCategory);
             Assert.Same(lookToApply, window.ViewModel.SelectedGaugeLook);
         }
         finally
@@ -118,7 +129,7 @@ public sealed class GalleryTests
         try
         {
             using var initial = window.CaptureRenderedFrame();
-            window.ViewModel.SelectedLookCategory = "Navigation";
+            window.ViewModel.SelectedLookCategory = GaugeLookCategory.Navigation;
             using var navigation = window.CaptureRenderedFrame();
             var linear = Required<LinearGaugePage>(window, "LinearPage");
             var linearLooks = Required<ListBox>(linear, "GaugeLookPicker");
@@ -134,15 +145,15 @@ public sealed class GalleryTests
             Assert.Same(heading, window.ViewModel.SelectedGaugeLook);
             window.ViewModel.Section = GallerySection.RadialGauge;
             using var radial = window.CaptureRenderedFrame();
-            Assert.Equal(GalleryViewModel.AllLookCategories, window.ViewModel.SelectedLookCategory);
+            Assert.Null(window.ViewModel.SelectedLookCategory);
             Assert.Equal(GaugeLook.Radial.Count, Required<ListBox>(Required<RadialGaugePage>(window, "RadialPage"), "GaugeLookPicker").ItemCount);
             Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
-            window.ViewModel.SelectedLookCategory = "Robotics";
+            window.ViewModel.SelectedLookCategory = GaugeLookCategory.Robotics;
             window.ViewModel.Section = GallerySection.LinearGauge;
             using var returned = window.CaptureRenderedFrame();
-            Assert.Equal("Robotics", window.ViewModel.SelectedLookCategory);
+            Assert.Equal(GaugeLookCategory.Robotics, window.ViewModel.SelectedLookCategory);
             Assert.Equal(2, linearLooks.ItemCount);
-            Assert.All(linearLooks.Items.Cast<GaugeLook>(), look => Assert.Equal("Robotics", look.Category));
+            Assert.All(linearLooks.Items.Cast<GaugeLook>(), look => Assert.Equal(GaugeLookCategory.Robotics, look.Category));
             var category = Required<ListBox>(Required<LookCategoryPicker>(linear, "LookCategories"), "Categories");
             Assert.Equal("Robotics", Assert.IsType<LookCategory>(category.SelectedItem).Name);
             window.ViewModel.Section = GallerySection.Overview;
@@ -1307,7 +1318,7 @@ public sealed class GalleryTests
             var page = Required<RadialGaugePage>(window, "RadialPage");
             var live = Required<RadialGauge>(page, "LiveGauge");
             var picker = Required<ListBox>(page, "GaugeLookPicker");
-            window.ViewModel.SelectedLookCategory = "Automotive";
+            window.ViewModel.SelectedLookCategory = GaugeLookCategory.Automotive;
             using var filtered = window.CaptureRenderedFrame();
             Assert.Equal(3, picker.ItemCount);
             picker.BringIntoView();

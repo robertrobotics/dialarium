@@ -37,11 +37,26 @@ public enum GalleryBrightness
     Dark,
 }
 
-public sealed record LookCategory(string Name, int Count);
+public sealed record LookCategory(GaugeLookCategory? Category, int Count)
+{
+    public string Name => Category switch
+    {
+        null => "All looks",
+        GaugeLookCategory.General => "General",
+        GaugeLookCategory.Automotive => "Automotive",
+        GaugeLookCategory.Buildings => "Buildings",
+        GaugeLookCategory.Energy => "Energy",
+        GaugeLookCategory.Industrial => "Industrial",
+        GaugeLookCategory.Laboratory => "Laboratory",
+        GaugeLookCategory.Navigation => "Navigation",
+        GaugeLookCategory.Robotics => "Robotics",
+        GaugeLookCategory.Water => "Water",
+        _ => throw new InvalidOperationException("Unknown look category."),
+    };
+}
 
 public sealed class GalleryViewModel : INotifyPropertyChanged
 {
-    public const string AllLookCategories = "All looks";
     private static readonly IReadOnlyList<LookCategory> RadialLookCategories = CreateLookCategories(GaugeLook.Radial);
     private static readonly IReadOnlyList<LookCategory> LinearLookCategories = CreateLookCategories(GaugeLook.Linear);
     private DialariumPalette _palette;
@@ -54,7 +69,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private string _navigationFilter = string.Empty;
     private IReadOnlyList<NavigationEntry> _navigationItems = NavigationEntry.All;
     private GaugeLook _selectedGaugeLook = GaugeLook.RoadSpeed;
-    private string _lookCategory = AllLookCategories;
+    private GaugeLookCategory? _lookCategory;
     private string _gaugeLabel = string.Empty;
     private GaugeScenario _gaugeScenario = GaugeScenario.Normal;
     private double _gaugeValue = 62.5;
@@ -111,14 +126,18 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public IReadOnlyList<GaugeLook> FilteredGaugeLooks => FilterLooks(GaugeLook.Radial);
     public IReadOnlyList<GaugeLook> FilteredLinearGaugeLooks => FilterLooks(GaugeLook.Linear);
     public IReadOnlyList<LookCategory> LookCategories => IsLinearGauge ? LinearLookCategories : RadialLookCategories;
-    public LookCategory? SelectedCategoryItem => LookCategories.FirstOrDefault(category => category.Name == SelectedLookCategory);
+    public LookCategory? SelectedCategoryItem => LookCategories.FirstOrDefault(category => category.Category == SelectedLookCategory);
 
-    public string SelectedLookCategory
+    public GaugeLookCategory? SelectedLookCategory
     {
         get => _lookCategory;
         set
         {
-            ArgumentNullException.ThrowIfNull(value);
+            if (value is { } category && !Enum.IsDefined(category))
+            {
+                throw new ArgumentOutOfRangeException(nameof(value));
+            }
+
             if (Set(ref _lookCategory, value))
             {
                 Notify(nameof(SelectedCategoryItem));
@@ -129,13 +148,13 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     }
 
     private IReadOnlyList<GaugeLook> FilterLooks(IReadOnlyList<GaugeLook> looks) =>
-        SelectedLookCategory == AllLookCategories
+        SelectedLookCategory is null
             ? looks : looks.Where(look => look.Category == SelectedLookCategory).ToArray();
 
     private static IReadOnlyList<LookCategory> CreateLookCategories(IReadOnlyList<GaugeLook> looks) =>
-        [new(AllLookCategories, looks.Count),
-            .. looks.GroupBy(look => look.Category).OrderBy(group => group.Key)
-                .Select(group => new LookCategory(group.Key, group.Count()))];
+        [new(null, looks.Count),
+            .. looks.GroupBy(look => look.Category)
+                .Select(group => new LookCategory(group.Key, group.Count())).OrderBy(category => category.Name)];
     public IReadOnlyList<NavigationEntry> CompactNavigationItems { get; } =
         NavigationEntry.All.Where(entry => entry.IsAvailable).ToArray();
     public IReadOnlyList<NavigationEntry> Instruments { get; } =
@@ -245,9 +264,9 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
 
                 if (value is GallerySection.LinearGauge or GallerySection.RadialGauge)
                 {
-                    if (!LookCategories.Any(category => category.Name == SelectedLookCategory))
+                    if (!LookCategories.Any(category => category.Category == SelectedLookCategory))
                     {
-                        SelectedLookCategory = AllLookCategories;
+                        SelectedLookCategory = null;
                     }
 
                     Notify(nameof(LookCategories));
