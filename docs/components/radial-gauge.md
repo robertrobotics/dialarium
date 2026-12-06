@@ -94,10 +94,10 @@ show an explicit overflow marker; the full formatted value remains available.
 `IsAnimationEnabled` defaults to false. Optional Avalonia transitions affect
 only the visual pointer/fill, not the current text or logical state.
 `AnimationDuration` accepts zero to one second and defaults to 120 ms.
-`AnimationEasing` is `Linear` by default; set it to `EaseOut` for a cubic
-curve that slows as it approaches the target. It affects both the pointer and
-the value arc. Changing it applies to the next reading transition and does
-not interrupt the current one.
+`AnimationEasing` defaults to `EaseOut`, a cubic curve that slows as it
+approaches the target; set it to `Linear` for constant speed. It affects both
+the pointer and the value arc. Changing it applies to the next reading
+transition and does not interrupt the current one.
 Enabling animation alone does not move a stationary reading: change `Value`
 to see interpolation. New samples retarget the running transition from its
 current visual position instead of being overwritten by an older target.

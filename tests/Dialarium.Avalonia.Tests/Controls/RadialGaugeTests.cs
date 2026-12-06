@@ -26,6 +26,19 @@ public sealed class RadialGaugeTests
     [AvaloniaTheory]
     [InlineData(false)]
     [InlineData(true)]
+    public void GaugeEasingDefaultsToEaseOutAndCanBeOverridden(bool linear)
+    {
+        InstrumentGaugeBase gauge = linear ? new LinearGauge() : new RadialGauge();
+        Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
+        gauge.AnimationEasing = GaugeAnimationEasing.Linear;
+        Assert.Equal(GaugeAnimationEasing.Linear, gauge.AnimationEasing);
+        gauge.ClearValue(InstrumentGaugeBase.AnimationEasingProperty);
+        Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void ReadoutContentSupportsStringsControlsTemplatesAndThemeChanges(bool linear)
     {
         InstrumentGaugeBase gauge = linear ? new LinearGauge() : new RadialGauge();
@@ -143,8 +156,8 @@ public sealed class RadialGaugeTests
     [AvaloniaFact]
     public async Task EaseOutMovesFurtherThanLinearAndChangesApplyOnTheNextReading()
     {
-        var linear = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1) };
-        var eased = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1), AnimationEasing = GaugeAnimationEasing.EaseOut };
+        var linear = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1), AnimationEasing = GaugeAnimationEasing.Linear };
+        var eased = new RadialGauge { Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromSeconds(1) };
         var window = new Window { Width = 600, Height = 300, Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { linear, eased } } };
         window.Styles.Add(new DialariumTheme());
         window.Show();

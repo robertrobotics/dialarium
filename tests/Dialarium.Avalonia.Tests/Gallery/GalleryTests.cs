@@ -351,8 +351,8 @@ public sealed class GalleryTests
             using var reading = window.CaptureRenderedFrame();
             Required<NumericUpDown>(page, "GaugeDurationEditor").Value = 600;
             Assert.Equal(TimeSpan.FromMilliseconds(600), gauge.AnimationDuration);
-            Required<ComboBox>(page, "GaugeEasingEditor").SelectedItem = GaugeAnimationEasing.EaseOut;
-            Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
+            Required<ComboBox>(page, "GaugeEasingEditor").SelectedItem = GaugeAnimationEasing.Linear;
+            Assert.Equal(GaugeAnimationEasing.Linear, gauge.AnimationEasing);
             using var configured = window.CaptureRenderedFrame();
             var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
             var motion = Required<Button>(page, "GaugeMotionButton");
@@ -1116,12 +1116,12 @@ public sealed class GalleryTests
             gauge.TrackThickness = 9;
             gauge.CriticalRangeBrush = Brushes.Magenta;
             gauge.Culture = CultureInfo.GetCultureInfo("de-DE");
-            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.EaseOut;
+            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.Linear;
             window.ViewModel.GaugeValue = 12.25;
             Dispatcher.UIThread.RunJobs();
             source = window.ViewModel.ExampleSource;
             Assert.Contains("TrackThickness=\"9\"", source, StringComparison.Ordinal);
-            Assert.Contains("AnimationEasing=\"EaseOut\"", source, StringComparison.Ordinal);
+            Assert.Contains("AnimationEasing=\"Linear\"", source, StringComparison.Ordinal);
             Assert.Contains("CriticalRangeBrush=\"#ffff00ff\"", source, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("\"de-DE\"", source, StringComparison.Ordinal);
             Assert.Equal(1, source.Split("xmlns:controls").Length - 1);
@@ -1150,6 +1150,32 @@ public sealed class GalleryTests
             Assert.Equal(
                 window.ViewModel.GaugeRanges.Select(range => (range.From, range.To, range.Severity, range.Label)),
                 Assert.IsAssignableFrom<IEnumerable<GaugeRange>>(loaded.Ranges).Select(range => (range.From, range.To, range.Severity, range.Label)));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(GallerySection.RadialGauge)]
+    [InlineData(GallerySection.LinearGauge)]
+    public void GalleryStartsAndResetsWithEaseOut(GallerySection section)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = section;
+        window.Show();
+        try
+        {
+            using var frame = window.CaptureRenderedFrame();
+            InstrumentGaugeBase gauge = section == GallerySection.RadialGauge
+                ? Required<RadialGauge>(Required<RadialGaugePage>(window, "RadialPage"), "LiveGauge")
+                : Required<LinearGauge>(Required<LinearGaugePage>(window, "LinearPage"), "LiveGauge");
+            Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
+            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.Linear;
+            Assert.Equal(GaugeAnimationEasing.Linear, gauge.AnimationEasing);
+            window.ViewModel.ResetGauge();
+            Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
         }
         finally
         {
@@ -1208,11 +1234,11 @@ public sealed class GalleryTests
 
             window.ViewModel.GaugeMaximum = 500;
             window.ViewModel.GaugeUnit = "rpm";
-            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.EaseOut;
+            window.ViewModel.GaugeAnimationEasing = GaugeAnimationEasing.Linear;
             Activate(window, Required<Button>(page, "GaugeResetButton"));
             Assert.Equal(robotics.Maximum, gauge.Maximum);
             Assert.Equal(robotics.Unit, gauge.Unit);
-            Assert.Equal(GaugeAnimationEasing.Linear, gauge.AnimationEasing);
+            Assert.Equal(GaugeAnimationEasing.EaseOut, gauge.AnimationEasing);
             Assert.Same(robotics, window.ViewModel.SelectedGaugeLook);
         }
         finally

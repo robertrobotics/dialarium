@@ -46,7 +46,7 @@ public abstract class InstrumentGaugeBase : GaugeBase
     /// <summary>Defines <see cref="AnimationEasing"/>.</summary>
     public static readonly StyledProperty<GaugeAnimationEasing> AnimationEasingProperty =
         AvaloniaProperty.Register<InstrumentGaugeBase, GaugeAnimationEasing>(nameof(AnimationEasing),
-            GaugeAnimationEasing.Linear, validate: Enum.IsDefined, enableDataValidation: true);
+            GaugeAnimationEasing.EaseOut, validate: Enum.IsDefined, enableDataValidation: true);
     /// <summary>Defines <see cref="EffectiveValueBrush"/>.</summary>
     public static readonly DirectProperty<InstrumentGaugeBase, IBrush?> EffectiveValueBrushProperty =
         AvaloniaProperty.RegisterDirect<InstrumentGaugeBase, IBrush?>(nameof(EffectiveValueBrush), gauge => gauge.EffectiveValueBrush);
@@ -120,7 +120,7 @@ public abstract class InstrumentGaugeBase : GaugeBase
     /// otherwise the matching severity brush. Readings outside every range, or unusable readings, keep the fixed brushes.
     /// </summary>
     public GaugeValueColoring ValueColoring { get => GetValue(ValueColoringProperty); set => SetValue(ValueColoringProperty, value); }
-    /// <summary>Gets or sets the easing used for subsequent pointer and value transitions.</summary>
+    /// <summary>Gets or sets the easing used for subsequent pointer and value transitions. Defaults to EaseOut.</summary>
     public GaugeAnimationEasing AnimationEasing { get => GetValue(AnimationEasingProperty); set => SetValue(AnimationEasingProperty, value); }
     /// <summary>Gets the resolved brush for the value arc or bar and marker.</summary>
     public IBrush? EffectiveValueBrush => _effectiveValueBrush;

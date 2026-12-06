@@ -113,7 +113,8 @@ unit. See [additional readout content](radial-gauge.md#additional-readout-conten
 for an example, template support, and accessibility guidance.
 
 `IsAnimationEnabled`, `AnimationDuration`, and `AnimationEasing` interpolate
-only the bar/pointer. New samples retarget from the displayed position.
+only the bar/pointer. Easing defaults to `EaseOut`; choose `Linear` for
+constant speed. New samples retarget from the displayed position.
 In moving-scale mode, the same interpolation translates the cached scale;
 the pointer stays fixed. Changing movement, orientation, or pointer style snaps
 the presentation to the current reading. Changing `IsCyclic` also snaps.

@@ -70,7 +70,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private GaugeValueColoring _gaugeValueColoring;
     private bool _gaugeAnimate = true;
     private double _gaugeAnimationMilliseconds = 400;
-    private GaugeAnimationEasing _gaugeAnimationEasing;
+    private GaugeAnimationEasing _gaugeAnimationEasing = GaugeAnimationEasing.EaseOut;
     private bool _isGaugePlaying;
     private int _gaugeSample;
     private string _gaugeFormat = "F1";
@@ -504,7 +504,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     {
         GaugeAnimate = true;
         GaugeAnimationMilliseconds = 400;
-        GaugeAnimationEasing = GaugeAnimationEasing.Linear;
+        GaugeAnimationEasing = GaugeAnimationEasing.EaseOut;
         ApplyLook(SelectedGaugeLook);
     }
 
