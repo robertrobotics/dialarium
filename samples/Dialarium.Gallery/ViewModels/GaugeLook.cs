@@ -275,7 +275,7 @@ public sealed class GaugeLook
         new()
         {
             Name = "Sport tachometer", Industry = "Automotive & motorsport", Category = "Automotive",
-            Palette = DialariumPalette.Modern, AutomotiveAccent = "#FF245C88",
+            Palette = DialariumPalette.Modern, AutomotiveAccent = "#50245C88",
             Summary = "A performance-oriented engine dial with a sweep and a redline band.",
             Label = "Engine speed", Unit = "rpm", Minimum = 0, Maximum = 8000, Value = 4250,
             StartAngle = 225, SweepAngle = 270, MajorTicks = 9, Format = "F0",

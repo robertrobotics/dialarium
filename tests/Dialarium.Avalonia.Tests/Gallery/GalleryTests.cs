@@ -1224,6 +1224,51 @@ public sealed class GalleryTests
     [AvaloniaTheory]
     [InlineData(GalleryBrightness.Dark)]
     [InlineData(GalleryBrightness.Light)]
+    public void SportTachometerScaleRemainsReadableAcrossItsSector(GalleryBrightness brightness)
+    {
+        var window = new MainWindow();
+        window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.Brightness = brightness;
+        window.ViewModel.SelectedGaugeLook = Assert.Single(GaugeLook.Radial, look => look.Name == "Sport tachometer");
+        window.Show();
+        try
+        {
+            using var frame = window.CaptureRenderedFrame();
+            var page = Required<RadialGaugePage>(window, "RadialPage");
+            var gauge = Required<RadialGauge>(page, "LiveGauge");
+            var ticks = BrushColor(gauge.TickBrush);
+            var sector = BrushColor(gauge.ValueBrush);
+            Assert.InRange(sector.A, (byte)1, (byte)254);
+            var stageBorder = Assert.IsType<Border>(Required<Grid>(page, "GaugeLayout").Children[0]);
+            var stage = Assert.IsAssignableFrom<ILinearGradientBrush>(stageBorder.Background);
+            foreach (var stop in stage.GradientStops)
+            {
+                var background = stop.Color;
+                var alpha = sector.A / 255.0;
+                var blended = Color.FromRgb(
+                    (byte)Math.Round((sector.R * alpha) + (background.R * (1 - alpha))),
+                    (byte)Math.Round((sector.G * alpha) + (background.G * (1 - alpha))),
+                    (byte)Math.Round((sector.B * alpha) + (background.B * (1 - alpha))));
+                Assert.True(ThemeTests.Contrast(ticks, background) >= 4.5,
+                    $"{brightness}: ticks {ticks} against stage {background}");
+                Assert.True(ThemeTests.Contrast(ticks, blended) >= 4.5,
+                    $"{brightness}: ticks {ticks} against sector {blended}");
+            }
+
+            window.ViewModel.Brightness = brightness == GalleryBrightness.Light
+                ? GalleryBrightness.Dark : GalleryBrightness.Light;
+            using var switched = window.CaptureRenderedFrame();
+            Assert.NotEqual(ticks, BrushColor(gauge.TickBrush));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(GalleryBrightness.Dark)]
+    [InlineData(GalleryBrightness.Light)]
     public void AutomotiveCardsApplyAndExportTheirAppearanceAndResetWhenSwitching(GalleryBrightness brightness)
     {
         var window = new MainWindow();
@@ -1272,7 +1317,7 @@ public sealed class GalleryTests
                 }
                 else
                 {
-                    Assert.Equal(Color.Parse("#FF10141B"), Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
+                    Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
                 }
                 page.UpdateXaml();
                 var source = window.ViewModel.ExampleSource;

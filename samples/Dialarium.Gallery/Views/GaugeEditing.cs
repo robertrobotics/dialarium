@@ -66,20 +66,15 @@ public static class GaugeEditing
         gauge.ValueStyle = RadialGaugeValueStyle.Sector;
         gauge.ValueBrush = Brush.Parse(look.AutomotiveAccent
             ?? throw new ArgumentException("An automotive accent is required.", nameof(look)));
+        gauge.Background = Brushes.Transparent;
         if (look.AdaptiveAutomotiveAppearance)
         {
-            gauge.Background = Brushes.Transparent;
             gauge.TrackBrush = Brush.Parse("#80856FCA");
         }
         else
         {
-            gauge.Background = Brush.Parse("#FF10141B");
-            gauge.Foreground = Brush.Parse("#FFF5F7FA");
-            gauge.TickBrush = Brush.Parse("#FFE8EDF2");
-            gauge.TrackBrush = Brush.Parse("#FF66717B");
-            gauge.NeedleBrush = Brush.Parse("#FFFFFFFF");
-            gauge.StateBrush = Brush.Parse("#FFB6C2CC");
-            gauge.CriticalRangeBrush = Brush.Parse("#FFFF5360");
+            gauge.TrackBrush = Brush.Parse("#40856FCA");
+            gauge.Bind(InstrumentGaugeBase.TickBrushProperty, gauge.GetObservable(RadialGauge.ForegroundProperty));
         }
         gauge.TrackThickness = 2;
         gauge.RangeThickness = 3;

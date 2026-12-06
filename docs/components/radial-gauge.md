@@ -197,9 +197,10 @@ Use **Browse by industry** beside the look cards to filter presets without
 changing the current instrument. The category switch supports keyboard use,
 adapts to compact windows, and respects reduced motion.
 The Automotive category includes radial-only Touring speed and Sport tachometer
-examples with animated sectors; Touring speed adapts to the gallery's light and
-dark appearance, while Sport tachometer uses a dark face. These are illustrative displays,
-not certified vehicle instruments. Touring speed is the initial radial look.
+examples with translucent animated sectors and transparent faces. Their scale
+labels adapt to the gallery's light and dark appearance.
+These are illustrative displays, not certified vehicle instruments. Touring
+speed is the initial radial look.
 The header's icon switches select the design family and system/light/dark
 appearance, with keyboard navigation and reduced-motion-aware transitions.
 The numeric editor preserves out-of-range readings; the finite slider's
