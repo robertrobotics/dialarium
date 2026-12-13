@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Dialarium.Avalonia.Controls;
 using Dialarium.Measurements;
 
@@ -67,7 +68,7 @@ internal sealed class RadialInsightLayer : Control
 
         var halfGap = (360 - sweep) / 2 * (Math.PI / 180);
         var top = center.Y + (radius * Math.Cos(halfGap)) - (radius * 0.06);
-        var width = Math.Min(radius * Math.Sin(halfGap) * 1.9, radius * 1.2);
+        var width = Math.Min(radius * Math.Sin(halfGap) * 1.3, radius * 1.1);
         var height = Math.Max(0, (center.Y + (radius * 0.98)) - top);
         return height < 12 ? default : new Rect(center.X - (width / 2), top, width, height);
     }
@@ -133,34 +134,51 @@ internal sealed class RadialInsightLayer : Control
 
         if (gauge.ShowPrediction && gauge.PredictedValue is { } predicted)
         {
-            var target = GaugeMath.Normalize(Math.Clamp(predicted, gauge.Minimum, gauge.Maximum), gauge.Minimum, gauge.Maximum);
-            if (Math.Abs(target - _progress) * Math.Abs(sweep) > 1.5)
+            var clamped = Math.Clamp(predicted, gauge.Minimum, gauge.Maximum);
+            var target = GaugeMath.Normalize(clamped, gauge.Minimum, gauge.Maximum);
+            if (gauge.IsVisiblePredictionMove(gauge.Minimum + (_progress * (gauge.Maximum - gauge.Minimum)), clamped))
             {
                 PredictionProgress = target;
-                var angle = start + (sweep * target);
-                var dotted = new Pen(brush, 1.5, new DashStyle([1.5, 2.5], 0), PenLineCap.Round);
-                using (context.PushOpacity(0.8))
-                {
-                    context.DrawGeometry(null, dotted, RadialGeometry.Arc(_center, _radius, start + (sweep * _progress),
-                        sweep * (target - _progress)));
-                }
-
-                var outer = _radius + (thickness / 2);
-                var tip = RadialGeometry.PointAt(_center, outer + 1, angle);
-                var spread = Math.Max(2.5, _margin * 0.4) / Math.Max(1, outer) * (180 / Math.PI);
-                var left = RadialGeometry.PointAt(_center, outer + (_margin * 0.9), angle - spread);
-                var right = RadialGeometry.PointAt(_center, outer + (_margin * 0.9), angle + spread);
-                var chevron = new StreamGeometry();
-                using (var path = chevron.Open())
-                {
-                    path.BeginFigure(left, false);
-                    path.LineTo(tip);
-                    path.LineTo(right);
-                    path.EndFigure(false);
-                }
-
-                context.DrawGeometry(null, new Pen(brush, 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), chevron);
+                DrawPrediction(context, gauge, brush, start + (sweep * _progress), start + (sweep * target), thickness);
             }
+        }
+    }
+
+    /// <summary>
+    /// The prediction is a "ghost pointer": an outline of the value notch where the reading is heading, joined to the
+    /// notch by a dotted path and captioned with its horizon, so it reads as "the pointer, a few seconds from now".
+    /// </summary>
+    private void DrawPrediction(DrawingContext context, RadialGauge gauge, IBrush? brush, double from, double to, double thickness)
+    {
+        using (context.PushOpacity(0.8))
+        {
+            context.DrawGeometry(null, new Pen(brush, 1.5, new DashStyle([1.5, 2.5], 0), PenLineCap.Round),
+                RadialGeometry.Arc(_center, _radius, from, to - from));
+        }
+
+        var half = thickness / 2;
+        var ghost = RadialGeometry.Wedge(_center, Math.Max(0, _radius - half - Math.Max(8, _margin * 1.1)),
+            _radius + half + (_margin * 0.6), to, Math.Max(4, _margin * 0.6));
+        context.DrawGeometry(RadialScaleLayer.WithOpacity(gauge.Background, 0.85),
+            new Pen(brush, 1.5, lineJoin: PenLineJoin.Round), ghost);
+
+        var diameter = Math.Min(_size.Width, _size.Height);
+        if (diameter < 200)
+        {
+            return;
+        }
+
+        var strings = gauge.Strings ?? GaugeStrings.Default;
+        var caption = string.Format(gauge.Culture ?? System.Globalization.CultureInfo.CurrentCulture,
+            strings.PredictionCaption, gauge.PredictionHorizon.TotalSeconds);
+        using var layout = new TextLayout(caption, new Typeface(gauge.FontFamily, FontStyle.Normal, FontWeight.SemiBold),
+            Math.Max(9, gauge.TickFontSize * 0.85), brush);
+        var radius = _radius + half + (_margin * 0.6) + (Math.Max(layout.Width, layout.Height) * 0.6) + 2;
+        var point = RadialGeometry.PointAt(_center, radius, to);
+        var bounds = new Rect(point.X - (layout.Width / 2), point.Y - (layout.Height / 2), layout.Width, layout.Height);
+        if (new Rect(_size).Contains(bounds))
+        {
+            layout.Draw(context, bounds.TopLeft);
         }
     }
 

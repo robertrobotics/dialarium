@@ -69,7 +69,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private string _exampleSource = string.Empty;
     private string _navigationFilter = string.Empty;
     private IReadOnlyList<NavigationEntry> _navigationItems = NavigationEntry.All;
-    private GaugeLook _selectedGaugeLook = GaugeLook.RoadSpeed;
+    private GaugeLook _selectedGaugeLook = GaugeLook.Flagship;
     private GaugeLookCategory? _lookCategory;
     private string _gaugeLabel = string.Empty;
     private GaugeScenario _gaugeScenario = GaugeScenario.Normal;
@@ -266,7 +266,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
                 if (value == GallerySection.RadialGauge && !GaugeLook.Radial.Contains(SelectedGaugeLook)
                     || value == GallerySection.LinearGauge && !GaugeLook.Linear.Contains(SelectedGaugeLook))
                 {
-                    SelectedGaugeLook = value == GallerySection.RadialGauge ? GaugeLook.RoadSpeed : GaugeLook.All[0];
+                    SelectedGaugeLook = value == GallerySection.RadialGauge ? GaugeLook.Flagship : GaugeLook.All[0];
                 }
 
                 if (value is GallerySection.LinearGauge or GallerySection.RadialGauge)

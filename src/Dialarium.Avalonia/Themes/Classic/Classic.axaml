@@ -62,6 +62,8 @@
                                    VerticalAlignment="Center" Foreground="{TemplateBinding TickBrush}" />
                       </StackPanel>
                     </Border>
+                    <TextBlock x:Name="PART_Prediction" Text="{TemplateBinding PredictionText}" IsVisible="{TemplateBinding HasPrediction}"
+                               TextAlignment="Center" FontSize="11" Foreground="{TemplateBinding EffectiveValueBrush}" TextTrimming="CharacterEllipsis" />
                     <TextBlock x:Name="PART_Deviation" Text="{TemplateBinding DeviationText}" IsVisible="{TemplateBinding HasSetpoint}"
                                TextAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
                     <primitives:GaugeAlertBadge x:Name="PART_Alert" Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"

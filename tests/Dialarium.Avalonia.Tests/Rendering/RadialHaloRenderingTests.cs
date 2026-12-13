@@ -90,6 +90,8 @@ public sealed class RadialHaloRenderingTests
 
             gauge.ShowTrail = false;
             gauge.ShowPrediction = false;
+            Assert.False(gauge.HasPrediction);
+            Assert.Equal(string.Empty, gauge.PredictionText);
             using var hidden = window.CaptureRenderedFrame();
             Assert.Null(presenter.Insight.TrailStart);
             Assert.Null(presenter.Insight.PredictionProgress);

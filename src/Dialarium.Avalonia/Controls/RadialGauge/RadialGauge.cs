@@ -66,6 +66,12 @@ public class RadialGauge : InstrumentGaugeBase
     /// <summary>Defines <see cref="HasTrend"/>.</summary>
     public static readonly DirectProperty<RadialGauge, bool> HasTrendProperty =
         AvaloniaProperty.RegisterDirect<RadialGauge, bool>(nameof(HasTrend), gauge => gauge.HasTrend);
+    /// <summary>Defines <see cref="PredictionText"/>.</summary>
+    public static readonly DirectProperty<RadialGauge, string> PredictionTextProperty =
+        AvaloniaProperty.RegisterDirect<RadialGauge, string>(nameof(PredictionText), gauge => gauge.PredictionText);
+    /// <summary>Defines <see cref="HasPrediction"/>.</summary>
+    public static readonly DirectProperty<RadialGauge, bool> HasPredictionProperty =
+        AvaloniaProperty.RegisterDirect<RadialGauge, bool>(nameof(HasPrediction), gauge => gauge.HasPrediction);
     /// <summary>Defines <see cref="DeviationText"/>.</summary>
     public static readonly DirectProperty<RadialGauge, string> DeviationTextProperty =
         AvaloniaProperty.RegisterDirect<RadialGauge, string>(nameof(DeviationText), gauge => gauge.DeviationText);
@@ -91,6 +97,8 @@ public class RadialGauge : InstrumentGaugeBase
     private double? _predictedValue;
     private string _trendText = string.Empty;
     private bool _hasTrend;
+    private string _predictionText = string.Empty;
+    private bool _hasPrediction;
     private string _deviationText = string.Empty;
     private bool _hasSetpoint;
     private string _alertText = string.Empty;
@@ -154,6 +162,13 @@ public class RadialGauge : InstrumentGaugeBase
     public string TrendText => _trendText;
     /// <summary>Gets whether <see cref="TrendText"/> has content.</summary>
     public bool HasTrend => _hasTrend;
+    /// <summary>
+    /// Gets the text that explains the prediction chevron, such as "→ 83.0 in 10 s". It is empty whenever the chevron
+    /// is hidden: prediction off, no rate yet, or a predicted move too small to draw.
+    /// </summary>
+    public string PredictionText => _predictionText;
+    /// <summary>Gets whether the prediction chevron is drawn and <see cref="PredictionText"/> has content.</summary>
+    public bool HasPrediction => _hasPrediction;
     /// <summary>Gets the signed deviation from <see cref="Setpoint"/>, such as "+12.0 vs SP 55".</summary>
     public string DeviationText => _deviationText;
     /// <summary>Gets whether a finite setpoint is configured.</summary>
@@ -257,6 +272,20 @@ public class RadialGauge : InstrumentGaugeBase
         }
 
         SetAndRaise(TrendTextProperty, ref _trendText, trend);
+
+        var prediction = string.Empty;
+        if (ShowPrediction && _predictedValue is { } predicted && EffectiveValue is { } current && Maximum > Minimum)
+        {
+            var clamped = Math.Clamp(predicted, Minimum, Maximum);
+            if (IsVisiblePredictionMove(current, clamped))
+            {
+                prediction = string.Format(culture, strings.PredictionFormat,
+                    clamped.ToString(FormatString, culture), PredictionHorizon.TotalSeconds);
+            }
+        }
+
+        SetAndRaise(PredictionTextProperty, ref _predictionText, prediction);
+        SetAndRaise(HasPredictionProperty, ref _hasPrediction, prediction.Length > 0);
         SetAndRaise(HasTrendProperty, ref _hasTrend, trend.Length > 0);
 
         var hasSetpoint = double.IsFinite(Setpoint) && ConfigurationError is null;
@@ -282,4 +311,8 @@ public class RadialGauge : InstrumentGaugeBase
     }
 
     internal event Action? InsightChanged;
+
+    /// <summary>Whether a predicted move is large enough (1.5 degrees of arc) for the chevron to be drawn.</summary>
+    internal bool IsVisiblePredictionMove(double from, double to) =>
+        Math.Abs(GaugeMath.Normalize(to, Minimum, Maximum) - GaugeMath.Normalize(from, Minimum, Maximum)) * Math.Abs(SweepAngle) > 1.5;
 }

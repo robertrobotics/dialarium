@@ -53,6 +53,10 @@ public sealed record GaugeStrings
     public string TrendSteady { get; init; } = "\u25A0";
     /// <summary>Gets the trend format: {0} is the marker and {1} the rate in units per second.</summary>
     public string TrendFormat { get; init; } = "{0} {1:+0.0;-0.0;0.0}/s";
+    /// <summary>Gets the prediction format: {0} is the formatted predicted value and {1} the horizon in seconds.</summary>
+    public string PredictionFormat { get; init; } = "\u2192 {0} in {1:0.#} s";
+    /// <summary>Gets the short caption drawn beside the prediction chevron: {0} is the horizon in seconds.</summary>
+    public string PredictionCaption { get; init; } = "{0:0.#}s";
     /// <summary>Gets the deviation format: {0} is the signed deviation, {1} the setpoint, and {2} the unit.</summary>
     public string DeviationFormat { get; init; } = "{0:+0.0;-0.0;0.0} {2} vs SP {1}";
 }

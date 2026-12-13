@@ -38,7 +38,7 @@ element. See [getting started](docs/getting-started.md) for theme setup.
 RadialGauge's default **Halo** presentation is calm while readings are normal
 and only takes color in warning or critical ranges, always together with a shape
 and a word. It shows a motion trail, a 10-second prediction, and rate of change,
-with optional setpoint-aligned deviation and history modes
+with optional setpoint-aligned deviation and history modes. The gallery opens on it
 ([details](docs/components/radial-gauge.md#halo-the-default-presentation)).
 
 ![RadialGauge Halo states across palettes](docs/images/radial-halo-states.png)

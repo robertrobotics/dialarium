@@ -12,6 +12,9 @@
   deviation text, and `IsSetpointAligned` to put the setpoint at twelve o'clock.
 - Added RadialGauge history: a sparkline in the dial's gap, a dwell ribbon, and
   minimum/maximum markers, all built from timestamped samples via `TimeProvider`.
+- The prediction is a captioned ghost pointer, explained in the readout by
+  `PredictionText` (for example "→ 44.7 in 10 s").
+- The gallery opens on the Halo insight look with a replayed minute of history.
 - Added the red-shifted `Night` palette and the `GaugeAlertBadge` primitive.
 - Added Bridge night watch, Setpoint control, and Trend watch radial looks and an
   Insight section in the gallery inspector.

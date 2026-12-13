@@ -188,6 +188,32 @@ public sealed class GaugeLook
         },
     ];
 
+    /// <summary>The initial radial look: the Halo presentation with every insight switched on.</summary>
+    internal static GaugeLook Flagship { get; } = new()
+    {
+        Name = "Halo insight",
+        Industry = "Energy storage",
+        Category = GaugeLookCategory.Energy,
+        Palette = DialariumPalette.Modern,
+        Summary = "Halo with every insight: setpoint window, motion trail, 10 s prediction, and a minute of history.",
+        Label = "Cell temperature",
+        Unit = "°C",
+        Minimum = 0,
+        Maximum = 80,
+        Value = 41,
+        MajorTicks = 5,
+        Format = "F1",
+        Setpoint = 40,
+        SetpointTolerance = 4,
+        ShowHistory = true,
+        Ranges =
+        [
+            new(0, 50, ThresholdSeverity.Normal, "Normal"),
+            new(50, 60, ThresholdSeverity.Warning, "Warm"),
+            new(60, 80, ThresholdSeverity.Critical, "Thermal limit"),
+        ],
+    };
+
     /// <summary>Radial looks that showcase the Halo presentation's night, deviation, and history modes.</summary>
     private static IReadOnlyList<GaugeLook> InsightLooks { get; } =
     [
@@ -217,19 +243,7 @@ public sealed class GaugeLook
                 new(185, 200, ThresholdSeverity.Critical, "Runaway"),
             ],
         },
-        new()
-        {
-            Name = "Trend watch", Industry = "Energy storage", Category = GaugeLookCategory.Energy, Palette = DialariumPalette.Modern,
-            Summary = "Chrono dial: a 60 s sparkline, dwell ribbon, and min/max memory around the reading.",
-            Label = "Cell temperature", Unit = "°C", Minimum = 0, Maximum = 80, Value = 41, MajorTicks = 5, Format = "F1",
-            ShowHistory = true,
-            Ranges =
-            [
-                new(0, 50, ThresholdSeverity.Normal, "Normal"),
-                new(50, 60, ThresholdSeverity.Warning, "Warm"),
-                new(60, 80, ThresholdSeverity.Critical, "Thermal limit"),
-            ],
-        },
+        Flagship,
     ];
 
     private static GaugeLook Heading { get; } = new()

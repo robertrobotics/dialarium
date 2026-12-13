@@ -72,7 +72,7 @@ guidance:
 | Alarm salience | In a warning or critical range the notch, the number, an outer halo ring and a badge take the severity color. | Peripheral detection: a colored ring is visible from the edge of vision across a console. |
 | Redundant coding | Badges pair color with shape (triangle for warning, octagon for critical) and a word; critical zones are segmented as well as colored. | Readable with any color-vision deficiency and in monochrome; required by marine and process alarm guidance. |
 | Motion trail | A fading arc shows where the reading was `TrailDuration` (5 s) ago. | Shows direction and speed at a glance, which a single number cannot. |
-| Prediction chevron | A hollow chevron marks `PredictedValue`, a least-squares extrapolation `PredictionHorizon` (10 s) ahead. | Supports Endsley's level-3 situation awareness (projection), so operators act before a threshold, not after. |
+| Prediction ghost pointer | An outlined copy of the pointer, captioned "10s" on larger dials, marks `PredictedValue`, a least-squares extrapolation `PredictionHorizon` (10 s) ahead. The readout spells it out as `PredictionText`, such as "→ 44.7 in 10 s". It appears only when the predicted move is large enough to see. | Supports Endsley's level-3 situation awareness (projection), so operators act before a threshold, not after. The outline reads as "the pointer, soon" and the text removes any guesswork. |
 | Trend text | `TrendText`, such as "▲ +1.8/s", sits next to the unit. | Rate of change as a number, independent of color. |
 
 The trail, rate, prediction and history are **sample-driven**: every change of
@@ -249,6 +249,8 @@ headless render tests do not establish OS accessibility conformance.
 
 ## Gallery playground
 
+The playground opens on the **Halo insight** look (setpoint window, trail, prediction and history) with a replayed minute of readings, so every cue is visible before you press **Play**.
+
 The playground exposes all Dialarium-specific writable gauge properties
 (not Avalonia's entire inherited control API):
 
@@ -278,8 +280,7 @@ adapts to compact windows, and respects reduced motion.
 The Automotive category includes radial-only Touring speed and Sport tachometer
 examples with translucent animated sectors and transparent faces. Their scale
 labels adapt to the gallery's light and dark appearance.
-These are illustrative displays, not certified vehicle instruments. Touring
-speed is the initial radial look.
+These are illustrative displays, not certified vehicle instruments.
 The header's icon switches select the design family and system/light/dark
 appearance, with keyboard navigation and reduced-motion-aware transitions.
 The numeric editor preserves out-of-range readings; the finite slider's

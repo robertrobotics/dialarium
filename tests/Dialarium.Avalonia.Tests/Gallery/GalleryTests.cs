@@ -147,7 +147,7 @@ public sealed class GalleryTests
             using var radial = window.CaptureRenderedFrame();
             Assert.Null(window.ViewModel.SelectedLookCategory);
             Assert.Equal(GaugeLook.Radial.Count, Required<ListBox>(Required<RadialGaugePage>(window, "RadialPage"), "GaugeLookPicker").ItemCount);
-            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            Assert.Same(GaugeLook.Flagship, window.ViewModel.SelectedGaugeLook);
             window.ViewModel.SelectedLookCategory = GaugeLookCategory.Robotics;
             window.ViewModel.Section = GallerySection.LinearGauge;
             using var returned = window.CaptureRenderedFrame();
@@ -266,7 +266,7 @@ public sealed class GalleryTests
                 Assert.Same(look, picker.SelectedItem);
                 window.ViewModel.Section = GallerySection.RadialGauge;
                 using var radial = window.CaptureRenderedFrame();
-                Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+                Assert.Same(GaugeLook.Flagship, window.ViewModel.SelectedGaugeLook);
                 window.ViewModel.Section = GallerySection.LinearGauge;
             }
         }
@@ -988,7 +988,7 @@ public sealed class GalleryTests
     }
 
     [AvaloniaFact]
-    public void RadialPlaygroundInitiallyShowsTheRoadSpeedLook()
+    public void RadialPlaygroundInitiallyShowsTheHaloInsightLookWithWarmHistory()
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
@@ -998,17 +998,24 @@ public sealed class GalleryTests
             using var frame = window.CaptureRenderedFrame();
             var page = Required<RadialGaugePage>(window, "RadialPage");
             var gauge = Required<RadialGauge>(page, "LiveGauge");
-            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
-            Assert.Equal("Road speed", gauge.Label);
-            Assert.Equal(55, gauge.Value);
-            Assert.Equal(RadialGaugeValueStyle.Sector, gauge.ValueStyle);
-            Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(gauge.Background).Color);
+            Assert.Same(GaugeLook.Flagship, window.ViewModel.SelectedGaugeLook);
+            Assert.Equal("Cell temperature", gauge.Label);
+            Assert.Equal(41, gauge.Value);
+            Assert.Equal(RadialGaugeValueStyle.Halo, gauge.ValueStyle);
+            Assert.True(gauge.ShowHistory);
+            Assert.True(gauge.HasSetpoint);
+            // A replayed warm-up minute makes the trail, rate, prediction, and history visible before Play.
+            Assert.True(gauge.History.Count > 500);
+            Assert.True(gauge.HasTrend);
+            Assert.True(gauge.HasPrediction);
+            Assert.True(gauge.RatePerSecond > 0);
+            FoundationRenderingTests.CaptureReviewFrame(window, "radialgauge-default-halo-insight");
             page.UpdateXaml();
-            Assert.Contains("ValueStyle=\"Sector\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
-            Assert.Contains($"Background=\"#{Colors.Transparent.ToUInt32():X8}\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+            Assert.Contains("ShowHistory=\"True\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
+            Assert.Contains("Setpoint=\"40\"", window.ViewModel.ExampleSource, StringComparison.Ordinal);
             window.ViewModel.Palette = DialariumPalette.Classic;
             using var changed = window.CaptureRenderedFrame();
-            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            Assert.Same(GaugeLook.Flagship, window.ViewModel.SelectedGaugeLook);
             Assert.Equal(DialariumPalette.Classic, Required<ListBox>(window, "PalettePicker").SelectedItem);
         }
         finally
@@ -1022,6 +1029,7 @@ public sealed class GalleryTests
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
+        window.ViewModel.SelectedGaugeLook = GaugeLook.RoadSpeed;
         window.ViewModel.Brightness = GalleryBrightness.Light;
         window.Show();
         try
@@ -1209,7 +1217,7 @@ public sealed class GalleryTests
             var gauge = Required<RadialGauge>(page, "LiveGauge");
             var picker = Required<ListBox>(page, "GaugeLookPicker");
             Assert.Equal(GaugeLook.Radial.Count, picker.ItemCount);
-            Assert.Same(GaugeLook.RoadSpeed, picker.SelectedItem);
+            Assert.Same(GaugeLook.Flagship, picker.SelectedItem);
 
             Required<TabControl>(page, "InspectorTabs").SelectedIndex = 2;
             Required<Expander>(page, "DimensionOptions").IsExpanded = true;
@@ -1767,7 +1775,7 @@ public sealed class GalleryTests
             Assert.Equal(355, gauge.Value);
             window.ViewModel.Section = GallerySection.RadialGauge;
             Dispatcher.UIThread.RunJobs();
-            Assert.Same(GaugeLook.RoadSpeed, window.ViewModel.SelectedGaugeLook);
+            Assert.Same(GaugeLook.Flagship, window.ViewModel.SelectedGaugeLook);
             Assert.DoesNotContain("IsCyclic", window.ViewModel.ExampleSource, StringComparison.Ordinal);
         }
         finally
