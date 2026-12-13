@@ -42,6 +42,16 @@ public sealed class RadialHaloRenderingTests
             Assert.True(badge.IsVisible);
             Assert.True(badge.Bounds.Width > 0);
 
+            // A transparent gauge face must not make the badge text vanish into its own fill.
+            gauge.Background = Brushes.Transparent;
+            gauge.Foreground = gauge.WarningRangeBrush;
+            using var transparent = window.CaptureRenderedFrame();
+            var ink = Assert.IsAssignableFrom<ISolidColorBrush>(badge.ResolveInk()).Color;
+            Assert.Equal(255, ink.A);
+            Assert.NotEqual(Assert.IsAssignableFrom<ISolidColorBrush>(gauge.WarningRangeBrush).Color, ink);
+            gauge.ClearValue(RadialGauge.BackgroundProperty);
+            gauge.ClearValue(RadialGauge.ForegroundProperty);
+
             gauge.Value = 95;
             Assert.Equal(ThresholdSeverity.Critical, gauge.AlertSeverity);
             Assert.Equal("CRITICAL", gauge.AlertText);

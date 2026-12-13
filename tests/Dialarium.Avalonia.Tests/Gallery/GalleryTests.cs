@@ -201,7 +201,7 @@ public sealed class GalleryTests
             var card = Assert.Single(cards.GetVisualDescendants().OfType<Border>(),
                 border => border.Classes.Contains("range-legend-item") && ReferenceEquals(border.DataContext, range));
             Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.Text == "[!] High · Custom zone");
+                text => text.Text == "\u26A0 High · Custom zone");
             Assert.Contains(card.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "2,5 – 12,5");
             var swatch = Assert.Single(card.GetVisualDescendants().OfType<Border>(), border => border.Width == 4);
             Assert.Same(Brushes.Magenta, swatch.Background);

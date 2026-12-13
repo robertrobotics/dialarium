@@ -36,8 +36,8 @@ public sealed class GaugeAlertBadge : Control
 
     static GaugeAlertBadge()
     {
-        AffectsMeasure<GaugeAlertBadge>(TextProperty, FontFamilyProperty, FontSizeProperty, SeverityProperty);
-        AffectsRender<GaugeAlertBadge>(BackgroundProperty, ForegroundProperty);
+        AffectsMeasure<GaugeAlertBadge>(TextProperty, FontFamilyProperty, FontSizeProperty, SeverityProperty,
+            BackgroundProperty, ForegroundProperty);
     }
 
     /// <summary>Gets or sets the severity, which selects the icon shape; Normal draws nothing.</summary>
@@ -46,12 +46,49 @@ public sealed class GaugeAlertBadge : Control
     public string? Text { get => GetValue(TextProperty); set => SetValue(TextProperty, value); }
     /// <summary>Gets or sets the pill fill, normally the severity brush.</summary>
     public IBrush? Background { get => GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
-    /// <summary>Gets or sets the text and icon-glyph brush, normally the surface brush.</summary>
+    /// <summary>
+    /// Gets or sets the text and icon brush. When it is unset, transparent, or below 4.5:1 contrast with a solid
+    /// <see cref="Background"/>, the badge uses near-black or white, whichever reads better on the fill.
+    /// </summary>
     public IBrush? Foreground { get => GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
     /// <summary>Gets or sets the font family.</summary>
     public FontFamily FontFamily { get => GetValue(FontFamilyProperty); set => SetValue(FontFamilyProperty, value); }
     /// <summary>Gets or sets the font size.</summary>
     public double FontSize { get => GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
+
+    /// <summary>Returns the foreground if it is legible on the fill, otherwise near-black or white.</summary>
+    internal IBrush ResolveInk()
+    {
+        if (Background is not ISolidColorBrush { Color: var fill })
+        {
+            return Foreground ?? Brushes.White;
+        }
+
+        var fillLuminance = Luminance(fill);
+        if (Foreground is ISolidColorBrush { Color: var ink } foreground && ink.A > 200
+            && Contrast(Luminance(ink), fillLuminance) >= 4.5)
+        {
+            return foreground;
+        }
+
+        return Contrast(0.0056, fillLuminance) >= Contrast(1, fillLuminance) ? DarkInk : Brushes.White;
+    }
+
+    private static readonly IBrush DarkInk = new global::Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0x10, 0x14, 0x18));
+
+    private static double Contrast(double first, double second) =>
+        (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
+
+    private static double Luminance(Color color)
+    {
+        static double Channel(byte value)
+        {
+            var c = value / 255.0;
+            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * Channel(color.R)) + (0.7152 * Channel(color.G)) + (0.0722 * Channel(color.B));
+    }
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
@@ -64,7 +101,8 @@ public sealed class GaugeAlertBadge : Control
         }
 
         var typeface = new Typeface(FontFamily, FontStyle.Normal, FontWeight.Bold);
-        _layout = new TextLayout(Text, typeface, FontSize, Foreground);
+        var ink = ResolveInk();
+        _layout = new TextLayout(Text, typeface, FontSize, ink);
         var height = Math.Ceiling(_layout.Height + (FontSize * 0.5));
         var width = _layout.Width + (height * 1.8);
         if (double.IsFinite(availableSize.Width) && width > availableSize.Width && availableSize.Width > 0)
@@ -72,7 +110,7 @@ public sealed class GaugeAlertBadge : Control
             // Shrink rather than clip in small dials, down to a legible floor.
             var size = Math.Max(8, FontSize * availableSize.Width / width);
             _layout.Dispose();
-            _layout = new TextLayout(Text, typeface, size, Foreground);
+            _layout = new TextLayout(Text, typeface, size, ink);
             height = Math.Ceiling(_layout.Height + (size * 0.5));
             width = _layout.Width + (height * 1.8);
         }
@@ -126,7 +164,7 @@ public sealed class GaugeAlertBadge : Control
             path.EndFigure(true);
         }
 
-        context.DrawGeometry(Foreground, null, icon);
+        context.DrawGeometry(ResolveInk(), null, icon);
         var offset = Severity == ThresholdSeverity.Critical ? 0 : size * 0.08;
         context.DrawLine(glyph, iconCenter + new Vector(0, (-size * 0.2) + offset), iconCenter + new Vector(0, (size * 0.06) + offset));
         context.DrawLine(glyph, iconCenter + new Vector(0, (size * 0.24) + offset), iconCenter + new Vector(0, (size * 0.25) + offset));

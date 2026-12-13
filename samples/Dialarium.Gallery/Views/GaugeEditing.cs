@@ -18,8 +18,8 @@ public static class GaugeEditing
     public static IReadOnlyList<GaugeStrings> Messages { get; } =
     [
         GaugeStrings.Default,
-        GaugeStrings.Default with { Good = "[OK] Current sample", MissingValue = "N/A", Missing = "[?] Waiting for sample",
-            Normal = "Operating", Warning = "[!] High", Critical = "[X] Limit" },
+        GaugeStrings.Default with { Good = "\u2713 Current sample", MissingValue = "N/A", Missing = "? Waiting for sample",
+            Normal = "Operating", Warning = "\u26A0 High", Critical = "\u00D7 Limit" },
     ];
     public static IReadOnlyList<ThresholdSeverity> Severities { get; } = Enum.GetValues<ThresholdSeverity>();
     public static IReadOnlyList<RadialGaugeValueStyle> RadialValueStyles { get; } = Enum.GetValues<RadialGaugeValueStyle>();

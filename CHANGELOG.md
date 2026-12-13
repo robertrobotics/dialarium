@@ -15,6 +15,10 @@
 - The prediction is a captioned ghost pointer, explained in the readout by
   `PredictionText` (for example "→ 44.7 in 10 s").
 - The gallery opens on the Halo insight look with a replayed minute of history.
+- Status text now uses readable symbols and separators ("× Critical · ✓ Good ·
+  Thermal limit") instead of bracketed markers such as "[X]" and "[OK]".
+- Alert badges choose legible text automatically on any fill, including
+  transparent gauge faces.
 - Added the red-shifted `Night` palette and the `GaugeAlertBadge` primitive.
 - Added Bridge night watch, Setpoint control, and Trend watch radial looks and an
   Insight section in the gallery inspector.
