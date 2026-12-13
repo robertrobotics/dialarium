@@ -51,8 +51,8 @@ public sealed class GaugeLook
     public bool LinearDirectionReversed { get; init; }
     public LinearGaugeMovementMode LinearMovementMode { get; init; }
     public LinearGaugePointerStyle LinearPointerStyle { get; init; }
-    public string? AutomotiveAccent { get; init; }
-    public bool AdaptiveAutomotiveAppearance { get; init; }
+    /// <summary>Automotive looks keep the Halo but use a transparent face, scale labels, and a large digital reading.</summary>
+    public bool AutomotiveFace { get; init; }
     public required IReadOnlyList<GaugeLookRange> Ranges { get; init; }
 
     /// <summary>Shared, read-only ranges for the look's thumbnail.</summary>
@@ -352,19 +352,24 @@ public sealed class GaugeLook
         Industry = "Automotive & mobility",
         Category = GaugeLookCategory.Automotive,
         Palette = DialariumPalette.Modern,
-        AutomotiveAccent = "#2A856FCA",
-        AdaptiveAutomotiveAppearance = true,
-        Summary = "A clean speed dial with a translucent sweep and a prominent digital reading.",
+        AutomotiveFace = true,
+        Summary = "A calm speed halo aligned to the posted limit: the deviation, trend, and arrival speed read at a glance.",
         Label = "Road speed",
         Unit = "mph",
         Minimum = 0,
         Maximum = 160,
         Value = 55,
-        StartAngle = 230,
-        SweepAngle = 260,
+        StartAngle = 225,
+        SweepAngle = 270,
         MajorTicks = 9,
         Format = "F0",
-        Ranges = [],
+        Setpoint = 70,
+        SetpointTolerance = 5,
+        Ranges =
+        [
+            new(80, 95, ThresholdSeverity.Warning, "Over limit"),
+            new(95, 160, ThresholdSeverity.Critical, "Excess speed"),
+        ],
     };
 
     internal static IReadOnlyList<GaugeLook> Radial { get; } =
@@ -375,11 +380,15 @@ public sealed class GaugeLook
         new()
         {
             Name = "Sport tachometer", Industry = "Automotive & motorsport", Category = GaugeLookCategory.Automotive,
-            Palette = DialariumPalette.Modern, AutomotiveAccent = "#50245C88",
-            Summary = "A performance-oriented engine dial with a sweep and a redline band.",
+            Palette = DialariumPalette.Modern, AutomotiveFace = true,
+            Summary = "A performance halo: a shift zone, a redline that grows louder as revs approach it, and a predicted rpm.",
             Label = "Engine speed", Unit = "rpm", Minimum = 0, Maximum = 8000, Value = 4250,
             StartAngle = 225, SweepAngle = 270, MajorTicks = 9, Format = "F0",
-            Ranges = [new(6500, 8000, ThresholdSeverity.Critical, "Redline")],
+            Ranges =
+            [
+                new(6000, 6500, ThresholdSeverity.Warning, "Shift"),
+                new(6500, 8000, ThresholdSeverity.Critical, "Redline"),
+            ],
         },
     ];
 }

@@ -100,12 +100,12 @@ public sealed class LookPreview : Border
                 radial.Setpoint = look.Setpoint;
                 radial.SetpointTolerance = look.SetpointTolerance;
                 radial.IsSetpointAligned = look.SetpointAligned;
-                if (look.AutomotiveAccent is not null)
+                if (look.AutomotiveFace)
                 {
-                    GaugeEditing.ApplyAutomotiveAppearance(radial, look);
+                    GaugeEditing.ApplyAutomotiveAppearance(radial);
                 }
 
-                radial.ShowTickLabels = look.AutomotiveAccent is not null;
+                radial.ShowTickLabels = look.AutomotiveFace;
             }
             else if (_gauge is LinearGauge linear)
             {

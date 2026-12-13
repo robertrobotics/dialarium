@@ -22,6 +22,10 @@
 - Added the red-shifted `Night` palette and the `GaugeAlertBadge` primitive.
 - Added Bridge night watch, Setpoint control, and Trend watch radial looks and an
   Insight section in the gallery inspector.
+- The Touring speed and Sport tachometer gallery looks now use the Halo instead
+  of the translucent sector: Touring speed adds a 70 mph limit setpoint with Over
+  limit and Excess speed zones, and Sport tachometer adds a Shift zone before
+  the redline.
 - Refined the default Touring speed dial with a transparent, theme-adaptive face.
 - Added bindable, templatable extra readout content to both gauges and a
   plain-text editor with XAML export in the gallery.

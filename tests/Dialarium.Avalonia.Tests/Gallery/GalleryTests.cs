@@ -1046,8 +1046,8 @@ public sealed class GalleryTests
             Assert.Equal(Color.Parse("#FF123456"), Assert.IsAssignableFrom<ISolidColorBrush>(gauge.ValueBrush).Color);
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(gauge.Background).Color);
             window.ViewModel.ResetGauge();
-            Assert.Equal(Color.Parse(GaugeLook.RoadSpeed.AutomotiveAccent!),
-                Assert.IsAssignableFrom<ISolidColorBrush>(gauge.ValueBrush).Color);
+            Assert.NotEqual(Color.Parse("#FF123456"), Assert.IsAssignableFrom<ISolidColorBrush>(gauge.ValueBrush).Color);
+            Assert.Equal(RadialGaugeValueStyle.Halo, gauge.ValueStyle);
         }
         finally
         {
@@ -1271,7 +1271,7 @@ public sealed class GalleryTests
     [AvaloniaTheory]
     [InlineData(GalleryBrightness.Dark)]
     [InlineData(GalleryBrightness.Light)]
-    public void SportTachometerScaleRemainsReadableAcrossItsSector(GalleryBrightness brightness)
+    public void SportTachometerHaloScaleRemainsReadable(GalleryBrightness brightness)
     {
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
@@ -1284,22 +1284,14 @@ public sealed class GalleryTests
             var page = Required<RadialGaugePage>(window, "RadialPage");
             var gauge = Required<RadialGauge>(page, "LiveGauge");
             var ticks = BrushColor(gauge.TickBrush);
-            var sector = BrushColor(gauge.ValueBrush);
-            Assert.InRange(sector.A, (byte)1, (byte)254);
+            Assert.Equal(RadialGaugeValueStyle.Halo, gauge.ValueStyle);
+            Assert.True(gauge.ShowTickLabels);
             var stageBorder = Assert.IsType<Border>(Required<Grid>(page, "GaugeLayout").Children[0]);
             var stage = Assert.IsAssignableFrom<ILinearGradientBrush>(stageBorder.Background);
             foreach (var stop in stage.GradientStops)
             {
-                var background = stop.Color;
-                var alpha = sector.A / 255.0;
-                var blended = Color.FromRgb(
-                    (byte)Math.Round((sector.R * alpha) + (background.R * (1 - alpha))),
-                    (byte)Math.Round((sector.G * alpha) + (background.G * (1 - alpha))),
-                    (byte)Math.Round((sector.B * alpha) + (background.B * (1 - alpha))));
-                Assert.True(ThemeTests.Contrast(ticks, background) >= 4.5,
-                    $"{brightness}: ticks {ticks} against stage {background}");
-                Assert.True(ThemeTests.Contrast(ticks, blended) >= 4.5,
-                    $"{brightness}: ticks {ticks} against sector {blended}");
+                Assert.True(ThemeTests.Contrast(ticks, stop.Color) >= 4.5,
+                    $"{brightness}: ticks {ticks} against stage {stop.Color}");
             }
 
             window.ViewModel.Brightness = brightness == GalleryBrightness.Light
@@ -1333,14 +1325,15 @@ public sealed class GalleryTests
             Assert.Equal(3, picker.ItemCount);
             picker.BringIntoView();
             FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-cards-{brightness}".ToLowerInvariant());
-            var looks = GaugeLook.Radial.Where(look => look.AutomotiveAccent is not null).ToArray();
+            var looks = GaugeLook.Radial.Where(look => look.AutomotiveFace).ToArray();
             Assert.Equal(2, looks.Length);
             foreach (var look in looks)
             {
                 var card = Assert.IsType<ListBoxItem>(picker.ContainerFromItem(look));
                 var thumbnail = Assert.Single(card.GetVisualDescendants().OfType<LookPreview>());
                 var preview = Assert.Single(thumbnail.GetVisualDescendants().OfType<RadialGauge>());
-                Assert.Equal(RadialGaugeValueStyle.Sector, preview.ValueStyle);
+                Assert.Equal(RadialGaugeValueStyle.Halo, preview.ValueStyle);
+                Assert.True(preview.ShowTickLabels);
                 Assert.Equal(look.Value, preview.Value);
                 card.BringIntoView();
                 using var scrolled = window.CaptureRenderedFrame();
@@ -1349,9 +1342,8 @@ public sealed class GalleryTests
                 window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
                 using var selected = window.CaptureRenderedFrame();
                 Assert.Same(look, window.ViewModel.SelectedGaugeLook);
-                Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
+                Assert.Equal(RadialGaugeValueStyle.Halo, live.ValueStyle);
                 Assert.Equal(look.Value, live.Value);
-                Assert.Equal(Color.Parse(look.AutomotiveAccent!), Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color);
                 Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color,
                     Assert.IsAssignableFrom<ISolidColorBrush>(preview.ValueBrush).Color);
                 Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color,
@@ -1368,7 +1360,7 @@ public sealed class GalleryTests
                 }
                 page.UpdateXaml();
                 var source = window.ViewModel.ExampleSource;
-                Assert.Contains("ValueStyle=\"Sector\"", source, StringComparison.Ordinal);
+                Assert.DoesNotContain("Sector", source, StringComparison.Ordinal);
                 var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
                     "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
                     + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
@@ -1377,10 +1369,9 @@ public sealed class GalleryTests
                 Assert.Equal(live.ValueStyle, loaded.ValueStyle);
                 Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color,
                     Assert.IsAssignableFrom<ISolidColorBrush>(loaded.Background).Color);
-                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.ValueBrush).Color,
-                    Assert.IsAssignableFrom<ISolidColorBrush>(loaded.ValueBrush).Color);
-                Assert.Equal(Assert.IsAssignableFrom<ISolidColorBrush>(live.TrackBrush).Color,
-                    Assert.IsAssignableFrom<ISolidColorBrush>(loaded.TrackBrush).Color);
+                Assert.Equal(live.Setpoint, loaded.Setpoint);
+                Assert.Equal(Assert.IsAssignableFrom<IEnumerable<GaugeRange>>(live.Ranges).Count(), Assert.IsAssignableFrom<IEnumerable<GaugeRange>>(loaded.Ranges).Count());
+                Assert.Equal(live.ValueFontSize, loaded.ValueFontSize);
                 FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-selected-cards-{brightness}".ToLowerInvariant());
                 Required<ScrollViewer>(window, "PageScroll").Offset = default;
                 FoundationRenderingTests.CaptureReviewFrame(window, $"automotive-{look.Name.Replace(' ', '-')}-{brightness}".ToLowerInvariant());
@@ -1391,14 +1382,15 @@ public sealed class GalleryTests
             Required<ComboBox>(page, "GaugeValueStyleEditor").SelectedItem = RadialGaugeValueStyle.Arc;
             Assert.Equal(RadialGaugeValueStyle.Arc, live.ValueStyle);
             window.ViewModel.ResetGauge();
-            Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
+            Assert.Equal(RadialGaugeValueStyle.Halo, live.ValueStyle);
             window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
             using var shared = window.CaptureRenderedFrame();
             Assert.Equal(RadialGaugeValueStyle.Halo, live.ValueStyle);
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
             window.ViewModel.SelectedGaugeLook = looks[0];
             using var selectedAgain = window.CaptureRenderedFrame();
-            Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
+            Assert.Equal(RadialGaugeValueStyle.Halo, live.ValueStyle);
+            Assert.True(live.ShowTickLabels);
             window.ViewModel.Section = GallerySection.LinearGauge;
             using var linear = window.CaptureRenderedFrame();
             Assert.Contains(window.ViewModel.SelectedGaugeLook, GaugeLook.Linear);

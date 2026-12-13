@@ -278,8 +278,10 @@ Use **Browse by industry** beside the look cards to filter presets without
 changing the current instrument. The category switch supports keyboard use,
 adapts to compact windows, and respects reduced motion.
 The Automotive category includes radial-only Touring speed and Sport tachometer
-examples with translucent animated sectors and transparent faces. Their scale
-labels adapt to the gallery's light and dark appearance.
+examples. Both use the Halo with a transparent face, scale labels, and a large
+reading: Touring speed carries a 70 mph limit setpoint with Over limit and
+Excess speed zones, and Sport tachometer has a Shift zone before its redline.
+Their scale labels adapt to the gallery's light and dark appearance.
 These are illustrative displays, not certified vehicle instruments.
 The header's icon switches select the design family and system/light/dark
 appearance, with keyboard navigation and reduced-motion-aware transitions.
