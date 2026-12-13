@@ -24,10 +24,22 @@ public sealed class RadialGaugeRenderingTests
     {
         var gauge = new RadialGauge
         {
-            ValueStyle = RadialGaugeValueStyle.Sector, StartAngle = 0, SweepAngle = 270, Value = 0,
-            ShowNeedle = false, ShowValue = false, ShowTickLabels = false, MajorTickLength = 0, MinorTickLength = 0,
-            TrackThickness = 2, ValueBrush = Brushes.Magenta, IsAnimationEnabled = true,
+            ValueStyle = RadialGaugeValueStyle.Sector,
+            StartAngle = 0,
+            SweepAngle = 270,
+            Value = 0,
+            ShowNeedle = false,
+            ShowValue = false,
+            ShowTickLabels = false,
+            MajorTickLength = 0,
+            MinorTickLength = 0,
+            TrackThickness = 2,
+            ValueBrush = Brushes.Magenta,
+            IsAnimationEnabled = true,
+            // The headless animation clock follows wall time: stop ticking as soon as the linear animation
+            // has visibly started, which leaves ~0.8 s of slack before it could finish on a slow runner.
             AnimationDuration = TimeSpan.FromSeconds(1),
+            AnimationEasing = GaugeAnimationEasing.Linear,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Show();
@@ -37,7 +49,8 @@ public sealed class RadialGaugeRenderingTests
             var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
             var builds = presenter.ScaleBuildCount;
             gauge.Value = 100;
-            for (var index = 0; index < 12; index++)
+            var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(10);
+            while (presenter.VisualProgress < 0.1 && DateTime.UtcNow < deadline)
             {
                 await Task.Delay(16);
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
@@ -45,7 +58,7 @@ public sealed class RadialGaugeRenderingTests
 
             using var intermediate = window.CaptureRenderedFrame();
             Assert.NotNull(intermediate);
-            Assert.InRange(presenter.VisualProgress, 0.02, 0.9);
+            Assert.InRange(presenter.VisualProgress, 0.1, 0.9);
             var (center, radius) = RadialScaleLayer.Layout(presenter.Bounds.Size, gauge.TrackThickness);
             var filled = presenter.TranslatePoint(RadialGeometry.PointAt(center, (radius - 1) * 0.8,
                 270 * presenter.VisualProgress / 2), window)!.Value;
@@ -71,10 +84,20 @@ public sealed class RadialGaugeRenderingTests
     {
         var gauge = new RadialGauge
         {
-            ValueStyle = RadialGaugeValueStyle.Sector, StartAngle = 0, SweepAngle = 180, Value = 100,
-            MajorTickCount = 3, MinorTickCount = 0, ShowNeedle = false, ShowValue = false,
-            TrackThickness = 2, RangeThickness = 3, MajorTickLength = 12, TickThickness = 3,
-            TickBrush = Brushes.White, ValueBrush = Brushes.Magenta,
+            ValueStyle = RadialGaugeValueStyle.Sector,
+            StartAngle = 0,
+            SweepAngle = 180,
+            Value = 100,
+            MajorTickCount = 3,
+            MinorTickCount = 0,
+            ShowNeedle = false,
+            ShowValue = false,
+            TrackThickness = 2,
+            RangeThickness = 3,
+            MajorTickLength = 12,
+            TickThickness = 3,
+            TickBrush = Brushes.White,
+            ValueBrush = Brushes.Magenta,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Show();
@@ -102,9 +125,16 @@ public sealed class RadialGaugeRenderingTests
     {
         var gauge = new RadialGauge
         {
-            ValueStyle = RadialGaugeValueStyle.Sector, StartAngle = 0, SweepAngle = sweep,
-            Value = 0, ShowNeedle = false, ShowValue = false, ShowTickLabels = false,
-            MajorTickLength = 0, MinorTickLength = 0, TrackThickness = 2,
+            ValueStyle = RadialGaugeValueStyle.Sector,
+            StartAngle = 0,
+            SweepAngle = sweep,
+            Value = 0,
+            ShowNeedle = false,
+            ShowValue = false,
+            ShowTickLabels = false,
+            MajorTickLength = 0,
+            MinorTickLength = 0,
+            TrackThickness = 2,
             ValueBrush = Brushes.Magenta,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);

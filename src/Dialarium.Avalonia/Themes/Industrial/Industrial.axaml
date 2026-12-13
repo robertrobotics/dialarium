@@ -43,13 +43,13 @@
                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
                 CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
           <Grid RowDefinitions="Auto,*,Auto">
-            <Border BorderBrush="{TemplateBinding ValueBrush}" BorderThickness="3,0,0,0" Padding="8,2">
+            <Border BorderBrush="{TemplateBinding ValueBrush}" BorderThickness="3,0,0,0" Padding="8,1">
               <TextBlock Text="{TemplateBinding Label}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
             </Border>
-            <primitives:RadialGaugePresenter x:Name="PART_Dial" Grid.Row="1" Margin="0,6"
+            <primitives:RadialGaugePresenter x:Name="PART_Dial" Grid.Row="1" Margin="0,4"
                                             Gauge="{Binding RelativeSource={RelativeSource TemplatedParent}}">
               <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                      BorderThickness="1" Padding="4" IsVisible="{TemplateBinding ShowValue}">
+                      BorderThickness="1" Padding="2" IsVisible="{TemplateBinding ShowValue}">
                 <StackPanel Spacing="2">
                   <primitives:GaugeValuePresenter ValueText="{TemplateBinding FormattedValue}"
                       Foreground="{TemplateBinding EffectiveReadoutBrush}"
@@ -63,7 +63,7 @@
                 </StackPanel>
               </Border>
             </primitives:RadialGaugePresenter>
-            <Border Grid.Row="2" BorderBrush="{TemplateBinding StateBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,0">
+            <Border Grid.Row="2" BorderBrush="{TemplateBinding StateBrush}" BorderThickness="0,1,0,0" Padding="0,3,0,0">
               <TextBlock Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StateBrush}"
                          FontWeight="SemiBold" FontSize="11" TextWrapping="Wrap" />
             </Border>

@@ -24,7 +24,8 @@ internal sealed class RadialSectorLayer : Control
     {
         _figure = new PathFigure
         {
-            IsFilled = true, IsClosed = true,
+            IsFilled = true,
+            IsClosed = true,
             Segments = new PathSegments { _outerFirst, _outerSecond, _inward, _innerFirst, _innerSecond },
         };
         _sector = new PathGeometry { Figures = new PathFigures { _figure } };

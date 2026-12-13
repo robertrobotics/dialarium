@@ -185,10 +185,21 @@ public sealed class GaugeLook
 
     private static GaugeLook Heading { get; } = new()
     {
-        Name = "Navigation heading", Industry = "Navigation & avionics", Category = GaugeLookCategory.Navigation, Palette = DialariumPalette.Modern,
+        Name = "Navigation heading",
+        Industry = "Navigation & avionics",
+        Category = GaugeLookCategory.Navigation,
+        Palette = DialariumPalette.Modern,
         Summary = "A continuous heading tape: 360 degrees wraps to zero beneath a fixed line.",
-        Label = "Heading", Unit = "°", Minimum = 0, Maximum = 360, Value = 355,
-        MajorTicks = 13, Format = "000", IsCyclic = true, LinearMovementMode = LinearGaugeMovementMode.MovingScale, Ranges = [],
+        Label = "Heading",
+        Unit = "°",
+        Minimum = 0,
+        Maximum = 360,
+        Value = 355,
+        MajorTicks = 13,
+        Format = "000",
+        IsCyclic = true,
+        LinearMovementMode = LinearGaugeMovementMode.MovingScale,
+        Ranges = [],
     };
 
     internal static IReadOnlyList<GaugeLook> Linear { get; } =
@@ -274,11 +285,23 @@ public sealed class GaugeLook
 
     internal static GaugeLook RoadSpeed { get; } = new()
     {
-        Name = "Touring speed", Industry = "Automotive & mobility", Category = GaugeLookCategory.Automotive,
-        Palette = DialariumPalette.Modern, AutomotiveAccent = "#2A856FCA", AdaptiveAutomotiveAppearance = true,
+        Name = "Touring speed",
+        Industry = "Automotive & mobility",
+        Category = GaugeLookCategory.Automotive,
+        Palette = DialariumPalette.Modern,
+        AutomotiveAccent = "#2A856FCA",
+        AdaptiveAutomotiveAppearance = true,
         Summary = "A clean speed dial with a translucent sweep and a prominent digital reading.",
-        Label = "Road speed", Unit = "mph", Minimum = 0, Maximum = 160, Value = 55,
-        StartAngle = 230, SweepAngle = 260, MajorTicks = 9, Format = "F0", Ranges = [],
+        Label = "Road speed",
+        Unit = "mph",
+        Minimum = 0,
+        Maximum = 160,
+        Value = 55,
+        StartAngle = 230,
+        SweepAngle = 260,
+        MajorTicks = 9,
+        Format = "F0",
+        Ranges = [],
     };
 
     internal static IReadOnlyList<GaugeLook> Radial { get; } =
