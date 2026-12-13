@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 
 [assembly: AvaloniaTestApplication(typeof(Dialarium.Avalonia.Tests.TestAppBuilder))]
@@ -19,5 +20,9 @@ public static class TestAppBuilder
         AppBuilder.Configure<TestApplication>()
             .UseSkia()
             .UseHarfBuzz()
+            // Bundle one font so text metrics, and every layout that depends on them, match on all CI runners
+            // instead of following whichever system font each OS falls back to.
+            .WithInterFont()
+            .With(new FontManagerOptions { DefaultFamilyName = "fonts:Inter#Inter" })
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }

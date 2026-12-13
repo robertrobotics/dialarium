@@ -62,6 +62,13 @@ public sealed partial class MainWindow : Window
     public GalleryViewModel ViewModel { get; } = new();
     internal bool IsSimulationActive => _simulationTimer.IsEnabled;
 
+    /// <summary>Lets tests drive playback one sample at a time without the wall-clock timer adding samples.</summary>
+    internal TimeSpan SimulationInterval
+    {
+        get => _simulationTimer.Interval;
+        set => _simulationTimer.Interval = value;
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         _simulationTimer.Stop();

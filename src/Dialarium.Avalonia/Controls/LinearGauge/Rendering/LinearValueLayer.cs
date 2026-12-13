@@ -24,7 +24,9 @@ internal sealed class LinearValueLayer : GaugeValueLayer
     {
         _pointerFigure = new PathFigure
         {
-            IsFilled = true, IsClosed = true, Segments = new PathSegments { _pointerFirst, _pointerSecond },
+            IsFilled = true,
+            IsClosed = true,
+            Segments = new PathSegments { _pointerFirst, _pointerSecond },
         };
         _pointer = new PathGeometry { Figures = new PathFigures { _pointerFigure } };
     }

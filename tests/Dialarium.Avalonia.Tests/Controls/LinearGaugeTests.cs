@@ -28,10 +28,17 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            Orientation = orientation, MovementMode = LinearGaugeMovementMode.MovingScale,
-            Minimum = -100, Maximum = 100, Value = 24.5, MajorTickCount = 9,
-            MinorTickCount = 0, TickLabelFormat = "F0", TickBrush = Brushes.Magenta,
-            Background = Brushes.Black, ShowNeedle = false,
+            Orientation = orientation,
+            MovementMode = LinearGaugeMovementMode.MovingScale,
+            Minimum = -100,
+            Maximum = 100,
+            Value = 24.5,
+            MajorTickCount = 9,
+            MinorTickCount = 0,
+            TickLabelFormat = "F0",
+            TickBrush = Brushes.Magenta,
+            Background = Brushes.Black,
+            ShowNeedle = false,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Width = 440;
@@ -96,7 +103,10 @@ public sealed class LinearGaugeTests
         var west = new GaugeRange { From = 270, To = 360, Label = "West" };
         var gauge = new LinearGauge
         {
-            IsCyclic = true, Maximum = 360, FormatString = "F0", Culture = CultureInfo.InvariantCulture,
+            IsCyclic = true,
+            Maximum = 360,
+            FormatString = "F0",
+            Culture = CultureInfo.InvariantCulture,
             Ranges = new[] { north, west },
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
@@ -158,10 +168,18 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            IsCyclic = true, MovementMode = LinearGaugeMovementMode.MovingScale, Maximum = 360,
-            MajorTickCount = 5, MinorTickCount = 0, TickLabelFormat = "F0",
-            TrackThickness = 6, RangeThickness = 4, TickThickness = 3,
-            TrackBrush = Brushes.Blue, NeedleBrush = Brushes.White, TickBrush = Brushes.Yellow,
+            IsCyclic = true,
+            MovementMode = LinearGaugeMovementMode.MovingScale,
+            Maximum = 360,
+            MajorTickCount = 5,
+            MinorTickCount = 0,
+            TickLabelFormat = "F0",
+            TrackThickness = 6,
+            RangeThickness = 4,
+            TickThickness = 3,
+            TrackBrush = Brushes.Blue,
+            NeedleBrush = Brushes.White,
+            TickBrush = Brushes.Yellow,
             Background = Brushes.Black,
             Ranges = new[] { new GaugeRange { From = 0, To = 360, Brush = Brushes.Lime } },
         };
@@ -218,9 +236,12 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            IsCyclic = true, MovementMode = LinearGaugeMovementMode.MovingScale,
-            Maximum = 360, Value = initialValue, IsAnimationEnabled = true,
-            AnimationDuration = TimeSpan.FromMilliseconds(300),
+            IsCyclic = true,
+            MovementMode = LinearGaugeMovementMode.MovingScale,
+            Maximum = 360,
+            Value = initialValue,
+            IsAnimationEnabled = true,
+            AnimationDuration = TimeSpan.FromSeconds(1),
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Show();
@@ -265,9 +286,16 @@ public sealed class LinearGaugeTests
         var gauge = new LinearGauge
         {
             MovementMode = LinearGaugeMovementMode.MovingScale,
-            Value = 40, TrackThickness = 6, RangeThickness = 4, NeedleThickness = 3,
-            MajorTickCount = 3, TickThickness = 3, TickBrush = Brushes.Yellow,
-            ValueBrush = Brushes.Magenta, TrackBrush = Brushes.Blue, NeedleBrush = Brushes.White,
+            Value = 40,
+            TrackThickness = 6,
+            RangeThickness = 4,
+            NeedleThickness = 3,
+            MajorTickCount = 3,
+            TickThickness = 3,
+            TickBrush = Brushes.Yellow,
+            ValueBrush = Brushes.Magenta,
+            TrackBrush = Brushes.Blue,
+            NeedleBrush = Brushes.White,
             Background = Brushes.Black,
             Ranges = new[] { new GaugeRange { From = 0, To = 100, Brush = Brushes.Lime } },
         };
@@ -346,8 +374,12 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            MovementMode = mode, Value = 50, TrackThickness = 6, NeedleThickness = 2,
-            NeedleBrush = Brushes.White, Background = Brushes.Black,
+            MovementMode = mode,
+            Value = 50,
+            TrackThickness = 6,
+            NeedleThickness = 2,
+            NeedleBrush = Brushes.White,
+            Background = Brushes.Black,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Width = 440;
@@ -394,9 +426,14 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            MovementMode = LinearGaugeMovementMode.MovingScale, Value = 20,
-            IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromMilliseconds(300), AnimationEasing = easing,
-            TrackBrush = Brushes.Blue, NeedleBrush = Brushes.White, Background = Brushes.Black,
+            MovementMode = LinearGaugeMovementMode.MovingScale,
+            Value = 20,
+            IsAnimationEnabled = true,
+            AnimationDuration = TimeSpan.FromSeconds(1),
+            AnimationEasing = easing,
+            TrackBrush = Brushes.Blue,
+            NeedleBrush = Brushes.White,
+            Background = Brushes.Black,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Show();
@@ -476,8 +513,13 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            Value = 50, TrackThickness = 6, RangeThickness = 4, NeedleThickness = 3,
-            ValueBrush = Brushes.Magenta, TrackBrush = Brushes.Blue, NeedleBrush = Brushes.White,
+            Value = 50,
+            TrackThickness = 6,
+            RangeThickness = 4,
+            NeedleThickness = 3,
+            ValueBrush = Brushes.Magenta,
+            TrackBrush = Brushes.Blue,
+            NeedleBrush = Brushes.White,
             Ranges = new[] { new GaugeRange { From = 0, To = 100, Brush = Brushes.Lime } },
         };
         var window = RadialGaugeTests.CreateWindow(gauge, new DialariumTheme { Palette = palette });
@@ -542,8 +584,13 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            Value = 50, ShowNeedle = false, TrackThickness = 6, RangeThickness = 4,
-            ValueBrush = Brushes.Magenta, TrackBrush = Brushes.Blue, TickBrush = Brushes.White,
+            Value = 50,
+            ShowNeedle = false,
+            TrackThickness = 6,
+            RangeThickness = 4,
+            ValueBrush = Brushes.Magenta,
+            TrackBrush = Brushes.Blue,
+            TickBrush = Brushes.White,
             Ranges = new[] { new GaugeRange { From = 20, To = 80, Brush = Brushes.Lime } },
         };
         var window = RadialGaugeTests.CreateWindow(gauge, new DialariumTheme { Palette = palette });
@@ -632,8 +679,13 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
-            Orientation = orientation, Value = 25000, Minimum = -100000, Maximum = 100000,
-            MajorTickCount = 101, Culture = CultureInfo.InvariantCulture, TickLabelFormat = "F2",
+            Orientation = orientation,
+            Value = 25000,
+            Minimum = -100000,
+            Maximum = 100000,
+            MajorTickCount = 101,
+            Culture = CultureInfo.InvariantCulture,
+            TickLabelFormat = "F2",
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Width = 480;
@@ -730,8 +782,12 @@ public sealed class LinearGaugeTests
         };
         var gauge = new LinearGauge
         {
-            Value = 0, IsAnimationEnabled = true, AnimationDuration = TimeSpan.FromMilliseconds(300),
-            AnimationEasing = easing, ValueColoring = GaugeValueColoring.All, Ranges = ranges,
+            Value = 0,
+            IsAnimationEnabled = true,
+            AnimationDuration = TimeSpan.FromSeconds(1),
+            AnimationEasing = easing,
+            ValueColoring = GaugeValueColoring.All,
+            Ranges = ranges,
         };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Show();

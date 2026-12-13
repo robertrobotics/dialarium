@@ -57,7 +57,9 @@ internal sealed class RadialValueLayer : GaugeValueLayer
         _first.Size = _second.Size = new Size(_radius, _radius);
         _first.SweepDirection = _second.SweepDirection = direction;
         var needleRadius = Math.Max(0, _radius - gauge.TrackThickness - gauge.RangeThickness - 5);
-        var innerRadius = Math.Min(_radius * 0.62, needleRadius * 0.72);
+        // Keep a readable needle on small dials, where heavy tracks leave little room outside the readout.
+        var minimumLength = Math.Min(needleRadius, Math.Max(6, gauge.NeedleThickness * 2));
+        var innerRadius = Math.Min(Math.Min(_radius * 0.62, needleRadius * 0.72), needleRadius - minimumLength);
         _needleStart = RadialGeometry.PointAt(_center, innerRadius, start + sweep);
         _needleEnd = RadialGeometry.PointAt(_center, needleRadius, start + sweep);
         _marker = RadialGeometry.PointAt(_center, _radius, start + sweep);

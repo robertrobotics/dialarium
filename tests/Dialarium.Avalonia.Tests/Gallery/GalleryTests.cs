@@ -519,6 +519,8 @@ public sealed class GalleryTests
         var window = new MainWindow();
         window.ViewModel.Section = GallerySection.RadialGauge;
         window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
+        // Only the test's own AdvanceGauge calls may move the signal; real timer ticks would depend on runner speed.
+        window.SimulationInterval = TimeSpan.FromDays(1);
         window.Show();
         try
         {
