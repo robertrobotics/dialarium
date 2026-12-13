@@ -41,4 +41,18 @@ public sealed record GaugeStrings
     public string Warning { get; init; } = "[!] Warning";
     /// <summary>Gets the critical-band description.</summary>
     public string Critical { get; init; } = "[X] Critical";
+    /// <summary>Gets the short badge word for a warning range without its own label.</summary>
+    public string WarningBadge { get; init; } = "Warning";
+    /// <summary>Gets the short badge word for a critical range without its own label.</summary>
+    public string CriticalBadge { get; init; } = "Critical";
+    /// <summary>Gets the rising-trend marker.</summary>
+    public string TrendRising { get; init; } = "\u25B2";
+    /// <summary>Gets the falling-trend marker.</summary>
+    public string TrendFalling { get; init; } = "\u25BC";
+    /// <summary>Gets the steady-trend marker.</summary>
+    public string TrendSteady { get; init; } = "\u25A0";
+    /// <summary>Gets the trend format: {0} is the marker and {1} the rate in units per second.</summary>
+    public string TrendFormat { get; init; } = "{0} {1:+0.0;-0.0;0.0}/s";
+    /// <summary>Gets the deviation format: {0} is the signed deviation, {1} the setpoint, and {2} the unit.</summary>
+    public string DeviationFormat { get; init; } = "{0:+0.0;-0.0;0.0} {2} vs SP {1}";
 }

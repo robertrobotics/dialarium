@@ -130,6 +130,9 @@ public sealed partial class RadialGaugePage : UserControl
         {
             BindingOperations.GetBindingExpressionBase(editor, TextBox.TextProperty)?.UpdateTarget();
         }
+
+        // A new look is a different signal: its trail, rate, and history start fresh.
+        gauge.ClearHistory();
     }
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)

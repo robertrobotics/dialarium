@@ -169,7 +169,7 @@ public abstract class InstrumentGaugeBase : GaugeBase
         }
         else if (property == ValueColoringProperty || property == ValueBrushProperty || property == ForegroundProperty
             || property == NormalRangeBrushProperty || property == WarningRangeBrushProperty
-            || property == CriticalRangeBrushProperty)
+            || property == CriticalRangeBrushProperty || property == NeedleBrushProperty)
         {
             UpdateValueBrushes();
         }
@@ -188,8 +188,26 @@ public abstract class InstrumentGaugeBase : GaugeBase
         _ => NormalRangeBrush,
     };
 
+    /// <summary>
+    /// Gets whether value visuals stay neutral for normal readings and take the severity color only in warning or
+    /// critical ranges, regardless of <see cref="ValueColoring"/>.
+    /// </summary>
+    protected virtual bool UsesCalmColoring => false;
+
+    /// <summary>Re-resolves <see cref="EffectiveValueBrush"/> and <see cref="EffectiveReadoutBrush"/>.</summary>
+    protected void RefreshValueBrushes() => UpdateValueBrushes();
+
     private void UpdateValueBrushes()
     {
+        if (UsesCalmColoring)
+        {
+            var alarm = HasUsableReading && ActiveRange is { Severity: > ThresholdSeverity.Normal } active
+                ? ResolveRangeBrush(active) : null;
+            SetAndRaise(EffectiveValueBrushProperty, ref _effectiveValueBrush, alarm ?? NeedleBrush);
+            SetAndRaise(EffectiveReadoutBrushProperty, ref _effectiveReadoutBrush, alarm ?? Foreground);
+            return;
+        }
+
         var coloring = ValueColoring;
         var rangeBrush = coloring != GaugeValueColoring.None && HasUsableReading && ActiveRange is { } range
             ? ResolveRangeBrush(range) : null;

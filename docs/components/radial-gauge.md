@@ -57,6 +57,80 @@ every inspector edit, ready to copy.
 - Up to 256 ranges are supported. Observable collection and item changes are
   tracked while attached; reattachment refreshes detached changes.
 
+## Halo: the default presentation
+
+![Halo in every palette: normal, rising into warning, critical, setpoint deviation, and history](../images/radial-halo-states.png)
+
+`ValueStyle` defaults to `Halo`, a presentation designed around how operators
+actually read instruments. Each element maps to established human-factors
+guidance:
+
+| Element | What it does | Why |
+| --- | --- | --- |
+| Calm by default | Track, pointer and number stay neutral while the reading is normal. The normal range is a faint operating corridor, not a colored band. | High-performance HMI practice (ISA-101) and the "dark cockpit" philosophy: if color is everywhere, color means nothing. Reserving it for abnormal states makes it pre-attentive. |
+| Proximity-weighted zones | Warning and critical zones are drawn at 30% strength and brighten as the reading approaches within 15% of the span. | Draws attention before a limit is crossed, without permanent clutter. |
+| Alarm salience | In a warning or critical range the notch, the number, an outer halo ring and a badge take the severity color. | Peripheral detection: a colored ring is visible from the edge of vision across a console. |
+| Redundant coding | Badges pair color with shape (triangle for warning, octagon for critical) and a word; critical zones are segmented as well as colored. | Readable with any color-vision deficiency and in monochrome; required by marine and process alarm guidance. |
+| Motion trail | A fading arc shows where the reading was `TrailDuration` (5 s) ago. | Shows direction and speed at a glance, which a single number cannot. |
+| Prediction chevron | A hollow chevron marks `PredictedValue`, a least-squares extrapolation `PredictionHorizon` (10 s) ahead. | Supports Endsley's level-3 situation awareness (projection), so operators act before a threshold, not after. |
+| Trend text | `TrendText`, such as "▲ +1.8/s", sits next to the unit. | Rate of change as a number, independent of color. |
+
+The trail, rate, prediction and history are **sample-driven**: every change of
+`Value` is timestamped with `TimeProvider` (the system clock by default; set
+your own for replay or tests). The control still never runs timers, so if the
+source stops sending, the trail stays where the last sample left it.
+`ClearHistory()` restarts them, for example after switching the bound source.
+Bad-quality and non-finite samples are not recorded.
+
+```xml
+<controls:RadialGauge Label="Line pressure" Unit="bar" Value="{Binding Pressure}"
+    ShowTrail="True" TrailDuration="0:0:5"
+    ShowPrediction="True" PredictionHorizon="0:0:10" />
+```
+
+Set `ValueStyle="Arc"` or `"Sector"` for the previous presentations; they keep
+the classic `ValueColoring` behavior. Halo ignores `ValueColoring`: it is
+always neutral when normal and severity-colored when not.
+
+### Setpoint and deviation mode
+
+`Setpoint` (NaN by default) and `SetpointTolerance` add a target index outside
+the track and a tolerance window on it; `DeviationText` reports the signed
+error, such as "+12.0 °C vs SP 150". In Halo, the arc grows from the setpoint to
+the reading, so the arc *is* the error.
+
+`IsSetpointAligned="True"` rotates the dial so the setpoint sits at twelve
+o'clock. In a bank of aligned gauges, every on-target pointer points straight
+up and the one that deviates is found without reading a single number. This is
+the engine-cluster technique from aircraft and ship consoles, made automatic.
+
+![A bank of eight setpoint-aligned gauges with one deviation](../images/radial-halo-setpoint-bank.png)
+
+```xml
+<controls:RadialGauge Label="Reactor temperature" Unit="°C" Minimum="0" Maximum="200"
+    Value="{Binding Temperature}" Setpoint="150" SetpointTolerance="5" IsSetpointAligned="True" />
+```
+
+### History mode
+
+`ShowHistory="True"` adds three kinds of memory over `HistoryDuration` (60 s):
+
+- a sparkline in the empty gap under an open dial (dials whose gap is at the
+  bottom; full circles skip it), with dashed threshold lines; the readout moves
+  up so it never covers the sparkline,
+- a dwell ribbon inside the track whose depth shows where the reading has spent
+  its time, so stable and hunting processes look different,
+- dashed markers at the minimum and maximum within the window.
+
+At most 4,096 samples are kept; a clock that steps backwards restarts history.
+
+### Night palette
+
+`DialariumPalette.Night` is a red-shifted palette on near-black surfaces for
+bridges, flight decks and control rooms at night. It looks the same in light
+and dark variants so it never flashes bright, and severity stays readable by
+luminance, shape and text.
+
 ## Appearance and pointer
 
 `StartAngle` defaults to 225 degrees, clockwise from twelve o'clock.
@@ -67,7 +141,8 @@ omits the duplicate terminal tick/label at the shared minimum/maximum position.
 `ShowNeedle`, `ShowValue`, `ShowTickLabels`, unit,
 typography, brushes, and dimensions are independently configurable.
 
-`ValueStyle` defaults to `Arc`. Set it to `Sector` for an annular fill beneath
+`ValueStyle` defaults to `Halo` (above). `Arc` draws a filled arc along the
+track. Set it to `Sector` for an annular fill beneath
 the scale ticks and labels; the center stays clear and the endpoint marker is
 omitted. The sector uses `EffectiveValueBrush`, follows the same signed sweep,
 quality rules, and optional animation as the arc, and works independently of
@@ -85,7 +160,7 @@ width. The value layer sits above the native readout so backgrounds cannot
 accidentally shorten it. Resizing or changing configured dimensions can
 intentionally change its length.
 
-Modern, Industrial, and Classic have separate native templates with shared
+Modern, Industrial, Classic, and Night have separate native templates with shared
 behavior and light/dark variants. Smaller controls simplify ticks and omit
 colliding labels. Below a 128-DIP dial face, minor ticks and tick labels are
 suppressed. Long numbers fit down to the default minimum readable size, then
@@ -179,8 +254,12 @@ The playground exposes all Dialarium-specific writable gauge properties
 
 - **Reading:** scenarios, raw value, quality, and both scale bounds.
 - **Appearance:** numeric sweep magnitude and direction, start angle, major
-  ticks, unit, freely editable number format, arc/sector presentation, display options, animation
+  ticks, unit, freely editable number format, halo/arc/sector presentation, display options, animation
   duration, easing, and reduced motion.
+- **Insight:** motion trail, prediction chevron, history, and setpoint
+  alignment. The Maritime "Bridge night watch", Industrial "Setpoint control",
+  and Energy "Trend watch" looks show each mode; press **Play** to see the trail
+  and prediction move.
 - **Labels & ticks:** label, minor ticks, tick-label visibility/format,
   culture selection, and status-message presets (`Strings`).
 - **Threshold ranges:** add/remove intervals; edit endpoints, label,

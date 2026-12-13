@@ -10,7 +10,7 @@ instrumentation in .NET desktop applications on Windows, macOS, and Linux.
 The current preview includes configurable, read-only **RadialGauge** and
 **LinearGauge** controls with
 threshold ranges, measurement quality and status, optional pointer animation,
-and Modern, Industrial, and Classic themes in light and dark variants.
+and Modern, Industrial, and Classic themes in light and dark variants, plus a red-shifted Night palette.
 
 LinearGauge supports horizontal and vertical scales, with optional reversed
 direction, moving-pointer or fixed-pointer/moving-scale modes, cyclic closed-loop
@@ -34,6 +34,14 @@ With `DialariumTheme` configured, use the gauge in an Avalonia view:
 
 Declare `xmlns:controls="using:Dialarium.Avalonia.Controls"` on the view's root
 element. See [getting started](docs/getting-started.md) for theme setup.
+
+RadialGauge's default **Halo** presentation is calm while readings are normal
+and only takes color in warning or critical ranges, always together with a shape
+and a word. It shows a motion trail, a 10-second prediction, and rate of change,
+with optional setpoint-aligned deviation and history modes
+([details](docs/components/radial-gauge.md#halo-the-default-presentation)).
+
+![RadialGauge Halo states across palettes](docs/images/radial-halo-states.png)
 
 **Modern theme, dark mode**
 

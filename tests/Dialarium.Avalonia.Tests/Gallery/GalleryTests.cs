@@ -937,7 +937,7 @@ public sealed class GalleryTests
             using var initial = window.CaptureRenderedFrame();
             var palettes = Required<ListBox>(window, "PalettePicker");
             var modes = Required<ListBox>(window, "BrightnessPicker");
-            Assert.Equal(3, palettes.ItemCount);
+            Assert.Equal(Enum.GetValues<DialariumPalette>().Length, palettes.ItemCount);
             Assert.Equal(3, modes.ItemCount);
             foreach (var value in Enum.GetValues<DialariumPalette>())
             {
@@ -1386,7 +1386,7 @@ public sealed class GalleryTests
             Assert.Equal(RadialGaugeValueStyle.Sector, live.ValueStyle);
             window.ViewModel.SelectedGaugeLook = GaugeLook.All[0];
             using var shared = window.CaptureRenderedFrame();
-            Assert.Equal(RadialGaugeValueStyle.Arc, live.ValueStyle);
+            Assert.Equal(RadialGaugeValueStyle.Halo, live.ValueStyle);
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
             window.ViewModel.SelectedGaugeLook = looks[0];
             using var selectedAgain = window.CaptureRenderedFrame();
@@ -1396,7 +1396,7 @@ public sealed class GalleryTests
             Assert.Contains(window.ViewModel.SelectedGaugeLook, GaugeLook.Linear);
             window.ViewModel.Section = GallerySection.RadialGauge;
             using var restored = window.CaptureRenderedFrame();
-            Assert.Equal(RadialGaugeValueStyle.Arc, live.ValueStyle);
+            Assert.Equal(RadialGaugeValueStyle.Halo, live.ValueStyle);
             Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(live.Background).Color);
         }
         finally

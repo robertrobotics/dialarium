@@ -451,6 +451,7 @@ public sealed class RadialGaugeTests
         var custom = new SolidColorBrush(Colors.Purple);
         var gauge = new RadialGauge
         {
+            ValueStyle = RadialGaugeValueStyle.Arc,
             Value = 50,
             Ranges = new[]
             {

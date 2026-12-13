@@ -31,6 +31,8 @@
               MajorTickCount="{Binding GaugeMajorTicks}" ShowNeedle="{Binding GaugeShowNeedle}"
               ShowValue="{Binding GaugeShowValue}" ValueColoring="{Binding GaugeValueColoring}" IsAnimationEnabled="{Binding GaugeAnimate}"
               AnimationDuration="{Binding GaugeAnimationDuration}" AnimationEasing="{Binding GaugeAnimationEasing}"
+              ShowTrail="{Binding GaugeShowTrail}" ShowPrediction="{Binding GaugeShowPrediction}" ShowHistory="{Binding GaugeShowHistory}"
+              Setpoint="{Binding GaugeSetpoint}" SetpointTolerance="{Binding GaugeSetpointTolerance}" IsSetpointAligned="{Binding GaugeSetpointAligned}"
               AutomationProperties.Name="Live gauge preview">
             <controls:RadialGauge.Resources>
               <BoxShadows x:Key="Dialarium.Surface.Shadow">none</BoxShadows>
@@ -307,8 +309,18 @@
                 <TextBlock Text="Value presentation" Classes="field-label" />
                 <ComboBox x:Name="GaugeValueStyleEditor" ItemsSource="{x:Static views:GaugeEditing.RadialValueStyles}"
                           SelectedItem="{Binding ValueStyle, Mode=TwoWay}" AutomationProperties.Name="Radial value presentation" />
-                <TextBlock Text="Arc follows the track. Sector fills beneath the scale, leaving the center clear." Classes="hint" TextWrapping="Wrap" />
+                <TextBlock Text="Halo stays neutral until a warning or critical range, then takes the severity color, shape, and word. Arc follows the track. Sector fills beneath the scale, leaving the center clear." Classes="hint" TextWrapping="Wrap" />
               </StackPanel>
+              <Grid Classes="group-header" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <TextBlock Text="INSIGHT" Classes="group-title" />
+                <Border Grid.Column="1" Classes="group-rule" />
+              </Grid>
+              <CheckBox x:Name="GaugeTrailEditor" Content="Motion trail (last 5 s)" IsChecked="{Binding GaugeShowTrail, Mode=TwoWay}" />
+              <CheckBox x:Name="GaugePredictionEditor" Content="Prediction chevron (10 s ahead)" IsChecked="{Binding GaugeShowPrediction, Mode=TwoWay}" />
+              <CheckBox x:Name="GaugeHistoryEditor" Content="History: sparkline, dwell ribbon, min/max" IsChecked="{Binding GaugeShowHistory, Mode=TwoWay}" />
+              <CheckBox x:Name="GaugeSetpointAlignedEditor" Content="Setpoint at twelve o'clock" IsChecked="{Binding GaugeSetpointAligned, Mode=TwoWay}"
+                        IsEnabled="{Binding #LiveGauge.HasSetpoint}" />
+              <TextBlock Text="Trail, prediction, and history are built from the samples the host sends. Play the signal to see them move." Classes="hint" TextWrapping="Wrap" />
               <StackPanel Spacing="6">
                 <TextBlock Text="Value coloring" Classes="field-label" />
                 <ComboBox x:Name="ValueColoringEditor" ItemsSource="{Binding ValueColorings}" HorizontalAlignment="Stretch"

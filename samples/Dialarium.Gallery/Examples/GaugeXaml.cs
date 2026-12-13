@@ -24,6 +24,8 @@ internal static class GaugeXaml
         [InstrumentGaugeBase.ReadoutContentProperty],
         [RadialGauge.StartAngleProperty, RadialGauge.SweepAngleProperty],
         [RadialGauge.ValueStyleProperty],
+        [RadialGauge.ShowTrailProperty, RadialGauge.ShowPredictionProperty, RadialGauge.ShowHistoryProperty],
+        [RadialGauge.SetpointProperty, RadialGauge.SetpointToleranceProperty, RadialGauge.IsSetpointAlignedProperty],
         [LinearGauge.OrientationProperty, LinearGauge.IsDirectionReversedProperty],
         [LinearGauge.MovementModeProperty, LinearGauge.PointerStyleProperty],
         [LinearGauge.IsCyclicProperty],

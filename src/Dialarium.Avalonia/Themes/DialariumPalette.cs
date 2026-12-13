@@ -11,4 +11,10 @@ public enum DialariumPalette
 
     /// <summary>Framed surfaces and a restrained desktop instrument aesthetic.</summary>
     Classic,
+
+    /// <summary>
+    /// Red-shifted, low-luminance surfaces for night operation on bridges, flight decks, and control rooms.
+    /// It looks the same in light and dark variants so that it never flashes bright.
+    /// </summary>
+    Night,
 }

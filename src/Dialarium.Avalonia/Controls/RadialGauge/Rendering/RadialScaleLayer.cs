@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.Media.TextFormatting;
 using Dialarium.Avalonia.Controls;
 using Dialarium.Measurements;
@@ -15,6 +16,8 @@ internal sealed class RadialScaleLayer : Control
     private Pen? _trackPen;
     private Pen? _majorPen;
     private Pen? _minorPen;
+    private Geometry? _setpoint;
+    private IBrush? _setpointBrush;
     private readonly List<(Geometry Geometry, Pen Pen)> _bands = [];
     private readonly List<(TextLayout Layout, Rect Bounds)> _labels = [];
     private Rect[] _labelBounds = [];
@@ -26,6 +29,17 @@ internal sealed class RadialScaleLayer : Control
         (new Point(size.Width / 2, size.Height / 2),
             Math.Max(0, (Math.Min(size.Width, size.Height) - trackThickness) / 2 - 2));
 
+    /// <summary>Halo and setpoint presentations reserve an outer margin for the halo ring, chevron, and setpoint index.</summary>
+    internal static (Point Center, double Radius) Layout(Size size, RadialGauge? gauge)
+    {
+        var (center, radius) = Layout(size, gauge?.TrackThickness ?? 0);
+        return gauge is not null && (gauge.ValueStyle == RadialGaugeValueStyle.Halo || gauge.HasUsableSetpoint)
+            ? (center, Math.Max(0, radius - OuterMargin(size)))
+            : (center, radius);
+    }
+
+    internal static double OuterMargin(Size size) => Math.Clamp(Math.Min(size.Width, size.Height) * 0.045, 6, 14);
+
     public void Configure(RadialGauge? gauge, Size size)
     {
         Clear();
@@ -36,22 +50,54 @@ internal sealed class RadialScaleLayer : Control
             return;
         }
 
-        var (center, radius) = Layout(size, gauge.TrackThickness);
-        var start = gauge.StartAngle % 360;
+        var (center, radius) = Layout(size, gauge);
+        var start = gauge.EffectiveStartAngle;
+        var halo = gauge.ValueStyle == RadialGaugeValueStyle.Halo;
         _track = RadialGeometry.Arc(center, radius, start, gauge.SweepAngle);
         _trackPen = new Pen(gauge.TrackBrush, gauge.TrackThickness, lineCap: PenLineCap.Round);
         _majorPen = new Pen(gauge.TickBrush, gauge.TickThickness);
         _minorPen = new Pen(gauge.TickBrush, gauge.TickThickness * 0.6);
         var bandRadius = Math.Max(0, radius - (gauge.TrackThickness / 2) - (gauge.RangeThickness / 2) - 3);
+        if (gauge.HasUsableSetpoint && gauge.SetpointTolerance > 0)
+        {
+            // The tolerance window: a quiet, wide corridor the operator keeps the pointer inside.
+            var from = GaugeMath.Normalize(Math.Max(gauge.Minimum, gauge.Setpoint - gauge.SetpointTolerance), gauge.Minimum, gauge.Maximum);
+            var to = GaugeMath.Normalize(Math.Min(gauge.Maximum, gauge.Setpoint + gauge.SetpointTolerance), gauge.Minimum, gauge.Maximum);
+            _bands.Add((RadialGeometry.Arc(center, radius, start + (gauge.SweepAngle * from), gauge.SweepAngle * (to - from)),
+                new Pen(WithOpacity(gauge.TickBrush, 0.32), gauge.TrackThickness + 8)));
+        }
+
         foreach (var band in gauge.Bands)
         {
             var brush = gauge.ResolveRangeBrush(band.Range);
+            if (halo)
+            {
+                // Halo keeps the scale calm: the normal range is a faint operating corridor, and abnormal zones are
+                // drawn by the insight layer, whose opacity follows the reading's proximity.
+                if (band.Range.Severity == ThresholdSeverity.Normal)
+                {
+                    _bands.Add((RadialGeometry.Arc(center, radius, start + (gauge.SweepAngle * band.From),
+                        gauge.SweepAngle * (band.To - band.From)), new Pen(WithOpacity(gauge.TickBrush, 0.14), gauge.TrackThickness + 10)));
+                }
+
+                continue;
+            }
+
             _bands.Add((RadialGeometry.Arc(center, bandRadius, start + (gauge.SweepAngle * band.From),
                 gauge.SweepAngle * (band.To - band.From)), new Pen(brush, gauge.RangeThickness)));
         }
 
+        if (gauge.HasUsableSetpoint)
+        {
+            var angle = start + (gauge.SweepAngle * GaugeMath.Normalize(gauge.Setpoint, gauge.Minimum, gauge.Maximum));
+            var outer = radius + (gauge.TrackThickness / 2) + OuterMargin(size);
+            _setpoint = RadialGeometry.Wedge(center, radius + (gauge.TrackThickness / 2) + 1, outer, angle, OuterMargin(size) * 0.55);
+            _setpointBrush = gauge.ValueBrush;
+        }
+
         var compact = Math.Min(size.Width, size.Height) < 128;
-        var tickRadius = Math.Max(0, bandRadius - (gauge.RangeThickness / 2) - 5);
+        var tickRadius = halo ? Math.Max(0, radius - (gauge.TrackThickness / 2) - 7)
+            : Math.Max(0, bandRadius - (gauge.RangeThickness / 2) - 5);
         var major = new StreamGeometry();
         var minor = new StreamGeometry();
         using (var majorContext = major.Open())
@@ -135,6 +181,13 @@ internal sealed class RadialScaleLayer : Control
         InvalidateVisual();
     }
 
+    internal static IBrush? WithOpacity(IBrush? brush, double opacity) => brush switch
+    {
+        null => null,
+        ISolidColorBrush solid => new ImmutableSolidColorBrush(solid.Color, solid.Opacity * opacity),
+        _ => brush,
+    };
+
     public void Clear()
     {
         foreach (var (layout, _) in _labels)
@@ -145,19 +198,24 @@ internal sealed class RadialScaleLayer : Control
         _labels.Clear();
         _bands.Clear();
         _labelBounds = [];
-        _track = _major = _minor = null;
+        _track = _major = _minor = _setpoint = null;
     }
 
     public override void Render(DrawingContext context)
     {
+        foreach (var (geometry, pen) in _bands)
+        {
+            context.DrawGeometry(null, pen, geometry);
+        }
+
         if (_track is not null)
         {
             context.DrawGeometry(null, _trackPen, _track);
         }
 
-        foreach (var (geometry, pen) in _bands)
+        if (_setpoint is not null)
         {
-            context.DrawGeometry(null, pen, geometry);
+            context.DrawGeometry(_setpointBrush, null, _setpoint);
         }
 
         if (_major is not null)

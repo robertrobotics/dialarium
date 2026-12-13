@@ -24,4 +24,35 @@ internal static class RadialGeometry
         context.EndFigure(false);
         return geometry;
     }
+
+    /// <summary>A closed annular sector between two radii; the sweep must be less than 360 degrees.</summary>
+    public static StreamGeometry Band(Point center, double inner, double outer, double start, double sweep)
+    {
+        var geometry = new StreamGeometry();
+        using var context = geometry.Open();
+        var forward = sweep >= 0 ? SweepDirection.Clockwise : SweepDirection.CounterClockwise;
+        var backward = sweep >= 0 ? SweepDirection.CounterClockwise : SweepDirection.Clockwise;
+        var large = Math.Abs(sweep) > 180;
+        context.BeginFigure(PointAt(center, outer, start), true);
+        context.ArcTo(PointAt(center, outer, start + sweep), new Size(outer, outer), 0, large, forward);
+        context.LineTo(PointAt(center, inner, start + sweep));
+        context.ArcTo(PointAt(center, inner, start), new Size(inner, inner), 0, large, backward);
+        context.EndFigure(true);
+        return geometry;
+    }
+
+    /// <summary>A filled triangle with its tip at <paramref name="tip"/> and its base centered on <paramref name="baseRadius"/>.</summary>
+    public static StreamGeometry Wedge(Point center, double tip, double baseRadius, double angle, double halfWidth)
+    {
+        var geometry = new StreamGeometry();
+        using var context = geometry.Open();
+        var radians = angle * (Math.PI / 180);
+        var tangent = new Vector(Math.Cos(radians), Math.Sin(radians)) * halfWidth;
+        var basePoint = PointAt(center, baseRadius, angle);
+        context.BeginFigure(PointAt(center, tip, angle), true);
+        context.LineTo(basePoint + tangent);
+        context.LineTo(basePoint - tangent);
+        context.EndFigure(true);
+        return geometry;
+    }
 }
