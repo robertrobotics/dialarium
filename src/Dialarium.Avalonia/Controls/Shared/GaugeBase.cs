@@ -421,19 +421,19 @@ public abstract class GaugeBase : TemplatedControl
             ReadingState.BelowRange => Messages.BelowRange,
             _ => null,
         };
-        var status = reading is null ? quality : $"{reading} / {quality}";
+        var status = reading is null ? quality : $"{reading} \u00B7 {quality}";
         if (ActiveRange is { } active)
         {
-            status = $"{DescribeSeverity(active.Severity)} / {status}";
+            status = $"{DescribeSeverity(active.Severity)} \u00B7 {status}";
             if (!string.IsNullOrWhiteSpace(active.Label))
             {
-                status += $" - {active.Label}";
+                status += $" \u00B7 {active.Label}";
             }
         }
 
         if (ConfigurationError is { } error)
         {
-            status = $"{error} / {status}";
+            status = $"{error} \u00B7 {status}";
         }
 
         SetAndRaise(StatusTextProperty, ref _statusText, status);

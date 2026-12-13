@@ -121,15 +121,58 @@ public sealed partial class RadialGaugePage : UserControl
         gauge.ClearValue(RadialGauge.ValueStyleProperty);
         gauge.ClearValue(RadialGauge.ForegroundProperty);
         gauge.Background = Brushes.Transparent;
-        if (ViewModel.SelectedGaugeLook.AutomotiveAccent is not null)
+        if (ViewModel.SelectedGaugeLook.AutomotiveFace)
         {
-            GaugeEditing.ApplyAutomotiveAppearance(gauge, ViewModel.SelectedGaugeLook);
+            GaugeEditing.ApplyAutomotiveAppearance(gauge);
         }
 
         foreach (var editor in this.GetLogicalDescendants().OfType<TextBox>())
         {
             BindingOperations.GetBindingExpressionBase(editor, TextBox.TextProperty)?.UpdateTarget();
         }
+
+        // A new look is a different signal: its trail, rate, and history start fresh. Then replay a recorded minute
+        // so the trail, prediction, and history are visible the moment the look opens, not only after Play.
+        // Seed once bindings have delivered the look's scale and options; a scale change would discard the samples.
+        gauge.TimeProvider = _clock;
+        var look = ViewModel.SelectedGaugeLook;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (DataContext is GalleryViewModel { SelectedGaugeLook: var current, IsGaugePlaying: false } && current == look)
+            {
+                SeedHistory(gauge, look);
+            }
+        }, DispatcherPriority.Loaded);
+    }
+
+    private readonly WarmupClock _clock = new();
+
+    private void SeedHistory(RadialGauge gauge, GaugeLook look)
+    {
+        const int samples = 600;
+        var step = TimeSpan.FromMilliseconds(100);
+        var span = look.Maximum - look.Minimum;
+        _clock.Shift = -(step * samples);
+        for (var index = 1; index <= samples; index++)
+        {
+            // A slow approach from below with a gentle swell: it ends exactly on the look's reading while still
+            // rising, so the trail and the prediction chevron have something to show.
+            var x = (double)index / samples;
+            var value = look.Value - (span * 0.15 * (1 - x)) + (span * 0.02 * (Math.Sin(x * 6.5) - Math.Sin(6.5)));
+            _clock.Shift += step;
+            gauge.SetCurrentValue(GaugeBase.ValueProperty, index == samples ? look.Value : value);
+        }
+
+        _clock.Shift = TimeSpan.Zero;
+        BindingOperations.GetBindingExpressionBase(gauge, GaugeBase.ValueProperty)?.UpdateTarget();
+    }
+
+    /// <summary>The system clock, shifted into the past while a warm-up minute is replayed.</summary>
+    private sealed class WarmupClock : TimeProvider
+    {
+        public TimeSpan Shift { get; set; }
+
+        public override DateTimeOffset GetUtcNow() => TimeProvider.System.GetUtcNow() + Shift;
     }
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)

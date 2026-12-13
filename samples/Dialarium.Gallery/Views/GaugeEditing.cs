@@ -18,8 +18,8 @@ public static class GaugeEditing
     public static IReadOnlyList<GaugeStrings> Messages { get; } =
     [
         GaugeStrings.Default,
-        GaugeStrings.Default with { Good = "[OK] Current sample", MissingValue = "N/A", Missing = "[?] Waiting for sample",
-            Normal = "Operating", Warning = "[!] High", Critical = "[X] Limit" },
+        GaugeStrings.Default with { Good = "\u2713 Current sample", MissingValue = "N/A", Missing = "? Waiting for sample",
+            Normal = "Operating", Warning = "\u26A0 High", Critical = "\u00D7 Limit" },
     ];
     public static IReadOnlyList<ThresholdSeverity> Severities { get; } = Enum.GetValues<ThresholdSeverity>();
     public static IReadOnlyList<RadialGaugeValueStyle> RadialValueStyles { get; } = Enum.GetValues<RadialGaugeValueStyle>();
@@ -61,30 +61,18 @@ public static class GaugeEditing
         gauge.Bind(InstrumentGaugeBase.NeedleBrushProperty, gauge.GetObservable(InstrumentGaugeBase.ValueBrushProperty));
     }
 
-    internal static void ApplyAutomotiveAppearance(RadialGauge gauge, GaugeLook look)
+    internal static void ApplyAutomotiveAppearance(RadialGauge gauge)
     {
-        gauge.ValueStyle = RadialGaugeValueStyle.Sector;
-        gauge.ValueBrush = Brush.Parse(look.AutomotiveAccent
-            ?? throw new ArgumentException("An automotive accent is required.", nameof(look)));
+        // Automotive looks use the same calm Halo as every other preset: neutral while normal, coloured only by the
+        // shift/limit zones. They differ only in face: no dial plate, readable scale labels, and a large reading.
+        gauge.ValueStyle = RadialGaugeValueStyle.Halo;
         gauge.Background = Brushes.Transparent;
-        if (look.AdaptiveAutomotiveAppearance)
-        {
-            gauge.TrackBrush = Brush.Parse("#80856FCA");
-        }
-        else
-        {
-            gauge.TrackBrush = Brush.Parse("#40856FCA");
-            gauge.Bind(InstrumentGaugeBase.TickBrushProperty, gauge.GetObservable(RadialGauge.ForegroundProperty));
-        }
-        gauge.TrackThickness = 2;
-        gauge.RangeThickness = 3;
-        gauge.MajorTickLength = 12;
-        gauge.MinorTickLength = 5;
-        gauge.TickThickness = 1.5;
-        gauge.NeedleThickness = 2;
+        gauge.Bind(InstrumentGaugeBase.TickBrushProperty, gauge.GetObservable(RadialGauge.ForegroundProperty));
+        gauge.MajorTickLength = 8;
+        gauge.MinorTickLength = 4;
         gauge.MinorTickCount = 3;
-        gauge.TickFontSize = 14;
-        gauge.ValueFontSize = 64;
+        gauge.TickFontSize = 13;
+        gauge.ValueFontSize = 56;
     }
 
     private sealed class BrushTextConverter : IValueConverter

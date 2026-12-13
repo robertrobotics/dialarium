@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Red-shifted palette that protects dark adaptation on a bridge or flight deck at night.
+       Surfaces are near-black so the display emits little light; text keeps 4.5:1 contrast so it stays legible
+       with the backlight dimmed. Light and dark variants are identical on purpose: night mode must never flash
+       bright. Severity stays distinguishable by luminance step, shape, and text, not by hue alone. -->
+  <SolidColorBrush x:Key="Dialarium.Surface.Canvas">#000000</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Surface.Control">#070202</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Surface.Raised">#1E0A07</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Border.Brush">#3A140E</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Text.Primary">#FF6A52</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Text.Secondary">#E33A26</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Accent.Brush">#F0482F</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.Focus.Brush">#FF6A52</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Normal">#E33A26</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Warning">#FF8A3D</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Critical">#FF3B2F</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Unknown">#E33A26</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Disabled">#E33A26</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Stale">#E33A26</SolidColorBrush>
+  <SolidColorBrush x:Key="Dialarium.State.Uncertain">#FF8A3D</SolidColorBrush>
+</ResourceDictionary>

@@ -19,6 +19,7 @@ public sealed class RadialGaugePresenter : Panel
 
     private readonly RadialScaleLayer _scale = new();
     private readonly RadialSectorLayer _sector = new();
+    private readonly RadialInsightLayer _insight = new();
     private readonly RadialValueLayer _value = new();
     private RadialGauge? _subscribedGauge;
     private bool _attached;
@@ -33,6 +34,7 @@ public sealed class RadialGaugePresenter : Panel
         IsHitTestVisible = false;
         Children.Add(_sector);
         Children.Add(_scale);
+        Children.Add(_insight);
         Children.Add(_value);
         _value.PropertyChanged += OnValueChanged;
     }
@@ -46,6 +48,7 @@ public sealed class RadialGaugePresenter : Panel
     internal int ScaleBuildCount => _scale.BuildCount;
     internal double VisualProgress => _value.Progress;
     internal IReadOnlyList<Rect> LabelBounds => _scale.LabelBounds;
+    internal RadialInsightLayer Insight => _insight;
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)
@@ -61,6 +64,7 @@ public sealed class RadialGaugePresenter : Panel
     {
         _sector.Arrange(new Rect(finalSize));
         _scale.Arrange(new Rect(finalSize));
+        _insight.Arrange(new Rect(finalSize));
         _value.Arrange(new Rect(finalSize));
         if (_size != finalSize)
         {
@@ -75,7 +79,19 @@ public sealed class RadialGaugePresenter : Panel
             var width = Math.Min(finalSize.Width, finalSize.Height) * 0.52;
             readout.Measure(new Size(width, double.PositiveInfinity));
             var height = Math.Min(readout.DesiredSize.Height, finalSize.Height);
-            readout.Arrange(new Rect((finalSize.Width - width) / 2, (finalSize.Height - height) / 2, width, height));
+            var top = (finalSize.Height - height) / 2;
+            if (Gauge is { ShowHistory: true } gauge)
+            {
+                // Keep the readout above the sparkline that occupies the gap under the dial.
+                var (center, radius) = RadialScaleLayer.Layout(finalSize, gauge);
+                var area = RadialInsightLayer.SparklineArea(gauge, center, radius);
+                if (area.Height > 0)
+                {
+                    top = Math.Max(0, Math.Min(top, area.Top - height - 2));
+                }
+            }
+
+            readout.Arrange(new Rect((finalSize.Width - width) / 2, top, width, height));
         }
 
         return finalSize;
@@ -130,7 +146,7 @@ public sealed class RadialGaugePresenter : Panel
 
             if (Readout is { } current)
             {
-                Children.Insert(2, current);
+                Children.Insert(3, current);
             }
 
             InvalidateMeasure();
@@ -145,6 +161,7 @@ public sealed class RadialGaugePresenter : Panel
             gauge.ScaleChanged += InvalidateScale;
             gauge.ReadingChanged += UpdateReading;
             gauge.PropertyChanged += OnGaugeChanged;
+            gauge.InsightChanged += _insight.InvalidateVisual;
         }
 
         InvalidateScale();
@@ -157,6 +174,7 @@ public sealed class RadialGaugePresenter : Panel
             gauge.ScaleChanged -= InvalidateScale;
             gauge.ReadingChanged -= UpdateReading;
             gauge.PropertyChanged -= OnGaugeChanged;
+            gauge.InsightChanged -= _insight.InvalidateVisual;
             _subscribedGauge = null;
         }
     }
@@ -169,6 +187,7 @@ public sealed class RadialGaugePresenter : Panel
             _value.Configure(Gauge, _size);
             _value.InvalidateVisual();
             _sector.Configure(Gauge, _size);
+            _insight.InvalidateVisual();
         }
         else if (property == RadialGauge.ShowNeedleProperty)
         {
@@ -179,7 +198,8 @@ public sealed class RadialGaugePresenter : Panel
             || property == RadialGauge.CriticalRangeBrushProperty
             || property == RadialGauge.FontFamilyProperty || property == RadialGauge.FontWeightProperty
             || property == RadialGauge.FontStyleProperty || property == RadialGauge.FontStretchProperty
-            || property == RadialGauge.ShowValueProperty)
+            || property == RadialGauge.ShowValueProperty || property == RadialGauge.ForegroundProperty
+            || property == RadialGauge.BackgroundProperty)
         {
             _dirty = true;
             InvalidateArrange();
@@ -200,6 +220,7 @@ public sealed class RadialGaugePresenter : Panel
         if (change.Property == GaugeValueLayer.ProgressProperty)
         {
             _sector.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
+            _insight.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
         }
     }
 
@@ -213,6 +234,7 @@ public sealed class RadialGaugePresenter : Panel
         _dirty = false;
         _sector.Configure(Gauge, _size);
         _scale.Configure(Gauge, _size);
+        _insight.Configure(Gauge, _size);
         _value.Configure(Gauge, _size);
         if (_snapAfterRebuild)
         {
@@ -230,5 +252,6 @@ public sealed class RadialGaugePresenter : Panel
             !snap && _attached && gauge?.IsAnimationEnabled == true && !gauge.ReducedMotion,
             gauge?.AnimationDuration ?? TimeSpan.Zero, gauge?.AnimationEasing ?? GaugeAnimationEasing.Linear);
         _sector.UpdateReading(_value.Progress, gauge?.HasUsableReading == true);
+        _insight.UpdateReading(_value.Progress, gauge?.HasUsableReading == true);
     }
 }

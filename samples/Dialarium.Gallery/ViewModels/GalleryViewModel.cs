@@ -48,6 +48,7 @@ public sealed record LookCategory(GaugeLookCategory? Category, int Count)
         GaugeLookCategory.Energy => "Energy",
         GaugeLookCategory.Industrial => "Industrial",
         GaugeLookCategory.Laboratory => "Laboratory",
+        GaugeLookCategory.Maritime => "Maritime",
         GaugeLookCategory.Navigation => "Navigation",
         GaugeLookCategory.Robotics => "Robotics",
         GaugeLookCategory.Water => "Water",
@@ -68,7 +69,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private string _exampleSource = string.Empty;
     private string _navigationFilter = string.Empty;
     private IReadOnlyList<NavigationEntry> _navigationItems = NavigationEntry.All;
-    private GaugeLook _selectedGaugeLook = GaugeLook.RoadSpeed;
+    private GaugeLook _selectedGaugeLook = GaugeLook.Flagship;
     private GaugeLookCategory? _lookCategory;
     private string _gaugeLabel = string.Empty;
     private GaugeScenario _gaugeScenario = GaugeScenario.Normal;
@@ -96,6 +97,12 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private LinearGaugeMovementMode _linearMovementMode;
     private LinearGaugePointerStyle _linearPointerStyle;
     private bool _linearIsCyclic;
+    private bool _gaugeShowTrail = true;
+    private bool _gaugeShowPrediction = true;
+    private bool _gaugeShowHistory;
+    private double _gaugeSetpoint = double.NaN;
+    private double _gaugeSetpointTolerance;
+    private bool _gaugeSetpointAligned;
 
     public GalleryViewModel() => ApplyLook(_selectedGaugeLook);
 
@@ -259,7 +266,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
                 if (value == GallerySection.RadialGauge && !GaugeLook.Radial.Contains(SelectedGaugeLook)
                     || value == GallerySection.LinearGauge && !GaugeLook.Linear.Contains(SelectedGaugeLook))
                 {
-                    SelectedGaugeLook = value == GallerySection.RadialGauge ? GaugeLook.RoadSpeed : GaugeLook.All[0];
+                    SelectedGaugeLook = value == GallerySection.RadialGauge ? GaugeLook.Flagship : GaugeLook.All[0];
                 }
 
                 if (value is GallerySection.LinearGauge or GallerySection.RadialGauge)
@@ -464,6 +471,12 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public int GaugeMajorTicks { get => _gaugeMajorTicks; set => Set(ref _gaugeMajorTicks, value); }
     public bool GaugeShowNeedle { get => _gaugeShowNeedle; set => Set(ref _gaugeShowNeedle, value); }
     public bool GaugeShowValue { get => _gaugeShowValue; set => Set(ref _gaugeShowValue, value); }
+    public bool GaugeShowTrail { get => _gaugeShowTrail; set => Set(ref _gaugeShowTrail, value); }
+    public bool GaugeShowPrediction { get => _gaugeShowPrediction; set => Set(ref _gaugeShowPrediction, value); }
+    public bool GaugeShowHistory { get => _gaugeShowHistory; set => Set(ref _gaugeShowHistory, value); }
+    public double GaugeSetpoint { get => _gaugeSetpoint; set => Set(ref _gaugeSetpoint, value); }
+    public double GaugeSetpointTolerance { get => _gaugeSetpointTolerance; set => Set(ref _gaugeSetpointTolerance, value); }
+    public bool GaugeSetpointAligned { get => _gaugeSetpointAligned; set => Set(ref _gaugeSetpointAligned, value); }
     public GaugeValueColoring GaugeValueColoring { get => _gaugeValueColoring; set => Set(ref _gaugeValueColoring, value); }
     public bool GaugeAnimate { get => _gaugeAnimate; set => Set(ref _gaugeAnimate, value); }
     public GaugeAnimationEasing GaugeAnimationEasing { get => _gaugeAnimationEasing; set => Set(ref _gaugeAnimationEasing, value); }
@@ -549,6 +562,12 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         GaugeShowNeedle = look.ShowNeedle;
         GaugeShowValue = true;
         GaugeValueColoring = look.ValueColoring;
+        GaugeShowTrail = true;
+        GaugeShowPrediction = true;
+        GaugeShowHistory = look.ShowHistory;
+        GaugeSetpoint = look.Setpoint;
+        GaugeSetpointTolerance = look.SetpointTolerance;
+        GaugeSetpointAligned = look.SetpointAligned;
         GaugeQuality = MeasurementQuality.Good;
         GaugeRanges.Clear();
         foreach (var range in look.CreateRanges())

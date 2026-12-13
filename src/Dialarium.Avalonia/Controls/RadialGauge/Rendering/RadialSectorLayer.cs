@@ -35,7 +35,7 @@ internal sealed class RadialSectorLayer : Control
     public void Configure(RadialGauge? gauge, Size size)
     {
         _gauge = gauge?.ConfigurationError is null ? gauge : null;
-        (_center, _radius) = RadialScaleLayer.Layout(size, _gauge?.TrackThickness ?? 0);
+        (_center, _radius) = RadialScaleLayer.Layout(size, _gauge);
         UpdateReading(_progress, _visible);
     }
 
@@ -47,7 +47,7 @@ internal sealed class RadialSectorLayer : Control
         {
             var outer = Math.Max(0, _radius - gauge.TrackThickness / 2);
             var inner = outer * 0.62;
-            var start = gauge.StartAngle % 360;
+            var start = gauge.EffectiveStartAngle;
             var sweep = gauge.SweepAngle * progress;
             var forward = sweep >= 0 ? SweepDirection.Clockwise : SweepDirection.CounterClockwise;
             var backward = sweep >= 0 ? SweepDirection.CounterClockwise : SweepDirection.Clockwise;

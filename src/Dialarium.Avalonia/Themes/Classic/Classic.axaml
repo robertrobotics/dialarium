@@ -55,9 +55,20 @@
                         MaximumFontSize="{TemplateBinding ValueFontSize}" TextAlignment="Center"
                         OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
                     <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,1,0,0" Padding="0,3,0,0">
-                      <TextBlock Text="{TemplateBinding Unit}" TextAlignment="Center" FontSize="12"
-                                 Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                      <StackPanel x:Name="PART_UnitTrend" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                        <TextBlock Text="{TemplateBinding Unit}" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="PART_Trend" Text="{TemplateBinding TrendText}" IsVisible="{TemplateBinding HasTrend}" FontSize="11"
+                                   VerticalAlignment="Center" Foreground="{TemplateBinding TickBrush}" />
+                      </StackPanel>
                     </Border>
+                    <TextBlock x:Name="PART_Prediction" Text="{TemplateBinding PredictionText}" IsVisible="{TemplateBinding HasPrediction}"
+                               TextAlignment="Center" FontSize="11" Foreground="{TemplateBinding EffectiveValueBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="PART_Deviation" Text="{TemplateBinding DeviationText}" IsVisible="{TemplateBinding HasSetpoint}"
+                               TextAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                    <primitives:GaugeAlertBadge x:Name="PART_Alert" Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
+                        Background="{TemplateBinding EffectiveValueBrush}"
+                        FontFamily="{TemplateBinding FontFamily}" IsVisible="{TemplateBinding HasAlert}" HorizontalAlignment="Center" Margin="0,4,0,0" />
                     <ContentPresenter x:Name="PART_ReadoutContent" Content="{TemplateBinding ReadoutContent}"
                         ContentTemplate="{TemplateBinding ReadoutContentTemplate}" IsVisible="{TemplateBinding HasReadoutContent}"
                         HorizontalContentAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" IsHitTestVisible="False" />

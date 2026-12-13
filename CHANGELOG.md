@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Redesigned RadialGauge around operator cognition. The new default `Halo`
+  presentation stays neutral while readings are normal and makes warning and
+  critical states salient through color, shape, and text together, with an outer
+  halo ring, proximity-weighted alarm zones, a motion trail, a 10 s prediction
+  chevron, and rate-of-change text. **Visual change:** gauges that relied on the
+  previous default now render as Halo; set `ValueStyle="Arc"` to keep the old look.
+- Added setpoint support to RadialGauge: a setpoint index, tolerance window,
+  deviation text, and `IsSetpointAligned` to put the setpoint at twelve o'clock.
+- Added RadialGauge history: a sparkline in the dial's gap, a dwell ribbon, and
+  minimum/maximum markers, all built from timestamped samples via `TimeProvider`.
+- The prediction is a captioned ghost pointer, explained in the readout by
+  `PredictionText` (for example "→ 44.7 in 10 s").
+- The gallery opens on the Halo insight look with a replayed minute of history.
+- Status text now uses readable symbols and separators ("× Critical · ✓ Good ·
+  Thermal limit") instead of bracketed markers such as "[X]" and "[OK]".
+- Alert badges choose legible text automatically on any fill, including
+  transparent gauge faces.
+- Added the red-shifted `Night` palette and the `GaugeAlertBadge` primitive.
+- Added Bridge night watch, Setpoint control, and Trend watch radial looks and an
+  Insight section in the gallery inspector.
+- The Touring speed and Sport tachometer gallery looks now use the Halo instead
+  of the translucent sector: Touring speed adds a 70 mph limit setpoint with Over
+  limit and Excess speed zones, and Sport tachometer adds a Shift zone before
+  the redline.
 - Refined the default Touring speed dial with a transparent, theme-adaptive face.
 - Added bindable, templatable extra readout content to both gauges and a
   plain-text editor with XAML export in the gallery.

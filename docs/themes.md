@@ -21,7 +21,7 @@ dimensions, brushes, status styling, and readout presenter.
 
 ## Family and brightness
 
-`DialariumPalette` selects **Modern**, **Industrial**, or **Classic**.
+`DialariumPalette` selects **Modern**, **Industrial**, **Classic**, or **Night** (red-shifted for dark-adapted night work; identical in light and dark variants).
 `DialariumTheme.Palette` is a CLR configuration property, not a styled property:
 change it on the owning UI thread when an application's theme selection changes.
 An attached theme rejects worker-thread changes before replacing its resources.

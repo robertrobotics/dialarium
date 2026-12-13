@@ -181,6 +181,7 @@ public sealed class RadialGaugeRenderingTests
     {
         var gauge = new RadialGauge
         {
+            ValueStyle = RadialGaugeValueStyle.Arc,
             Value = 50,
             ShowNeedle = false,
             ValueBrush = Brushes.Magenta,
@@ -230,6 +231,7 @@ public sealed class RadialGaugeRenderingTests
     {
         var gauge = new RadialGauge
         {
+            ValueStyle = RadialGaugeValueStyle.Arc,
             StartAngle = 0,
             SweepAngle = 360,
             Value = 0,
@@ -341,7 +343,7 @@ public sealed class RadialGaugeRenderingTests
     [InlineData(270, 100, 270)]
     public void ValueMarkerUsesTheDocumentedAngleAndDisappearsForBadQuality(double sweep, double value, double angle)
     {
-        var gauge = new RadialGauge { StartAngle = 0, SweepAngle = sweep, Value = value, ValueBrush = Brushes.Magenta };
+        var gauge = new RadialGauge { ValueStyle = RadialGaugeValueStyle.Arc, StartAngle = 0, SweepAngle = sweep, Value = value, ValueBrush = Brushes.Magenta };
         var window = RadialGaugeTests.CreateWindow(gauge);
         window.Show();
         try
@@ -407,6 +409,7 @@ public sealed class RadialGaugeRenderingTests
     {
         var gauge = new RadialGauge
         {
+            ValueStyle = RadialGaugeValueStyle.Arc,
             Value = 30,
             ShowNeedle = false,
             TrackThickness = 6,

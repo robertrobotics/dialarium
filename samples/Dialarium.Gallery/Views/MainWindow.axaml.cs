@@ -24,6 +24,7 @@ public sealed partial class MainWindow : Window
         DialariumPalette.Modern => "M 3,16 A 9,9 0 1 1 21,16 M 12,12 L 17,7 M 10,18 L 14,18",
         DialariumPalette.Industrial => "M 3,4 L 21,4 L 21,20 L 3,20 Z M 7,8 L 17,8 M 7,12 L 14,12 M 7,16 L 17,16",
         DialariumPalette.Classic => "M 12,3 A 9,9 0 1 1 11.99,3 Z M 12,6 L 12,8 M 6,12 L 8,12 M 16,12 L 18,12 M 12,12 L 16,8",
+        DialariumPalette.Night => "M 15,3 A 9,9 0 1 0 21,15 A 7,7 0 1 1 15,3 Z",
         _ => throw new ArgumentOutOfRangeException(nameof(palette)),
     }));
     public static FuncValueConverter<GalleryBrightness, Geometry> BrightnessIcon { get; } = new(brightness => Geometry.Parse(brightness switch
