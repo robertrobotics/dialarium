@@ -68,6 +68,8 @@ public sealed partial class LinearGaugePage : UserControl
         DataContextChanged += OnDataContextChanged;
         SizeChanged += OnSizeChanged;
         Require<LinearGauge>("LiveGauge").PropertyChanged += OnLiveGaugeChanged;
+        Require<ListBox>("ScenarioChips").ItemsSource = RadialGaugePage.QuickScenarios;
+        Require<ListBox>("InspectorMode").SelectedIndex = 0;
     }
 
     private GalleryViewModel ViewModel => DataContext as GalleryViewModel
@@ -90,12 +92,52 @@ public sealed partial class LinearGaugePage : UserControl
             _subscribed.PropertyChanged += OnViewModelChanged;
             _subscribed.GaugeLookApplied += OnGaugeLookApplied;
             OnGaugeLookApplied(this, EventArgs.Empty);
+            SyncScenarioChips();
             ScheduleXaml();
         }
     }
 
+    private bool _syncingChips;
+
+    private void SyncScenarioChips()
+    {
+        if (_subscribed is null)
+        {
+            return;
+        }
+
+        _syncingChips = true;
+        try
+        {
+            Require<ListBox>("ScenarioChips").SelectedItem =
+                RadialGaugePage.QuickScenarios.Contains(_subscribed.GaugeScenario) ? _subscribed.GaugeScenario : null;
+        }
+        finally
+        {
+            _syncingChips = false;
+        }
+    }
+
+    private void OnScenarioChipChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncingChips && ReferenceEquals(e.Source, sender) && sender is ListBox { SelectedItem: GaugeScenario scenario }
+            && _subscribed is not null)
+        {
+            _subscribed.IsGaugePlaying = false;
+            _subscribed.GaugeScenario = scenario;
+        }
+    }
+
+    private void OnInspectorModeChanged(object? sender, SelectionChangedEventArgs e) =>
+        InspectorModes.Apply(this, sender);
+
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(GalleryViewModel.GaugeScenario))
+        {
+            SyncScenarioChips();
+        }
+
         if (e.PropertyName is nameof(GalleryViewModel.Palette) or nameof(GalleryViewModel.Section)
             or nameof(GalleryViewModel.IsGaugePlaying))
         {
@@ -181,7 +223,7 @@ public sealed partial class LinearGaugePage : UserControl
         Require<LookCategoryPicker>("LookCategories").IsCompact = compact;
         var layout = Require<Grid>("GaugeLayout");
         var inspector = Require<Border>("GaugeInspector");
-        layout.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,328");
+        layout.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,356");
         layout.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "Auto");
         layout.RowSpacing = compact ? 20 : 0;
         Grid.SetColumn(inspector, compact ? 0 : 1);
@@ -207,7 +249,6 @@ public sealed partial class LinearGaugePage : UserControl
         }
     }
 
-    private void OnPreviewMotion(object? sender, RoutedEventArgs e) => ViewModel.PreviewGaugeMotion();
     private void OnStep(object? sender, RoutedEventArgs e)
     {
         ViewModel.IsGaugePlaying = false;

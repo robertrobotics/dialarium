@@ -9,7 +9,7 @@
         <TextBlock Text="BROWSE BY INDUSTRY" Classes="range-legend-title" />
         <TextBlock Grid.Column="1" Text="Scroll →" Classes="muted" FontSize="10" IsVisible="{Binding #Root.IsCompact}" />
       </Grid>
-      <ListBox x:Name="Categories" Classes="look-categories" Classes.motion="{Binding !ReducedMotion}"
+      <ListBox x:Name="Categories" Classes="look-categories motion"
                ItemsSource="{Binding LookCategories}" SelectedItem="{Binding SelectedCategoryItem, Mode=OneWay}"
                SelectionChanged="OnSelectionChanged"
                AutoScrollToSelectedItem="False" ScrollViewer.HorizontalScrollBarVisibility="Auto"

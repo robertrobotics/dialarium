@@ -34,7 +34,41 @@ public sealed partial class RadialGaugePage : UserControl
         _ => throw new InvalidOperationException("Unknown reading scenario."),
     });
 
+    public static FuncValueConverter<InstrumentPageMode, string> ModeLabel { get; } = new(mode => mode switch
+    {
+        InstrumentPageMode.Studio => "Studio",
+        InstrumentPageMode.Capabilities => "Capabilities",
+        _ => throw new InvalidOperationException("Unknown page mode."),
+    });
+
+    /// <summary>The scenarios worth one click: the rest stay in the inspector's full list.</summary>
+    internal static IReadOnlyList<GaugeScenario> QuickScenarios { get; } =
+        [GaugeScenario.Normal, GaugeScenario.Warning, GaugeScenario.Critical, GaugeScenario.Stale, GaugeScenario.Missing];
+
+    public static FuncValueConverter<GaugeScenario, string> ScenarioChipLabel { get; } = new(scenario => scenario switch
+    {
+        GaugeScenario.Normal => "Normal",
+        GaugeScenario.Warning => "Warning",
+        GaugeScenario.Critical => "Critical",
+        GaugeScenario.Stale => "Stale",
+        GaugeScenario.Missing => "No signal",
+        _ => scenario.ToString(),
+    });
+
+    public static FuncValueConverter<string?, string> AlertGuide { get; } = new(alert => string.IsNullOrEmpty(alert)
+        ? "Grey means normal. Colour, a badge and a word appear only in a warning or critical zone."
+        : $"Alarm: {alert}. The colour, badge and word come from the active range.");
+
+    public static FuncValueConverter<string?, string> TrendGuide { get; } = new(trend => string.IsNullOrEmpty(trend)
+        ? "Steady. The fading arc behind the pointer shows the last 5 s."
+        : $"Moving {trend}. The fading arc behind the pointer is the last 5 s; longer means faster.");
+
+    public static FuncValueConverter<string?, string> PredictionGuide { get; } = new(prediction => string.IsNullOrEmpty(prediction)
+        ? "Hidden while the reading is steady. It shows where the value will be in 10 s."
+        : $"Expected {prediction} at the current rate. If it points into a zone, the alarm is coming.");
+
     private bool? _compact;
+    private bool? _guideStacked;
     private int _lookColumns;
     private GalleryViewModel? _subscribed;
     private bool _xamlPending;
@@ -45,6 +79,8 @@ public sealed partial class RadialGaugePage : UserControl
         SizeChanged += OnSizeChanged;
         DataContextChanged += OnDataContextChanged;
         Require<RadialGauge>("LiveGauge").PropertyChanged += OnLiveGaugeChanged;
+        Require<ListBox>("ScenarioChips").ItemsSource = QuickScenarios;
+        Require<ListBox>("InspectorMode").SelectedIndex = 0;
     }
 
     private GalleryViewModel ViewModel => DataContext as GalleryViewModel
@@ -67,12 +103,24 @@ public sealed partial class RadialGaugePage : UserControl
             _subscribed.GaugeLookApplied += OnGaugeLookApplied;
             _subscribed.PropertyChanged += OnViewModelChanged;
             OnGaugeLookApplied(this, EventArgs.Empty);
+            SyncScenarioChips();
             ScheduleXaml();
         }
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(GalleryViewModel.ExampleSource))
+        {
+            Require<SelectableTextBlock>("GaugeXamlText").Inlines = XamlHighlighter.Render(_renderedXaml, ViewModel.ExampleSource);
+            _renderedXaml = ViewModel.ExampleSource;
+        }
+
+        if (e.PropertyName == nameof(GalleryViewModel.GaugeScenario))
+        {
+            SyncScenarioChips();
+        }
+
         if (e.PropertyName is nameof(GalleryViewModel.Palette) or nameof(GalleryViewModel.IsGaugePlaying) or nameof(GalleryViewModel.Section))
         {
             ScheduleXaml();
@@ -188,6 +236,20 @@ public sealed partial class RadialGaugePage : UserControl
                 new FuncTemplate<Panel?>(() => new UniformGrid { Columns = columns, ColumnSpacing = 14, RowSpacing = 14 });
         }
 
+        // The reading guide sits beside the dial only when the stage is wide enough for both.
+        var stacked = width < 1040;
+        if (_guideStacked != stacked)
+        {
+            _guideStacked = stacked;
+            var stage = Require<Grid>("StageBody");
+            var guide = Require<Border>("ReadingGuide");
+            stage.ColumnDefinitions = new ColumnDefinitions(stacked ? "*" : "*,Auto");
+            stage.RowDefinitions = new RowDefinitions(stacked ? "Auto,Auto" : "*");
+            Grid.SetColumn(guide, stacked ? 0 : 1);
+            Grid.SetRow(guide, stacked ? 1 : 0);
+            guide.Width = stacked ? double.NaN : 232;
+        }
+
         if (_compact == compact)
         {
             return;
@@ -204,11 +266,54 @@ public sealed partial class RadialGaugePage : UserControl
         Require<LookCategoryPicker>("LookCategories").IsCompact = compact;
         var layout = Require<Grid>("GaugeLayout");
         var inspector = Require<Border>("GaugeInspector");
-        layout.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,328");
+        layout.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,356");
         layout.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "Auto");
         layout.RowSpacing = compact ? 20 : 0;
         Grid.SetColumn(inspector, compact ? 0 : 1);
         Grid.SetRow(inspector, compact ? 1 : 0);
+        Require<CapabilityTour>("Tour").IsCompact = compact;
+    }
+
+    private string _renderedXaml = string.Empty;
+    private bool _syncingChips;
+
+    private void SyncScenarioChips()
+    {
+        if (_subscribed is null)
+        {
+            return;
+        }
+
+        _syncingChips = true;
+        try
+        {
+            var chips = Require<ListBox>("ScenarioChips");
+            chips.SelectedItem = QuickScenarios.Contains(_subscribed.GaugeScenario) ? _subscribed.GaugeScenario : null;
+        }
+        finally
+        {
+            _syncingChips = false;
+        }
+    }
+
+    private void OnScenarioChipChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncingChips && ReferenceEquals(e.Source, sender) && sender is ListBox { SelectedItem: GaugeScenario scenario }
+            && _subscribed is not null)
+        {
+            _subscribed.IsGaugePlaying = false;
+            _subscribed.GaugeScenario = scenario;
+        }
+    }
+
+    private void OnTryCapability(object? sender, Capability capability)
+    {
+        var viewModel = ViewModel;
+        viewModel.SelectedGaugeLook = capability.Look;
+        capability.Try?.Invoke(viewModel);
+        viewModel.PageMode = InstrumentPageMode.Studio;
+        Require<ToggleSwitch>("ExplainToggle").IsChecked = true;
+        Require<Border>("GaugeInspector").BringIntoView();
     }
 
     private void OnPlay(object? sender, RoutedEventArgs e) => ViewModel.IsGaugePlaying = !ViewModel.IsGaugePlaying;
@@ -230,7 +335,8 @@ public sealed partial class RadialGaugePage : UserControl
         }
     }
 
-    private void OnPreviewMotion(object? sender, RoutedEventArgs e) => ViewModel.PreviewGaugeMotion();
+    private void OnInspectorModeChanged(object? sender, SelectionChangedEventArgs e) =>
+        InspectorModes.Apply(this, sender);
     private void OnStep(object? sender, RoutedEventArgs e)
     {
         ViewModel.IsGaugePlaying = false;

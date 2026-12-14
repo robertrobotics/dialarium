@@ -1,0 +1,131 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             xmlns:controls="using:Dialarium.Avalonia.Controls"
+             xmlns:views="using:Dialarium.Gallery.Views"
+             x:Class="Dialarium.Gallery.Views.QuickSetup"
+             x:DataType="vm:GalleryViewModel">
+  <!-- The four decisions most people make, in order. Everything else lives behind "All properties". -->
+  <StackPanel Spacing="22">
+    <StackPanel Classes="setup-step">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <Border Classes="step-number"><TextBlock Text="1" /></Border>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="Name it" Classes="step-title" />
+          <TextBlock Text="What the operator reads above the number." Classes="step-hint" />
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,96" ColumnSpacing="10">
+        <TextBox x:Name="QuickLabel" Text="{Binding GaugeLabel, Mode=TwoWay}" PlaceholderText="Label"
+                 AutomationProperties.Name="Quick setup label" />
+        <TextBox x:Name="QuickUnit" Grid.Column="1" Text="{Binding GaugeUnit, Mode=TwoWay}" PlaceholderText="Unit"
+                 AutomationProperties.Name="Quick setup unit" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Classes="setup-step">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <Border Classes="step-number"><TextBlock Text="2" /></Border>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="Set the scale" Classes="step-title" />
+          <TextBlock Text="The lowest and highest value the dial shows." Classes="step-hint" />
+        </StackPanel>
+      </Grid>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+        <StackPanel Spacing="5">
+          <TextBlock Text="From" Classes="field-label" />
+          <NumericUpDown x:Name="QuickMinimum" Value="{Binding GaugeMinimum, Mode=TwoWay}" Increment="1" FormatString="G"
+                         AutomationProperties.Name="Quick setup minimum" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="5">
+          <TextBlock Text="To" Classes="field-label" />
+          <NumericUpDown x:Name="QuickMaximum" Value="{Binding GaugeMaximum, Mode=TwoWay}" Increment="1" FormatString="G"
+                         AutomationProperties.Name="Quick setup maximum" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Classes="setup-step">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <Border Classes="step-number"><TextBlock Text="3" /></Border>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="Mark the zones" Classes="step-title" />
+          <TextBlock Text="Where the reading becomes a warning or critical." Classes="step-hint" />
+        </StackPanel>
+      </Grid>
+      <ItemsControl x:Name="QuickZones" ItemsSource="{Binding GaugeRanges}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="controls:GaugeRange">
+            <Border Classes="zone-row">
+              <Grid ColumnDefinitions="88,*,Auto,*,Auto" ColumnSpacing="6">
+                <Button Classes="zone-chip" Click="OnCycleSeverity" HorizontalAlignment="Stretch"
+                        Background="{Binding Severity, Converter={x:Static views:GaugeEditing.SeveritySurface}}"
+                        Foreground="{Binding Severity, Converter={x:Static views:GaugeEditing.SeverityBrush}}"
+                        ToolTip.Tip="Click to switch between Normal, Warning and Critical"
+                        AutomationProperties.Name="Zone severity">
+                  <TextBlock Text="{Binding Severity}" />
+                </Button>
+                <NumericUpDown Grid.Column="1" Value="{Binding From, Mode=TwoWay}" Increment="1" FormatString="G" ShowButtonSpinner="False"
+                               AutomationProperties.Name="Zone starts at" />
+                <TextBlock Grid.Column="2" Text="–" Classes="muted" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Column="3" Value="{Binding To, Mode=TwoWay}" Increment="1" FormatString="G" ShowButtonSpinner="False"
+                               AutomationProperties.Name="Zone ends at" />
+                <Button Grid.Column="4" Classes="icon-button small" Click="OnRemoveZone" ToolTip.Tip="Remove this zone"
+                        AutomationProperties.Name="Remove zone">
+                  <Path Data="M 0,0 L 8,8 M 8,0 L 0,8" />
+                </Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button x:Name="QuickAddZone" Classes="gallery-secondary dashed" HorizontalAlignment="Stretch" Click="OnAddZone"
+              Content="+ Add zone" AutomationProperties.Name="Add a zone" />
+    </StackPanel>
+
+    <StackPanel Classes="setup-step">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <Border Classes="step-number"><TextBlock Text="4" /></Border>
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="Choose what it shows" Classes="step-title" />
+          <TextBlock Text="Each extra is one property in the XAML." Classes="step-hint" />
+        </StackPanel>
+      </Grid>
+      <StackPanel Spacing="2">
+        <Grid Classes="feature-row" ColumnDefinitions="*,Auto" IsVisible="{Binding IsRadialGauge}">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Motion trail" Classes="feature-title" />
+            <TextBlock Text="Where the value was in the last 5 seconds" Classes="feature-hint" />
+          </StackPanel>
+          <ToggleSwitch x:Name="QuickTrail" Grid.Column="1" IsChecked="{Binding GaugeShowTrail, Mode=TwoWay}"
+                        AutomationProperties.Name="Show motion trail" />
+        </Grid>
+        <Grid Classes="feature-row" ColumnDefinitions="*,Auto" IsVisible="{Binding IsRadialGauge}">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Prediction" Classes="feature-title" />
+            <TextBlock Text="A hollow marker where it will be in 10 s" Classes="feature-hint" />
+          </StackPanel>
+          <ToggleSwitch x:Name="QuickPrediction" Grid.Column="1" IsChecked="{Binding GaugeShowPrediction, Mode=TwoWay}"
+                        AutomationProperties.Name="Show prediction" />
+        </Grid>
+        <Grid Classes="feature-row" ColumnDefinitions="*,Auto" IsVisible="{Binding IsRadialGauge}">
+          <StackPanel Spacing="1">
+            <TextBlock Text="History" Classes="feature-title" />
+            <TextBlock Text="Last minute sparkline, min and max" Classes="feature-hint" />
+          </StackPanel>
+          <ToggleSwitch x:Name="QuickHistory" Grid.Column="1" IsChecked="{Binding GaugeShowHistory, Mode=TwoWay}"
+                        AutomationProperties.Name="Show history" />
+        </Grid>
+        <Grid Classes="feature-row" ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="1">
+            <TextBlock Text="Pointer" Classes="feature-title" />
+            <TextBlock Text="The needle or marker on the scale" Classes="feature-hint" />
+          </StackPanel>
+          <ToggleSwitch x:Name="QuickNeedle" Grid.Column="1" IsChecked="{Binding GaugeShowNeedle, Mode=TwoWay}"
+                        AutomationProperties.Name="Show pointer" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -19,22 +19,6 @@ namespace Dialarium.Gallery.Views;
 
 public sealed partial class MainWindow : Window
 {
-    public static FuncValueConverter<DialariumPalette, Geometry> PaletteIcon { get; } = new(palette => Geometry.Parse(palette switch
-    {
-        DialariumPalette.Modern => "M 3,16 A 9,9 0 1 1 21,16 M 12,12 L 17,7 M 10,18 L 14,18",
-        DialariumPalette.Industrial => "M 3,4 L 21,4 L 21,20 L 3,20 Z M 7,8 L 17,8 M 7,12 L 14,12 M 7,16 L 17,16",
-        DialariumPalette.Classic => "M 12,3 A 9,9 0 1 1 11.99,3 Z M 12,6 L 12,8 M 6,12 L 8,12 M 16,12 L 18,12 M 12,12 L 16,8",
-        DialariumPalette.Night => "M 15,3 A 9,9 0 1 0 21,15 A 7,7 0 1 1 15,3 Z",
-        _ => throw new ArgumentOutOfRangeException(nameof(palette)),
-    }));
-    public static FuncValueConverter<GalleryBrightness, Geometry> BrightnessIcon { get; } = new(brightness => Geometry.Parse(brightness switch
-    {
-        GalleryBrightness.System => "M 3,4 L 21,4 L 21,17 L 3,17 Z M 9,21 L 15,21 M 12,17 L 12,21",
-        GalleryBrightness.Light => "M 12,8 A 4,4 0 1 1 11.99,8 Z M 12,2 L 12,4 M 12,20 L 12,22 M 2,12 L 4,12 M 20,12 L 22,12 M 5,5 L 6.5,6.5 M 17.5,17.5 L 19,19 M 19,5 L 17.5,6.5 M 6.5,17.5 L 5,19",
-        GalleryBrightness.Dark => "M 19,15 A 8,8 0 0 1 9,5 A 8,8 0 1 0 19,15 Z",
-        _ => throw new ArgumentOutOfRangeException(nameof(brightness)),
-    }));
-
     private readonly DialariumTheme _theme = new();
     private bool? _compact;
     private readonly DispatcherTimer _simulationTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
@@ -70,6 +54,36 @@ public sealed partial class MainWindow : Window
         set => _simulationTimer.Interval = value;
     }
 
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        FitToScreen();
+    }
+
+    /// <summary>Shrinks the default window to the screen's working area so the content never starts cut off.</summary>
+    private void FitToScreen()
+    {
+        if (WindowState != WindowState.Normal || Screens.ScreenFromWindow(this) is not { } screen)
+        {
+            return;
+        }
+
+        var area = screen.WorkingArea;
+        var available = area.Size.ToSize(screen.Scaling);
+        var width = Math.Max(MinWidth, Math.Min(Width, available.Width * 0.94));
+        var height = Math.Max(MinHeight, Math.Min(Height, available.Height * 0.94));
+        if (width >= Width && height >= Height)
+        {
+            return;
+        }
+
+        Width = width;
+        Height = height;
+        Position = new PixelPoint(
+            area.X + (int)((area.Width - width * screen.Scaling) / 2),
+            area.Y + (int)((area.Height - height * screen.Scaling) / 2));
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         _simulationTimer.Stop();
@@ -82,8 +96,7 @@ public sealed partial class MainWindow : Window
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(GalleryViewModel.Palette)
-            or nameof(GalleryViewModel.Brightness)
-            or nameof(GalleryViewModel.ReducedMotion))
+            or nameof(GalleryViewModel.Brightness))
         {
             ApplyAppearance();
         }
@@ -126,18 +139,9 @@ public sealed partial class MainWindow : Window
     private void ApplyAppearance()
     {
         _theme.Palette = ViewModel.Palette;
-        RequestedThemeVariant = ViewModel.Brightness switch
-        {
-            GalleryBrightness.Light => ThemeVariant.Light,
-            GalleryBrightness.Dark => ThemeVariant.Dark,
-            GalleryBrightness.System => ThemeVariant.Default,
-            _ => throw new InvalidOperationException("Unknown brightness mode."),
-        };
-        Resources["Dialarium.Motion.Reduced"] = ViewModel.ReducedMotion;
+        RequestedThemeVariant = ViewModel.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
     }
 
-    private void OnOpenPlayground(object? sender, RoutedEventArgs e) =>
-        ViewModel.Section = GallerySection.RadialGauge;
 
     private void OnOpenInstrument(object? sender, RoutedEventArgs e)
     {
@@ -155,46 +159,6 @@ public sealed partial class MainWindow : Window
             item.IsEnabled = entry.IsAvailable;
             item.Classes.Set("nav-header", entry.IsHeader);
             item.Classes.Set("nav-soon", entry.IsComingSoon);
-        }
-    }
-
-    private void OnAppearanceContainerPrepared(object? sender, ContainerPreparedEventArgs e)
-    {
-        if (e.Container is ListBoxItem { DataContext: { } option } item)
-        {
-            var name = option.ToString() ?? throw new InvalidOperationException("Appearance option has no name.");
-            AutomationProperties.SetName(item, name);
-            ToolTip.SetTip(item, name);
-        }
-    }
-
-    private void OnPaletteChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (ReferenceEquals(e.Source, sender) && sender is ListBox picker && DataContext is GalleryViewModel viewModel)
-        {
-            if (picker.SelectedItem is DialariumPalette palette)
-            {
-                viewModel.Palette = palette;
-            }
-            else
-            {
-                picker.SetCurrentValue(SelectingItemsControl.SelectedItemProperty, viewModel.Palette);
-            }
-        }
-    }
-
-    private void OnBrightnessChanged(object? sender, SelectionChangedEventArgs e)
-    {
-        if (ReferenceEquals(e.Source, sender) && sender is ListBox picker && DataContext is GalleryViewModel viewModel)
-        {
-            if (picker.SelectedItem is GalleryBrightness brightness)
-            {
-                viewModel.Brightness = brightness;
-            }
-            else
-            {
-                picker.SetCurrentValue(SelectingItemsControl.SelectedItemProperty, viewModel.Brightness);
-            }
         }
     }
 
@@ -244,13 +208,7 @@ public sealed partial class MainWindow : Window
         Require<StackPanel>("Breadcrumbs").IsVisible = !compact;
         // Without the sidebar, the macOS traffic lights sit over the header instead.
         Require<Border>("TitleBar").Padding = new Thickness(compact && OperatingSystem.IsMacOS() ? 88 : 28, 14);
-        var hero = Require<Grid>("HeroLayout");
-        hero.ColumnDefinitions = new ColumnDefinitions(compact ? "*" : "*,*");
-        hero.RowDefinitions = new RowDefinitions(compact ? "Auto,Auto" : "Auto");
-        hero.RowSpacing = compact ? 12 : 0;
-        var heroGauge = Require<Control>("HeroGauge");
-        Grid.SetColumn(heroGauge, compact ? 0 : 1);
-        Grid.SetRow(heroGauge, compact ? 1 : 0);
+        Require<ShowroomView>("Showroom").IsCompact = compact;
         var catalogue = Require<ItemsControl>("InstrumentCatalogue");
         catalogue.ItemsPanel = new FuncTemplate<Panel?>(() => new UniformGrid
         {
