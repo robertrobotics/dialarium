@@ -17,14 +17,14 @@
           <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
             <!-- The alert badge shares the header row, whose height is reserved, so an alarm never moves the scale. -->
             <Border x:Name="PART_LinearHeader" MinHeight="22">
-              <DockPanel>
-                <primitives:GaugeAlertBadge x:Name="PART_LinearAlert" DockPanel.Dock="Right" Margin="6,0,0,0"
+              <primitives:GaugeHeaderPanel x:Name="PART_LinearHeaderPanel">
+                <TextBlock x:Name="PART_LinearLabel" Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center" />
+                <primitives:GaugeAlertBadge x:Name="PART_LinearAlert"
                     Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
                     Background="{TemplateBinding AlertBrush}" FontFamily="{TemplateBinding FontFamily}"
                     IsVisible="{TemplateBinding HasAlert}" VerticalAlignment="Center" />
-                <TextBlock x:Name="PART_LinearLabel" Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis"
-                           VerticalAlignment="Center" />
-              </DockPanel>
+              </primitives:GaugeHeaderPanel>
             </Border>
             <primitives:LinearGaugePresenter x:Name="PART_Scale" Grid.Row="1"
                                              Gauge="{Binding RelativeSource={RelativeSource TemplatedParent}}" />

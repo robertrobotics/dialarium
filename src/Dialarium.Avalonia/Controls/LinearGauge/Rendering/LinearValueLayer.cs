@@ -19,7 +19,7 @@ internal sealed class LinearValueLayer : GaugeValueLayer
     private readonly PathFigure _pointerFigure;
     private readonly PathGeometry _pointer;
     private readonly StreamGeometry _empty = new();
-    private Geometry _notch;
+    private Geometry _thumb;
     private Pen? _needlePen;
     private Pen? _outlinePen;
 
@@ -32,7 +32,7 @@ internal sealed class LinearValueLayer : GaugeValueLayer
             Segments = new PathSegments { _pointerFirst, _pointerSecond },
         };
         _pointer = new PathGeometry { Figures = new PathFigures { _pointerFigure } };
-        _notch = _empty;
+        _thumb = _empty;
     }
 
     internal Point Marker => _marker;
@@ -47,7 +47,7 @@ internal sealed class LinearValueLayer : GaugeValueLayer
             _axis = LinearGeometry.Layout(valid, size);
             _track = _axis.TrackBounds(valid.TrackThickness);
             _needlePen = new Pen(valid.NeedleBrush, valid.NeedleThickness);
-            _outlinePen = new Pen(valid.Background, 1, lineJoin: PenLineJoin.Round);
+            _outlinePen = new Pen(valid.Background, 1.5, lineJoin: PenLineJoin.Round);
             UpdateGeometry();
         }
     }
@@ -58,30 +58,26 @@ internal sealed class LinearValueLayer : GaugeValueLayer
             : gauge.IsCyclic ? GaugeMath.Wrap(progress, 0, 1) : progress;
 
     /// <summary>
-    /// The Rail pointer: a bar across the track with a head on the pointer side, so it reads as one shape that the
-    /// ghost prediction can echo.
+    /// The Rail pointer: a rounded thumb across the track, reaching further on the pointer side, like a slider thumb.
+    /// It is symmetric along the scale, so its centre line marks the reading exactly, and the ghost prediction can
+    /// echo it as an outline.
     /// </summary>
-    internal static Geometry Notch(LinearGeometry axis, LinearGauge gauge, double position)
+    internal static Geometry Thumb(LinearGeometry axis, LinearGauge gauge, double position)
     {
         var half = gauge.TrackThickness / 2;
-        var stem = Math.Max(2.5, gauge.NeedleThickness * 1.25);
-        var head = Math.Max(5, Math.Min(8, gauge.TrackThickness + 3));
-        var tip = -half - 3;
-        var top = tip - (head * 1.4);
-        var geometry = new StreamGeometry();
-        using (var path = geometry.Open())
-        {
-            path.BeginFigure(axis.PointAt(position, half + 3) - LinearScaleLayer.Across(axis, stem), true);
-            path.LineTo(axis.PointAt(position, half + 3) + LinearScaleLayer.Across(axis, stem));
-            path.LineTo(axis.PointAt(position, tip) + LinearScaleLayer.Across(axis, stem));
-            path.LineTo(axis.PointAt(position, top) + LinearScaleLayer.Across(axis, head));
-            path.LineTo(axis.PointAt(position, top) - LinearScaleLayer.Across(axis, head));
-            path.LineTo(axis.PointAt(position, tip) - LinearScaleLayer.Across(axis, stem));
-            path.EndFigure(true);
-        }
-
-        return geometry;
+        var width = ThumbWidth(gauge);
+        var bounds = axis.Span(position, position, -half - ThumbReach(gauge), half + 2);
+        bounds = axis.Horizontal
+            ? new Rect(bounds.X - (width / 2), bounds.Y, width, bounds.Height)
+            : new Rect(bounds.X, bounds.Y - (width / 2), bounds.Width, width);
+        return new RectangleGeometry(bounds, width / 2, width / 2);
     }
+
+    /// <summary>The thumb's width along the scale.</summary>
+    internal static double ThumbWidth(LinearGauge gauge) => Math.Clamp(gauge.NeedleThickness * 3, 6, 10);
+
+    /// <summary>How far the thumb reaches beyond the track on the pointer side.</summary>
+    internal static double ThumbReach(LinearGauge gauge) => Math.Clamp(gauge.TrackThickness + 6, 9, 13);
 
     protected override void UpdateGeometry()
     {
@@ -104,9 +100,9 @@ internal sealed class LinearValueLayer : GaugeValueLayer
         _pointerFigure.StartPoint = _needleStart;
         _pointerFirst.Point = head - halfWidth;
         _pointerSecond.Point = head + halfWidth;
-        _notch = gauge.ValueStyle == LinearGaugeValueStyle.Rail
+        _thumb = gauge.ValueStyle == LinearGaugeValueStyle.Rail
             && gauge.ResolvedPointerStyle == LinearGaugePointerStyle.Triangle
-            ? Notch(_axis, gauge, position) : _empty;
+            ? Thumb(_axis, gauge, position) : _empty;
     }
 
     public override void Render(DrawingContext context)
@@ -134,13 +130,19 @@ internal sealed class LinearValueLayer : GaugeValueLayer
 
         if (gauge.ValueStyle == LinearGaugeValueStyle.Rail)
         {
-            if (ReferenceEquals(_notch, _empty))
+            if (ReferenceEquals(_thumb, _empty))
             {
                 context.DrawLine(new Pen(gauge.EffectiveValueBrush, Math.Max(2, gauge.NeedleThickness)), _needleStart, _needleEnd);
             }
             else
             {
-                context.DrawGeometry(gauge.EffectiveValueBrush, _outlinePen, _notch);
+                // A soft contact shadow lifts the thumb off the track without another colour.
+                using (context.PushOpacity(0.18))
+                {
+                    context.DrawGeometry(null, new Pen(Brushes.Black, 3, lineJoin: PenLineJoin.Round), _thumb);
+                }
+
+                context.DrawGeometry(gauge.EffectiveValueBrush, _outlinePen, _thumb);
             }
 
             return;

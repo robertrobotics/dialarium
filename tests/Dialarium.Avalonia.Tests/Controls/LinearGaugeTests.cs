@@ -401,12 +401,12 @@ public sealed class LinearGaugeTests
                     Assert.NotNull(frame);
                     var presenter = Presenter(gauge);
                     var axis = LinearGeometry.Layout(gauge, presenter.Bounds.Size);
-                    var side = orientation == Orientation.Horizontal ? new Vector(2, 0) : new Vector(0, 2);
-                    var point = presenter.TranslatePoint(axis.PointAt(0.5, -12) + side, window)!.Value;
+                    var side = orientation == Orientation.Horizontal ? new Vector(0.5, 0) : new Vector(0, 0.5);
+                    var point = presenter.TranslatePoint(axis.PointAt(0.5, -13) + side, window)!.Value;
                     var isTriangle = style == LinearGaugePointerStyle.Triangle
                         || style == LinearGaugePointerStyle.Auto && mode == LinearGaugeMovementMode.MovingPointer;
                     var color = RadialGaugeRenderingTests.Pixel(frame, point);
-                    Assert.Equal(isTriangle, color == Colors.White);
+                    Assert.True(isTriangle == (color == Colors.White), $"{orientation} {style} {color}");
                 }
 
                 gauge.ShowNeedle = false;
@@ -518,6 +518,9 @@ public sealed class LinearGaugeTests
         var gauge = new LinearGauge
         {
             ValueStyle = LinearGaugeValueStyle.Bar,
+            // The values jump between frames on the real clock, so a prediction could land beside the pointer.
+            ShowTrail = false,
+            ShowPrediction = false,
             Value = 50,
             TrackThickness = 6,
             RangeThickness = 4,

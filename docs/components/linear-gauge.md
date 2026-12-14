@@ -21,11 +21,11 @@ components, aircraft tapes and engine bars):
 
 | Element | What it does | Why |
 | --- | --- | --- |
-| Calm by default | A slim track with a neutral notch pointer. Normal ranges are a faint operating corridor, not a coloured band. | High-performance HMI practice: colour is kept for abnormal states, so it stands out pre-attentively. |
+| Calm by default | A slim track with a neutral pointer: a rounded thumb across the track, like a modern slider handle. Normal ranges are a faint operating corridor, not a coloured band. | High-performance HMI practice: colour is kept for abnormal states, so it stands out pre-attentively. |
 | Proximity-weighted zones | Warning and critical zones are faint until the reading comes within 15% of the span; critical zones are segmented so they never rely on colour alone. | The operator sees what matters next, not every limit at once. |
 | Alarm salience | In a warning or critical zone the pointer, track and number take the zone colour, a soft glow surrounds the rail, and an alert badge with icon and text appears in the header. | Colour, shape and text together; the badge uses `AlertBrush`, the active zone brush. |
 | Motion trail | A fading trace shows where the reading was `TrailDuration` (5 s) ago. | Direction and speed at a glance. |
-| Ghost prediction | An outlined notch with a dotted lead marks `PredictedValue` `PredictionHorizon` (10 s) ahead; the readout spells it out as `PredictionText`. On a moving tape it becomes a trend vector, like an airspeed trend on a primary flight display. | Projection (situation-awareness level 3): act before a threshold, not after. |
+| Ghost prediction | An outlined thumb with a dotted lead marks `PredictedValue` `PredictionHorizon` (10 s) ahead; the readout spells it out as `PredictionText`. On a moving tape it becomes a trend vector, like an airspeed trend on a primary flight display. | Projection (situation-awareness level 3): act before a threshold, not after. |
 
 `ValueStyle="Bar"` keeps the classic filled bar with a triangular pointer and
 range colouring through `ValueColoring`; use it for fill levels such as fuel
@@ -54,11 +54,13 @@ the setpoint, so "on target" is always the middle of the rail.
 
 ### History
 
-`ShowHistory="True"` keeps `HistoryDuration` (60 s) of samples and draws a dwell
-ribbon (where the reading spent its time), dashed minimum and maximum markers,
-and, in moving-pointer mode, a scale-aligned sparkline: the value stays on the
-scale axis while time runs away from the track, so a peak lines up with the
-tick it reached. `ClearHistory()` restarts the memory. Inject `TimeProvider` for
+`ShowHistory="True"` keeps `HistoryDuration` (60 s) of samples and draws dashed
+minimum and maximum markers on the track. In moving-pointer mode it adds a trend
+plot on the pointer side: time runs left to right up to now, and the value runs
+upward. The value axis zooms to the recent range, labelled with its minimum and
+maximum, so small changes stay visible; the setpoint, its tolerance, and zone
+limits inside that range are drawn as reference lines. On a moving tape, a dwell
+ribbon beside the track shows where the reading spent its time. `ClearHistory()` restarts the memory. Inject `TimeProvider` for
 tests or replay.
 
 ![A bank of vertical tank rails with one in warning, beside a bow-thruster command](../images/linear-rail-banks.png)
@@ -164,7 +166,9 @@ RadialGauge through `InstrumentGaugeBase`. Local overrides survive theme changes
 
 In `Bar` style the rounded fill ends exactly at the reading. A triangular
 pointer head and short foreground hairline mark that endpoint without obscuring
-threshold bands. `Rail` uses a notch pointer outlined in the background colour.
+threshold bands. `Rail` uses a rounded thumb outlined in the background colour. The header keeps the
+label centred while the alert badge shows, when there is room; on narrow gauges
+the label moves aside instead (`GaugeHeaderPanel`).
 `ShowNeedle` hides this pointer and uses a small colored end marker instead.
 `ShowValue` hides the number and unit, not the status.
 Both gauges also support bound, styled `ReadoutContent` beneath the value and

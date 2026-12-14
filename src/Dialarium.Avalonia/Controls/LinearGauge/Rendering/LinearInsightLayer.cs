@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Dialarium.Avalonia.Controls;
 using Dialarium.Measurements;
 
@@ -9,7 +10,7 @@ namespace Dialarium.Avalonia.Rendering;
 /// <summary>
 /// Reading-dependent context drawn between the static scale and the pointer of a linear instrument: proximity-weighted
 /// alarm zones and the alarm glow (Rail), the motion trail, the prediction (a ghost pointer, or a trend vector on a
-/// moving scale), and recent history (dwell ribbon, extremes, and a sparkline aligned with the scale).
+/// moving scale), and recent history (extremes, a zoomed trend plot, and a dwell ribbon on moving tapes).
 /// </summary>
 internal sealed class LinearInsightLayer : Control
 {
@@ -146,16 +147,26 @@ internal sealed class LinearInsightLayer : Control
                 {
                     DrawTrendVector(context, gauge, brush, 0.5, target + shift, half);
                 }
-                else
-                {
-                    DrawGhost(context, gauge, brush, current, target, half);
-                }
+            }
+        }
+
+        if (PredictionProgress is { } ghost && !moving)
+        {
+            // The ghost may reach past the scale's ends by half a thumb; only a cyclic scale needs its copies clipped,
+            // and then only beyond the thumb's reach, so a prediction at either end is never cut.
+            var reach = LinearValueLayer.ThumbWidth(gauge) + 2;
+            var clip = gauge.IsCyclic
+                ? (_axis.Horizontal ? viewport.Inflate(new Thickness(reach, 0)) : viewport.Inflate(new Thickness(0, reach)))
+                : new Rect(_size);
+            using (context.PushClip(clip))
+            {
+                DrawGhost(context, gauge, gauge.EffectiveValueBrush, current, ghost, half);
             }
         }
 
         if (gauge.ShowHistory && LinearGeometry.HasSparkline(gauge))
         {
-            DrawSparkline(context, gauge, half);
+            DrawTrend(context, gauge, half);
         }
     }
 
@@ -247,7 +258,7 @@ internal sealed class LinearInsightLayer : Control
             }
 
             context.DrawGeometry(RadialScaleLayer.WithOpacity(gauge.Background, 0.85), new Pen(brush, 1.5, lineJoin: PenLineJoin.Round),
-                LinearValueLayer.Notch(_axis, gauge, to + copy));
+                LinearValueLayer.Thumb(_axis, gauge, to + copy));
         }
     }
 
@@ -295,10 +306,12 @@ internal sealed class LinearInsightLayer : Control
             peak = Math.Max(peak, ++Dwell[bin]);
         }
 
-        // Dwell ribbon: where the reading has spent its time, growing away from the track on the pointer side.
+        // Dwell ribbon: where the reading has spent its time, growing away from the track on the pointer side. With a
+        // trend plot beside the track the plot carries this, so the ribbon is left out to keep the track clean.
         var depth = Math.Max(4, gauge.TrackThickness * 1.2);
         var ribbon = RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.55);
-        for (var bin = 0; bin < DwellBins; bin++)
+        var drawRibbon = !LinearGeometry.HasSparkline(gauge);
+        for (var bin = 0; bin < DwellBins && drawRibbon; bin++)
         {
             if (Dwell[bin] > 0)
             {
@@ -314,31 +327,89 @@ internal sealed class LinearInsightLayer : Control
             foreach (var extreme in new[] { extremes.Minimum, extremes.Maximum })
             {
                 var at = Progress(gauge, extreme) + shift;
-                context.DrawLine(pen, _axis.PointAt(at, -half - 1 - depth), _axis.PointAt(at, half + 2));
+                context.DrawLine(pen, _axis.PointAt(at, -half - 1 - (drawRibbon ? depth : 3)), _axis.PointAt(at, half + 2));
             }
         }
     }
 
     /// <summary>
-    /// The sparkline shares the scale: a value is drawn at the same position as on the track, and time runs away from
-    /// the track, newest nearest. So the trace lines up with the ticks and limits without a second axis.
+    /// History as a trend plot on the pointer side: time runs left to right, from the oldest sample to now, and the
+    /// value runs upward (along the scale's direction on a vertical gauge). The value axis zooms to the recent range,
+    /// labelled with its minimum and maximum, so small changes stay visible; the setpoint and any zone limit inside
+    /// that range are drawn as reference lines.
     /// </summary>
-    private void DrawSparkline(DrawingContext context, LinearGauge gauge, double half)
+    private void DrawTrend(DrawingContext context, LinearGauge gauge, double half)
     {
         var history = gauge.History;
         var first = history.FirstIndexWithin(gauge.HistoryDuration);
-        var near = half + Math.Max(16, gauge.TrackThickness + 12);
-        var far = (_axis.Horizontal ? _axis.Start.Y : _axis.Start.X) - 4;
-        if (history.Count - first < 2 || far - near < 12)
+        var near = half + Math.Max(14, gauge.TrackThickness + 12);
+        var far = (_axis.Horizontal ? _axis.Start.Y : _axis.Start.X) - 2;
+        if (history.Count - first < 2 || far - near < 28)
         {
             return;
         }
 
-        SparklineBounds = _axis.Span(0, 1, -far, -near);
-        var t0 = history.LatestTicks - gauge.HistoryDuration.Ticks;
-        Point Map(long ticks, double value) => _axis.PointAt(Progress(gauge, value),
-            -near - ((far - near) * (1 - Math.Clamp((ticks - t0) / (double)gauge.HistoryDuration.Ticks, 0, 1))));
+        var bounds = _axis.Span(0, 1, -far, -near);
+        SparklineBounds = bounds;
+        var span = gauge.Maximum - gauge.Minimum;
+        double low = double.PositiveInfinity, high = double.NegativeInfinity;
+        for (var index = first; index < history.Count; index++)
+        {
+            var sample = gauge.ToScaleValue(history[index].Value);
+            low = Math.Min(low, sample);
+            high = Math.Max(high, sample);
+        }
 
+        var dataLow = low;
+        var dataHigh = high;
+        if (gauge.IsCyclic)
+        {
+            (low, high) = (gauge.Minimum, gauge.Maximum);
+        }
+        else
+        {
+            if (gauge.HasUsableSetpoint && gauge.Setpoint >= gauge.Minimum && gauge.Setpoint <= gauge.Maximum)
+            {
+                low = Math.Min(low, gauge.Setpoint);
+                high = Math.Max(high, gauge.Setpoint);
+            }
+
+            // A floor on the zoom keeps measurement noise from filling the plot.
+            var minimum = span * 0.04;
+            if (high - low < minimum)
+            {
+                var middle = (low + high) / 2;
+                low = Math.Max(gauge.Minimum, middle - (minimum / 2));
+                high = Math.Min(gauge.Maximum, low + minimum);
+                low = high - minimum;
+            }
+        }
+
+        context.DrawRectangle(RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.07), null, bounds, 4, 4);
+        var typeface = new Typeface(gauge.FontFamily, gauge.FontStyle, gauge.FontWeight, gauge.FontStretch);
+        var labelSize = Math.Max(8, gauge.TickFontSize * 0.85);
+        var culture = gauge.Culture ?? System.Globalization.CultureInfo.CurrentCulture;
+        using var highLabel = new TextLayout(dataHigh.ToString(gauge.FormatString, culture), typeface, labelSize, gauge.TickBrush);
+        using var lowLabel = new TextLayout(dataLow.ToString(gauge.FormatString, culture), typeface, labelSize, gauge.TickBrush);
+        var plot = bounds.Deflate(new Thickness(6, highLabel.Height + 3, 8, lowLabel.Height + 3));
+        if (plot.Width < 16 || plot.Height < 8)
+        {
+            return;
+        }
+
+        var upward = !(gauge.Orientation == global::Avalonia.Layout.Orientation.Vertical && gauge.IsDirectionReversed);
+        double Y(double value)
+        {
+            var fraction = Math.Clamp((value - low) / (high - low), 0, 1);
+            return upward ? plot.Bottom - (fraction * plot.Height) : plot.Top + (fraction * plot.Height);
+        }
+
+        var t0 = history.LatestTicks - gauge.HistoryDuration.Ticks;
+        Point Map(long ticks, double value) => new(
+            plot.Left + (plot.Width * Math.Clamp((ticks - t0) / (double)gauge.HistoryDuration.Ticks, 0, 1)),
+            Y(gauge.ToScaleValue(value)));
+
+        // Reference lines: zone limits and the setpoint with its tolerance, where they fall inside the zoomed range.
         foreach (var band in gauge.Bands)
         {
             if (band.Range.Severity == ThresholdSeverity.Normal)
@@ -346,31 +417,60 @@ internal sealed class LinearInsightLayer : Control
                 continue;
             }
 
-            using (context.PushOpacity(0.7))
+            var pen = new Pen(gauge.ResolveRangeBrush(band.Range), 1, new DashStyle([3, 3], 0));
+            foreach (var limit in new[] { band.From, band.To })
             {
-                var pen = new Pen(gauge.ResolveRangeBrush(band.Range), 1, new DashStyle([3, 3], 0));
-                foreach (var limit in new[] { band.From, band.To })
+                var at = gauge.Minimum + (limit * span);
+                if (limit is > 0 and < 1 && at > low && at < high)
                 {
-                    if (limit is > 0 and < 1)
+                    using (context.PushOpacity(0.75))
                     {
-                        context.DrawLine(pen, _axis.PointAt(limit, -near), _axis.PointAt(limit, -far));
+                        context.DrawLine(pen, new Point(plot.Left, Y(at)), new Point(plot.Right, Y(at)));
                     }
                 }
             }
         }
 
+        if (gauge.HasUsableSetpoint && gauge.Setpoint >= low && gauge.Setpoint <= high)
+        {
+            var tolerance = gauge.SetpointTolerance;
+            if (tolerance > 0)
+            {
+                var a = Y(Math.Max(low, gauge.Setpoint - tolerance));
+                var b = Y(Math.Min(high, gauge.Setpoint + tolerance));
+                context.DrawRectangle(RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.12), null,
+                    new Rect(plot.Left, Math.Min(a, b), plot.Width, Math.Abs(b - a)));
+            }
+
+            context.DrawLine(new Pen(gauge.ValueBrush, 1.25, new DashStyle([4, 3], 0)),
+                new Point(plot.Left, Y(gauge.Setpoint)), new Point(plot.Right, Y(gauge.Setpoint)));
+        }
+
+        // Minimum and maximum guides, labelled at the old end of the plot.
+        var guide = new Pen(RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.5), 1, new DashStyle([1.5, 2.5], 0));
+        var highY = Y(dataHigh);
+        var lowY = Y(dataLow);
+        context.DrawLine(guide, new Point(plot.Left, highY), new Point(plot.Right, highY));
+        context.DrawLine(guide, new Point(plot.Left, lowY), new Point(plot.Right, lowY));
+        highLabel.Draw(context, new Point(bounds.Left + 4, upward ? highY - highLabel.Height - 1 : highY + 1));
+        lowLabel.Draw(context, new Point(bounds.Left + 4, upward ? lowY + 1 : lowY - lowLabel.Height - 1));
+
         var line = new StreamGeometry();
+        var area = new StreamGeometry();
+        var baseline = upward ? plot.Bottom : plot.Top;
         using (var path = line.Open())
+        using (var fill = area.Open())
         {
             var previous = Map(history[first].Ticks, history[first].Value);
             path.BeginFigure(previous, false);
+            fill.BeginFigure(new Point(previous.X, baseline), true);
+            fill.LineTo(previous);
             for (var index = first + 1; index < history.Count; index++)
             {
                 var point = Map(history[index].Ticks, history[index].Value);
-                var jump = _axis.Horizontal ? Math.Abs(point.X - previous.X) : Math.Abs(point.Y - previous.Y);
-                if (gauge.IsCyclic && jump > _axis.Length / 2)
+                if (gauge.IsCyclic && Math.Abs(point.Y - previous.Y) > plot.Height / 2)
                 {
-                    // A wrap from the end of a cyclic scale to its start is not a stroke across the whole scale.
+                    // A wrap from the end of a cyclic scale to its start is not a stroke across the whole plot.
                     path.EndFigure(false);
                     path.BeginFigure(point, false);
                 }
@@ -379,14 +479,34 @@ internal sealed class LinearInsightLayer : Control
                     path.LineTo(point);
                 }
 
+                fill.LineTo(point);
                 previous = point;
             }
 
             path.EndFigure(false);
+            fill.LineTo(new Point(previous.X, baseline));
+            fill.EndFigure(true);
         }
 
-        context.DrawGeometry(null, new Pen(gauge.Foreground, 1.5, lineJoin: PenLineJoin.Round), line);
+        var brush = gauge.EffectiveValueBrush;
+        if (!gauge.IsCyclic)
+        {
+            var color = brush is ISolidColorBrush solid ? solid.Color : Colors.Gray;
+            var gradient = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(0, upward ? 0 : 1, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(0, upward ? 1 : 0, RelativeUnit.Relative),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromArgb((byte)(color.A * 0.32), color.R, color.G, color.B), 0),
+                    new GradientStop(Color.FromArgb(0, color.R, color.G, color.B), 1),
+                },
+            };
+            context.DrawGeometry(gradient, null, area);
+        }
+
+        context.DrawGeometry(null, new Pen(brush, 1.75, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), line);
         var last = Map(history[history.Count - 1].Ticks, history[history.Count - 1].Value);
-        context.DrawEllipse(gauge.HasUsableReading ? gauge.EffectiveValueBrush : gauge.TickBrush, null, last, 3, 3);
+        context.DrawEllipse(gauge.HasUsableReading ? brush : gauge.TickBrush, new Pen(gauge.Background, 1.5), last, 3.5, 3.5);
     }
 }

@@ -94,6 +94,9 @@
       <Setter Property="FontWeight" Value="Bold" />
       <Setter Property="TextAlignment" Value="Left" />
     </Style>
+    <Style Selector="^ /template/ primitives|GaugeHeaderPanel#PART_LinearHeaderPanel">
+      <Setter Property="IsCentered" Value="False" />
+    </Style>
     <Style Selector="^ /template/ Border#PART_LinearReadout">
       <Setter Property="BorderBrush" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
       <Setter Property="BorderThickness" Value="1" />

@@ -33,7 +33,7 @@ public sealed class LinearRailRenderingTests
             Assert.Same(gauge.Foreground, gauge.EffectiveReadoutBrush);
             using var normal = window.CaptureRenderedFrame();
             var presenter = Presenter(gauge);
-            var badge = Assert.Single(gauge.GetVisualDescendants().OfType<GaugeAlertBadge>());
+            var badge = Assert.Single(gauge.GetVisualDescendants().OfType<GaugeAlertBadge>(), candidate => candidate.Name == "PART_LinearAlert");
             Assert.False(badge.IsVisible);
             // Rail draws no bar without an origin or setpoint: the pointer alone carries the reading.
             Assert.Equal(default, presenter.FillBounds);
@@ -49,6 +49,10 @@ public sealed class LinearRailRenderingTests
             Assert.True(presenter.Insight.DrewAlarmGlow);
             // An alarm must not move the scale under the operator's eyes.
             Assert.Equal(scaleTop, presenter.TranslatePoint(default, window)!.Value);
+            // The badge must not push the label off the gauge's centre line.
+            var label = Assert.Single(gauge.GetVisualDescendants().OfType<TextBlock>(), text => text.Name == "PART_LinearLabel");
+            var labelCenter = label.TranslatePoint(new Point(label.Bounds.Width / 2, 0), gauge)!.Value.X;
+            Assert.Equal(gauge.Bounds.Width / 2, labelCenter, 1);
 
             gauge.Value = 95;
             Assert.Equal(ThresholdSeverity.Critical, gauge.AlertSeverity);
@@ -236,7 +240,7 @@ public sealed class LinearRailRenderingTests
     }
 
     [AvaloniaFact]
-    public void HistoryAddsADwellRibbonExtremesAndAScaleAlignedSparkline()
+    public void HistoryAddsExtremesAndATrendPlotBesideTheTrack()
     {
         var clock = new ManualClock();
         var gauge = CreatePressureGauge(double.NaN);
@@ -260,7 +264,7 @@ public sealed class LinearRailRenderingTests
             var sparkline = insight.SparklineBounds;
             Assert.True(sparkline.Height > 12);
             var axis = LinearGeometry.Layout(gauge, presenter.Bounds.Size);
-            // The sparkline shares the scale's extent and sits on the pointer side.
+            // The trend plot spans the track and sits on the pointer side.
             Assert.Equal(axis.PointAt(0).X, sparkline.Left, 6);
             Assert.Equal(axis.PointAt(1).X, sparkline.Right, 6);
             Assert.True(sparkline.Bottom < axis.Start.Y);

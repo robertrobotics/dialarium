@@ -118,7 +118,7 @@ public class LinearGauge : InstrumentGaugeBase
     internal override double ToScaleValue(double value) =>
         IsCyclic ? GaugeMath.Wrap(value, Minimum, Maximum) : base.ToScaleValue(value);
 
-    /// <summary>Whether a predicted move spans at least half a percent of the scale, measured the short way round on cyclic scales.</summary>
+    /// <summary>Whether a predicted move spans at least 2% of the scale (clear of the pointer), measured the short way round on cyclic scales.</summary>
     internal override bool IsVisiblePredictionMove(double from, double to)
     {
         var delta = GaugeMath.Normalize(to, Minimum, Maximum) - GaugeMath.Normalize(from, Minimum, Maximum);
@@ -127,7 +127,7 @@ public class LinearGauge : InstrumentGaugeBase
             delta = GaugeMath.Wrap(delta + 0.5, 0, 1) - 0.5;
         }
 
-        return Math.Abs(delta) > 0.005;
+        return Math.Abs(delta) > 0.02;
     }
 
     /// <inheritdoc />
