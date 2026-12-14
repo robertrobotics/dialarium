@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             xmlns:controls="using:Dialarium.Avalonia.Controls"
+             x:Class="Dialarium.Gallery.Views.CapabilityTour">
+  <Grid x:Name="TourLayout" ColumnDefinitions="272,*" ColumnSpacing="28">
+    <StackPanel x:Name="TourIndex" Spacing="10">
+      <TextBlock x:Name="TourCount" Classes="eyebrow" Margin="6,0,0,2" />
+      <ListBox x:Name="CapabilityList" Classes="capability-list" SelectionChanged="OnCapabilityChanged"
+               AutomationProperties.Name="RadialGauge capabilities">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:Capability">
+            <Grid ColumnDefinitions="30,*">
+              <TextBlock Text="{Binding NumberText}" Classes="capability-number" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="{Binding Name}" Classes="capability-name" />
+                <TextBlock Text="{Binding Summary}" Classes="capability-summary" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <Border Classes="inset" Margin="0,6,0,0">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <StackPanel Spacing="3">
+            <TextBlock Text="Auto-play tour" FontWeight="SemiBold" FontSize="12.5" />
+            <TextBlock Text="Steps through every capability. Good for demos." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+          </StackPanel>
+          <ToggleSwitch x:Name="AutoPlayToggle" Grid.Column="1" OnContent="" OffContent="" VerticalAlignment="Center"
+                        IsCheckedChanged="OnAutoPlayChanged" AutomationProperties.Name="Auto-play the capability tour" />
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <Grid x:Name="CapabilityDetail" Grid.Column="1" RowDefinitions="Auto,Auto,Auto" RowSpacing="20">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="CapabilityPosition" Classes="eyebrow accent" />
+        <TextBlock x:Name="CapabilityHeadline" FontSize="28" FontWeight="SemiBold" LetterSpacing="-0.5" TextWrapping="Wrap"
+                   AutomationProperties.HeadingLevel="2" />
+        <TextBlock x:Name="CapabilityExplanation" Classes="muted" FontSize="13.5" LineHeight="22" TextWrapping="Wrap" MaxWidth="760"
+                   HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <Grid x:Name="Comparison" Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="18" RowSpacing="18">
+        <Border x:Name="WithoutCard" Classes="compare-card">
+          <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Text="WITHOUT" Classes="eyebrow" VerticalAlignment="Center" />
+              <TextBlock x:Name="WithoutCaption" Grid.Column="1" Classes="muted" FontSize="11.5" HorizontalAlignment="Right"
+                         TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </Grid>
+            <controls:RadialGauge x:Name="WithoutGauge" Grid.Row="1" Width="330" Height="330" Background="Transparent" BorderThickness="0"
+                                  AutomationProperties.Name="Gauge without the capability" />
+            <TextBlock Grid.Row="2" Text=" " FontSize="12" />
+          </Grid>
+        </Border>
+        <Border x:Name="WithCard" Grid.Column="1" Classes="compare-card with">
+          <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <TextBlock Text="WITH IT" Classes="eyebrow accent" VerticalAlignment="Center" />
+              <TextBlock x:Name="WithCaption" Grid.Column="1" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Right"
+                         TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </Grid>
+            <controls:RadialGauge x:Name="WithGauge" Grid.Row="1" Width="330" Height="330" Background="Transparent" BorderThickness="0"
+                                  AutomationProperties.Name="Gauge with the capability" />
+            <Border Grid.Row="2" Classes="live-callout" HorizontalAlignment="Center">
+              <TextBlock x:Name="CapabilityLive" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                         AutomationProperties.LiveSetting="Polite" />
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <Grid x:Name="CapabilityFooter" Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="12">
+        <Border Classes="step-card">
+          <StackPanel Spacing="4"><TextBlock Text="1 · INPUT" Classes="eyebrow" /><TextBlock x:Name="StepOne" Classes="step-text" /></StackPanel>
+        </Border>
+        <Border Grid.Column="1" Classes="step-card">
+          <StackPanel Spacing="4"><TextBlock Text="2 · DRAWING" Classes="eyebrow" /><TextBlock x:Name="StepTwo" Classes="step-text" /></StackPanel>
+        </Border>
+        <Border Grid.Column="2" Classes="step-card">
+          <StackPanel Spacing="4"><TextBlock Text="3 · RESULT" Classes="eyebrow" /><TextBlock x:Name="StepThree" Classes="step-text" /></StackPanel>
+        </Border>
+        <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="code-card">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="6">
+              <TextBlock Text="XAML" Classes="eyebrow" />
+              <SelectableTextBlock x:Name="CapabilitySnippet" Classes="code" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button x:Name="CopySnippetButton" Classes="gallery-secondary" Content="Copy" Click="OnCopySnippet" />
+              <Button x:Name="TryInStudioButton" Classes="gallery-primary" Content="Try it in Studio" Click="OnTryInStudio"
+                      ToolTip.Tip="Open this look in the Studio with the capability on" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

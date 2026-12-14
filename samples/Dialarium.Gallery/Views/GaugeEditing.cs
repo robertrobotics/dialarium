@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
@@ -22,6 +23,18 @@ public static class GaugeEditing
             Normal = "Operating", Warning = "\u26A0 High", Critical = "\u00D7 Limit" },
     ];
     public static IReadOnlyList<ThresholdSeverity> Severities { get; } = Enum.GetValues<ThresholdSeverity>();
+    public static FuncValueConverter<ThresholdSeverity, IBrush> SeverityBrush { get; } = new(severity => severity switch
+    {
+        ThresholdSeverity.Critical => new SolidColorBrush(Color.Parse("#E0484D")),
+        ThresholdSeverity.Warning => new SolidColorBrush(Color.Parse("#D98A1C")),
+        _ => new SolidColorBrush(Color.Parse("#23A06F")),
+    });
+    public static FuncValueConverter<ThresholdSeverity, IBrush> SeveritySurface { get; } = new(severity => severity switch
+    {
+        ThresholdSeverity.Critical => new SolidColorBrush(Color.Parse("#2EE5484D")),
+        ThresholdSeverity.Warning => new SolidColorBrush(Color.Parse("#2EF0A73A")),
+        _ => new SolidColorBrush(Color.Parse("#2E3DBE8B")),
+    });
     public static IReadOnlyList<RadialGaugeValueStyle> RadialValueStyles { get; } = Enum.GetValues<RadialGaugeValueStyle>();
     public static FuncValueConverter<CultureInfo, string> CultureLabel { get; } =
         new(culture => culture is null ? string.Empty : culture.Name.Length == 0 ? "Invariant" : culture.Name);
@@ -47,6 +60,59 @@ public static class GaugeEditing
         InstrumentGaugeBase.TickBrushProperty, InstrumentGaugeBase.NormalRangeBrushProperty, InstrumentGaugeBase.WarningRangeBrushProperty,
         InstrumentGaugeBase.CriticalRangeBrushProperty, InstrumentGaugeBase.StateBrushProperty,
     ];
+
+    /// <summary>Configures a gauge exactly like a look's thumbnail: scale, geometry, thresholds, and the look's face.</summary>
+    internal static void ApplyLook(InstrumentGaugeBase gauge, GaugeLook look)
+    {
+        gauge.Minimum = look.Minimum;
+        gauge.Maximum = look.Maximum;
+        gauge.Value = look.Value;
+        gauge.Unit = look.Unit;
+        gauge.Label = look.Label;
+        gauge.FormatString = look.Format;
+        foreach (var property in EditedProperties)
+        {
+            gauge.ClearValue(property);
+        }
+
+        if (gauge is RadialGauge radial)
+        {
+            radial.ClearValue(RadialGauge.ValueStyleProperty);
+            radial.ClearValue(RadialGauge.BackgroundProperty);
+            radial.ClearValue(RadialGauge.ForegroundProperty);
+            radial.StartAngle = look.StartAngle;
+            radial.SweepAngle = look.SweepAngle;
+            radial.Setpoint = look.Setpoint;
+            radial.SetpointTolerance = look.SetpointTolerance;
+            radial.IsSetpointAligned = look.SetpointAligned;
+            radial.ShowHistory = look.ShowHistory;
+            if (look.AutomotiveFace)
+            {
+                ApplyAutomotiveAppearance(radial);
+            }
+
+            radial.ShowTickLabels = look.AutomotiveFace;
+        }
+        else if (gauge is LinearGauge linear)
+        {
+            linear.MinorTickCount = 0;
+            linear.IsCyclic = look.IsCyclic;
+            linear.Orientation = look.LinearOrientation;
+            linear.IsDirectionReversed = look.LinearDirectionReversed;
+            linear.MovementMode = look.LinearMovementMode;
+            linear.PointerStyle = look.LinearPointerStyle;
+            linear.ShowTickLabels = look.IsCyclic || look.LinearMovementMode == LinearGaugeMovementMode.MovingScale;
+            if (look.IsCyclic)
+            {
+                ApplyHeadingAppearance(linear);
+            }
+        }
+
+        gauge.MajorTickCount = look.MajorTicks;
+        gauge.ShowNeedle = look.ShowNeedle;
+        gauge.ValueColoring = look.ValueColoring;
+        gauge.Ranges = look.PreviewRanges;
+    }
 
     internal static void ApplyHeadingAppearance(LinearGauge gauge)
     {
@@ -95,6 +161,29 @@ public static class GaugeEditing
                 return new BindingNotification(new FormatException("Enter a named color or #AARRGGBB.", error),
                     BindingErrorType.DataValidationError);
             }
+        }
+    }
+}
+
+/// <summary>Switches a Studio inspector between the short Quick setup and the complete property tabs.</summary>
+internal static class InspectorModes
+{
+    public static void Apply(Control page, object? sender)
+    {
+        if (sender is not ListBox modes)
+        {
+            return;
+        }
+
+        var all = modes.SelectedIndex == 1;
+        if (page.FindControl<Control>("QuickSetup") is { } quick)
+        {
+            quick.IsVisible = !all;
+        }
+
+        if (page.FindControl<Control>("AllProperties") is { } properties)
+        {
+            properties.IsVisible = all;
         }
     }
 }

@@ -80,51 +80,12 @@ public sealed class LookPreview : Border
         if (Look is { } look)
         {
             _theme.Palette = look.Palette;
-            _gauge.Minimum = look.Minimum;
-            _gauge.Maximum = look.Maximum;
-            _gauge.Value = look.Value;
-            _gauge.Unit = look.Unit;
-            _gauge.FormatString = look.Format;
+            GaugeEditing.ApplyLook(_gauge, look);
+            // Thumbnails stay minimal: the card names the instrument and history needs a live signal.
+            _gauge.Label = null;
             if (_gauge is RadialGauge radial)
             {
-                foreach (var property in GaugeEditing.EditedProperties)
-                {
-                    radial.ClearValue(property);
-                }
-
-                radial.ClearValue(RadialGauge.ValueStyleProperty);
-                radial.ClearValue(RadialGauge.BackgroundProperty);
-                radial.ClearValue(RadialGauge.ForegroundProperty);
-                radial.StartAngle = look.StartAngle;
-                radial.SweepAngle = look.SweepAngle;
-                radial.Setpoint = look.Setpoint;
-                radial.SetpointTolerance = look.SetpointTolerance;
-                radial.IsSetpointAligned = look.SetpointAligned;
-                if (look.AutomotiveFace)
-                {
-                    GaugeEditing.ApplyAutomotiveAppearance(radial);
-                }
-
-                radial.ShowTickLabels = look.AutomotiveFace;
-            }
-            else if (_gauge is LinearGauge linear)
-            {
-                foreach (var property in GaugeEditing.EditedProperties)
-                {
-                    linear.ClearValue(property);
-                }
-
-                linear.MinorTickCount = 0;
-                linear.IsCyclic = look.IsCyclic;
-                linear.Orientation = look.LinearOrientation;
-                linear.IsDirectionReversed = look.LinearDirectionReversed;
-                linear.MovementMode = look.LinearMovementMode;
-                linear.PointerStyle = look.LinearPointerStyle;
-                linear.ShowTickLabels = look.IsCyclic || look.LinearMovementMode == LinearGaugeMovementMode.MovingScale;
-                if (look.IsCyclic)
-                {
-                    GaugeEditing.ApplyHeadingAppearance(linear);
-                }
+                radial.ShowHistory = false;
             }
 
             if (Child is Viewbox previous)
@@ -143,10 +104,6 @@ public sealed class LookPreview : Border
             }
 
             Child = vertical ? new Viewbox { Child = _gauge, Stretch = Stretch.Uniform } : _gauge;
-            _gauge.MajorTickCount = look.MajorTicks;
-            _gauge.ShowNeedle = look.ShowNeedle;
-            _gauge.ValueColoring = look.ValueColoring;
-            _gauge.Ranges = look.PreviewRanges;
         }
     }
 }

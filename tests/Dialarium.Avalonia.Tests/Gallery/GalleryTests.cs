@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
+using Avalonia.Controls.Documents;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
@@ -43,7 +44,7 @@ public sealed class GalleryTests
     [AvaloniaTheory]
     [InlineData(GallerySection.RadialGauge)]
     [InlineData(GallerySection.LinearGauge)]
-    public void IndustryCategoriesFilterCardsWithoutChangingTheLiveLookAndRespectReducedMotion(GallerySection section)
+    public void IndustryCategoriesFilterCardsWithoutChangingTheLiveLook(GallerySection section)
     {
         var window = new MainWindow();
         window.ViewModel.Section = section;
@@ -84,9 +85,6 @@ public sealed class GalleryTests
             var categoryPresenter = Assert.Single(selectedCategory.GetVisualDescendants().OfType<ContentPresenter>(),
                 presenter => presenter.Name == "PART_ContentPresenter");
             Assert.NotEmpty(categoryPresenter.Transitions!);
-            window.ViewModel.ReducedMotion = true;
-            using var reduced = window.CaptureRenderedFrame();
-            Assert.True(categoryPresenter.Transitions is null || categoryPresenter.Transitions.Count == 0);
 
             FoundationRenderingTests.CaptureReviewFrame(window, $"industry-{section}-desktop");
             var lookToApply = Assert.Single(looks.Items.Cast<GaugeLook>(), look => look.Name == "Process plant");
@@ -248,6 +246,8 @@ public sealed class GalleryTests
             foreach (var look in GaugeLook.Linear.Where(look => !GaugeLook.All.Contains(look)))
             {
                 var card = Assert.IsType<ListBoxItem>(picker.ContainerFromItem(look));
+                // Quick setup re-lays out its zone rows for each look, so settle the layout before scrolling.
+                using var settled = window.CaptureRenderedFrame();
                 card.BringIntoView();
                 using var scrolled = window.CaptureRenderedFrame();
                 var point = card.TranslatePoint(new Point(card.Bounds.Width / 2, card.Bounds.Height / 2), window)!.Value;
@@ -288,12 +288,15 @@ public sealed class GalleryTests
             var mark = Required<Viewbox>(window, "ApplicationMark");
             var glyphs = mark.GetVisualDescendants().OfType<global::Avalonia.Controls.Shapes.Path>().ToArray();
             Assert.NotEmpty(glyphs);
-            var dark = glyphs[1].Stroke;
+            // The Monogram mark is the application icon itself: a fixed brand tile that reads the same in both modes.
+            var tile = Assert.Single(mark.GetVisualDescendants().OfType<Border>());
+            var gradient = Assert.IsAssignableFrom<ILinearGradientBrush>(tile.Background);
+            Assert.All(glyphs, glyph => Assert.Equal(Colors.White, BrushColor(glyph.Stroke)));
+            Assert.All(gradient.GradientStops, stop => Assert.True(ThemeTests.Contrast(Colors.White, stop.Color) >= 3));
             window.ViewModel.Brightness = GalleryBrightness.Light;
             using var light = window.CaptureRenderedFrame();
-            Assert.NotSame(dark, glyphs[1].Stroke);
-            Assert.True(window.TryFindResource("Gallery.Accent", out var accent));
-            Assert.Same(accent, glyphs[1].Stroke);
+            Assert.Same(gradient, tile.Background);
+            Assert.All(glyphs, glyph => Assert.Equal(Colors.White, BrushColor(glyph.Stroke)));
             window.ViewModel.Brightness = GalleryBrightness.Dark;
             using var restored = window.CaptureRenderedFrame();
             var output = Environment.GetEnvironmentVariable("DIALARIUM_SCREENSHOTS");
@@ -321,6 +324,7 @@ public sealed class GalleryTests
         {
             using var initial = window.CaptureRenderedFrame();
             var page = Required<RadialGaugePage>(window, "RadialPage");
+            ShowAllProperties(window, page);
             var gauge = Required<RadialGauge>(page, "LiveGauge");
             Required<NumericUpDown>(page, "GaugeMinimumEditor").Value = -40;
             Required<NumericUpDown>(page, "GaugeMaximumEditor").Value = 160;
@@ -366,23 +370,20 @@ public sealed class GalleryTests
             Assert.Equal(GaugeAnimationEasing.Linear, gauge.AnimationEasing);
             using var configured = window.CaptureRenderedFrame();
             var presenter = Assert.Single(gauge.GetVisualDescendants().OfType<RadialGaugePresenter>());
-            var motion = Required<Button>(page, "GaugeMotionButton");
-            Activate(window, motion);
+            var smooth = Required<ToggleSwitch>(page, "GaugeAnimateToggle");
+            smooth.IsChecked = false;
+            Assert.False(gauge.IsAnimationEnabled);
+            smooth.IsChecked = true;
+            window.ViewModel.GaugeValue = -20;
             Assert.True(gauge.IsAnimationEnabled);
             Assert.Equal(-20, gauge.Value);
             Assert.NotEqual(0.1, presenter.VisualProgress);
-            var reducedMotion = Required<CheckBox>(page, "GaugeReducedMotionEditor");
-            Activate(window, reducedMotion);
-            Assert.True(reducedMotion.IsChecked);
-            Assert.True(gauge.ReducedMotion);
-            Assert.Equal(0.1, presenter.VisualProgress, 8);
-            Assert.False(motion.IsEffectivelyEnabled);
-            Assert.False(Required<CheckBox>(page, "GaugeAnimateEditor").IsEffectivelyEnabled);
-            Assert.False(Required<ComboBox>(page, "GaugeEasingEditor").IsEffectivelyEnabled);
-            window.ViewModel.GaugeValue = 140;
-            Assert.Equal(0.9, presenter.VisualProgress, 8);
-            Activate(window, reducedMotion);
+            // The gallery has no reduced-motion option: the motion editors always stay available.
+            Assert.Null(page.FindControl<CheckBox>("GaugeReducedMotionEditor"));
             Assert.False(gauge.ReducedMotion);
+            Assert.True(smooth.IsEffectivelyEnabled);
+            Assert.True(Required<CheckBox>(page, "GaugeAnimateEditor").IsEffectivelyEnabled);
+            Assert.True(Required<ComboBox>(page, "GaugeEasingEditor").IsEffectivelyEnabled);
             window.ViewModel.GaugeValue = 20;
             Assert.NotEqual(0.3, presenter.VisualProgress, 8);
         }
@@ -406,6 +407,7 @@ public sealed class GalleryTests
         {
             using var initial = window.CaptureRenderedFrame();
             var page = Required<RadialGaugePage>(window, "RadialPage");
+            ShowAllProperties(window, page);
             var gauge = Required<RadialGauge>(page, "LiveGauge");
             var defaults = GaugeEditing.EditedProperties.ToDictionary(property => property, property => gauge.GetValue(property));
             var tabs = Required<TabControl>(page, "InspectorTabs");
@@ -568,6 +570,7 @@ public sealed class GalleryTests
         {
             using var frame = window.CaptureRenderedFrame();
             var page = Required<RadialGaugePage>(window, "RadialPage");
+            ShowAllProperties(window, page);
             var editor = Assert.IsType<NumericUpDown>(page.FindControl<NumericUpDown>("GaugeValueEditor"));
             var textBox = Assert.Single(editor.GetVisualDescendants().OfType<TextBox>());
             AssertTextCentered(textBox);
@@ -645,6 +648,7 @@ public sealed class GalleryTests
         {
             using var frame = window.CaptureRenderedFrame();
             var page = Required<RadialGaugePage>(window, "RadialPage");
+            ShowAllProperties(window, page);
             var editor = Assert.IsType<NumericUpDown>(page.FindControl<NumericUpDown>("GaugeValueEditor"));
             var textBox = Assert.Single(editor.GetVisualDescendants().OfType<TextBox>());
             var normalBorder = BrushColor(editor.BorderBrush);
@@ -719,8 +723,8 @@ public sealed class GalleryTests
                 border => border.Name == "PopupBorder");
             Assert.True(popupBorder.CornerRadius.TopLeft >= 10);
             Assert.True(selectedItem.TranslatePoint(default, popupBorder)!.Value.X >= 6);
-            var play = Assert.IsType<Button>(page.FindControl<Button>("GaugePlayButton"));
-            Assert.Equal(BrushColor(play.Background), BrushColor(selectedPresenter.Background));
+            Assert.True(window.TryFindResource("Gallery.AccentSurface", window.ActualThemeVariant, out var accentSurface));
+            Assert.Equal(BrushColor(Assert.IsAssignableFrom<IBrush>(accentSurface)), BrushColor(selectedPresenter.Background));
             Assert.True(ThemeTests.Contrast(BrushColor(selectedPresenter.Foreground),
                 BrushColor(selectedPresenter.Background)) >= 4.5);
 
@@ -781,6 +785,7 @@ public sealed class GalleryTests
             window.ViewModel.Section = GallerySection.RadialGauge;
             using var frame = window.CaptureRenderedFrame();
             var page = Required<RadialGaugePage>(window, "RadialPage");
+            ShowAllProperties(window, page);
             var slider = Assert.IsType<Slider>(page.FindControl<Slider>("GaugeValueSlider"));
             var editor = Assert.IsType<NumericUpDown>(page.FindControl<NumericUpDown>("GaugeValueEditor"));
             window.ViewModel.IsGaugePlaying = true;
@@ -871,10 +876,9 @@ public sealed class GalleryTests
             Assert.Equal(GallerySection.RadialGauge, window.ViewModel.Section);
             window.ViewModel.NavigationFilter = string.Empty;
 
-            Required<ListBox>(window, "PalettePicker").SelectedItem = DialariumPalette.Industrial;
-            Required<ListBox>(window, "BrightnessPicker").SelectedItem = GalleryBrightness.Light;
+            Required<ToggleButton>(window, "ThemeToggle").IsChecked = false;
             window.UpdateLayout();
-            Assert.Equal(DialariumPalette.Industrial, window.ViewModel.Palette);
+            Assert.Equal(GalleryBrightness.Light, window.ViewModel.Brightness);
             Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
             Assert.Contains("controls:RadialGauge", window.ViewModel.ExampleSource, StringComparison.Ordinal);
         }
@@ -897,7 +901,7 @@ public sealed class GalleryTests
                 WindowDecorationProperties.GetElementRole(Required<Border>(window, "TitleBar")));
             Assert.Equal(WindowDecorationsElementRole.TitleBar,
                 WindowDecorationProperties.GetElementRole(Required<Border>(window, "SidebarDragArea")));
-            foreach (var name in new[] { "PalettePicker", "BrightnessPicker", "CompactNavigation", "MaximizeButton", "CloseButton" })
+            foreach (var name in new[] { "ThemeToggle", "CompactNavigation", "MaximizeButton", "CloseButton" })
             {
                 Assert.Equal(WindowDecorationsElementRole.User, WindowDecorationProperties.GetElementRole(window.FindControl<Control>(name)!));
             }
@@ -928,58 +932,41 @@ public sealed class GalleryTests
     [AvaloniaTheory]
     [InlineData(1280)]
     [InlineData(720)]
-    public void AppearanceIconsSupportClickKeyboardProgrammaticChangesAndReducedMotion(int width)
+    public void ThemeSwitchTogglesLightAndDarkByClickKeyboardAndCode(int width)
     {
         var window = new MainWindow { Width = width };
         window.Show();
         try
         {
             using var initial = window.CaptureRenderedFrame();
-            var palettes = Required<ListBox>(window, "PalettePicker");
-            var modes = Required<ListBox>(window, "BrightnessPicker");
-            Assert.Equal(Enum.GetValues<DialariumPalette>().Length, palettes.ItemCount);
-            Assert.Equal(3, modes.ItemCount);
-            foreach (var value in Enum.GetValues<DialariumPalette>())
-            {
-                var item = Assert.IsType<ListBoxItem>(palettes.ContainerFromItem(value));
-                Assert.Equal(value.ToString(), AutomationProperties.GetName(item));
-                var point = item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), window)!.Value;
-                Assert.InRange(point.X, 0, window.Bounds.Width);
-                window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
-                window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
-                Assert.Equal(value, window.ViewModel.Palette);
-            }
+            // The title bar offers one light/dark switch and no palette picker.
+            Assert.Null(window.FindControl<ListBox>("PalettePicker"));
+            Assert.Null(window.FindControl<ListBox>("BrightnessPicker"));
+            Assert.Equal(new[] { GalleryBrightness.Light, GalleryBrightness.Dark }, Enum.GetValues<GalleryBrightness>());
+            var toggle = Required<ToggleButton>(window, "ThemeToggle");
+            Assert.Equal("Dark mode", AutomationProperties.GetName(toggle));
+            Assert.True(toggle.IsChecked);
+            Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
 
-            var light = Assert.IsType<ListBoxItem>(modes.ContainerFromItem(GalleryBrightness.Light));
-            Assert.Equal("Light", AutomationProperties.GetName(light));
-            var lightPoint = light.TranslatePoint(new Point(light.Bounds.Width / 2, light.Bounds.Height / 2), window)!.Value;
-            Assert.InRange(lightPoint.X, 0, window.Bounds.Width);
-            window.MouseDown(lightPoint, MouseButton.Left, RawInputModifiers.None);
-            window.MouseUp(lightPoint, MouseButton.Left, RawInputModifiers.None);
+            var point = toggle.TranslatePoint(new Point(toggle.Bounds.Width / 2, toggle.Bounds.Height / 2), window)!.Value;
+            Assert.InRange(point.X, 0, window.Bounds.Width);
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+            using var light = window.CaptureRenderedFrame();
             Assert.Equal(GalleryBrightness.Light, window.ViewModel.Brightness);
+            Assert.False(window.ViewModel.IsDark);
             Assert.Equal(ThemeVariant.Light, window.ActualThemeVariant);
-            window.ViewModel.Brightness = GalleryBrightness.System;
-            window.ViewModel.Palette = DialariumPalette.Modern;
+            FoundationRenderingTests.CaptureReviewFrame(window, $"theme-switch-{width}");
+
+            Assert.True(toggle.Focus());
+            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            Assert.Equal(GalleryBrightness.Dark, window.ViewModel.Brightness);
+            Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+
+            window.ViewModel.Brightness = GalleryBrightness.Light;
             using var updated = window.CaptureRenderedFrame();
-            Assert.Equal(GalleryBrightness.System, modes.SelectedItem);
-            Assert.Equal(DialariumPalette.Modern, palettes.SelectedItem);
-            palettes.SelectedItem = null;
-            modes.SelectedItem = null;
-            Assert.Equal(DialariumPalette.Modern, palettes.SelectedItem);
-            Assert.Equal(GalleryBrightness.System, modes.SelectedItem);
-            var modern = Assert.IsType<ListBoxItem>(palettes.ContainerFromItem(DialariumPalette.Modern));
-            Assert.True(modern.Focus());
-            window.KeyPress(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
-            window.KeyRelease(Key.Right, RawInputModifiers.None, PhysicalKey.ArrowRight, null);
-            Assert.Equal(DialariumPalette.Industrial, window.ViewModel.Palette);
-            var selected = Assert.IsType<ListBoxItem>(palettes.ContainerFromItem(DialariumPalette.Industrial));
-            var presenter = Assert.Single(selected.GetVisualDescendants().OfType<ContentPresenter>(),
-                control => control.Name == "PART_ContentPresenter");
-            Assert.NotEmpty(presenter.Transitions!);
-            FoundationRenderingTests.CaptureReviewFrame(window, $"appearance-icons-{width}");
-            window.ViewModel.ReducedMotion = true;
-            using var reduced = window.CaptureRenderedFrame();
-            Assert.True(presenter.Transitions is null || presenter.Transitions.Count == 0);
+            Assert.False(toggle.IsChecked);
         }
         finally
         {
@@ -1016,7 +1003,6 @@ public sealed class GalleryTests
             window.ViewModel.Palette = DialariumPalette.Classic;
             using var changed = window.CaptureRenderedFrame();
             Assert.Same(GaugeLook.Flagship, window.ViewModel.SelectedGaugeLook);
-            Assert.Equal(DialariumPalette.Classic, Required<ListBox>(window, "PalettePicker").SelectedItem);
         }
         finally
         {
@@ -1119,7 +1105,7 @@ public sealed class GalleryTests
             var gauge = Required<RadialGauge>(page, "LiveGauge");
             var essential = window.ViewModel.ExampleSource;
             Assert.Contains("Label=\"Line pressure\"", essential, StringComparison.Ordinal);
-            Assert.Equal(essential, Required<SelectableTextBlock>(page, "GaugeXamlText").Text);
+            Assert.Equal(essential, CodeText(Required<SelectableTextBlock>(page, "GaugeXamlText")));
             // Theme setters, layout chrome, and system motion preferences are not part of the user's configuration.
             Assert.DoesNotContain("TrackBrush", essential, StringComparison.Ordinal);
             Assert.DoesNotContain("Padding", essential, StringComparison.Ordinal);
@@ -1417,7 +1403,11 @@ public sealed class GalleryTests
             Assert.False(Required<StackPanel>(window, "Breadcrumbs").IsVisible);
             var navigation = Required<ComboBox>(window, "CompactNavigation");
             Assert.True(navigation.IsVisible);
-            Assert.Equal(1, Grid.GetRow(Required<RadialGauge>(window, "HeroGauge")));
+            var showroom = Required<ShowroomView>(window, "Showroom");
+            Assert.True(showroom.IsCompact);
+            var console = Required<Grid>(showroom, "SceneConsole");
+            Assert.Single(console.ColumnDefinitions);
+            Assert.Equal(console.Children.Count, console.RowDefinitions.Count);
 
             navigation.SelectedItem = window.ViewModel.CompactNavigationItems.First(entry => entry.Section == GallerySection.RadialGauge);
             using var compactFrame = window.CaptureRenderedFrame();
@@ -1440,7 +1430,9 @@ public sealed class GalleryTests
             Assert.True(Required<Border>(window, "Sidebar").IsVisible);
             Assert.True(Required<StackPanel>(window, "Breadcrumbs").IsVisible);
             Assert.False(navigation.IsVisible);
-            Assert.Equal(0, Grid.GetRow(Required<RadialGauge>(window, "HeroGauge")));
+            Assert.False(showroom.IsCompact);
+            Assert.Single(console.RowDefinitions);
+            Assert.Equal(console.Children.Count, console.ColumnDefinitions.Count);
         }
         finally
         {
@@ -1842,6 +1834,24 @@ public sealed class GalleryTests
     }
 
     private static Color BrushColor(IBrush? brush) => Assert.IsAssignableFrom<ISolidColorBrush>(brush).Color;
+
+    /// <summary>Reads the code dock back as plain text: coloured runs joined by their line breaks.</summary>
+    private static string CodeText(SelectableTextBlock code) =>
+        string.Concat(Assert.IsAssignableFrom<IEnumerable<Inline>>(code.Inlines).Select(inline => inline switch
+        {
+            Run run => run.Text,
+            LineBreak => "\n",
+            _ => throw new InvalidOperationException("Unexpected inline in the code dock."),
+        }));
+
+    /// <summary>Switches the Studio inspector from Quick setup to the complete property tabs.</summary>
+    internal static void ShowAllProperties(Window window, Control page)
+    {
+        Required<ListBox>(page, "InspectorMode").SelectedIndex = 1;
+        Assert.True(Required<StackPanel>(page, "AllProperties").IsVisible);
+        Assert.False(Required<QuickSetup>(page, "QuickSetup").IsVisible);
+        using var frame = window.CaptureRenderedFrame();
+    }
 
     private static T Required<T>(Control root, string name) where T : Control =>
         Assert.IsType<T>(root.FindControl<T>(name));

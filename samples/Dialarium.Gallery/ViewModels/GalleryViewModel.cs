@@ -15,6 +15,13 @@ public enum GallerySection
     LinearGauge,
 }
 
+/// <summary>The two faces of an instrument page: explaining what it can do, and configuring it.</summary>
+public enum InstrumentPageMode
+{
+    Studio,
+    Capabilities,
+}
+
 public enum GaugeScenario
 {
     Custom,
@@ -32,7 +39,6 @@ public enum GaugeScenario
 
 public enum GalleryBrightness
 {
-    System,
     Light,
     Dark,
 }
@@ -48,7 +54,6 @@ public sealed record LookCategory(GaugeLookCategory? Category, int Count)
         GaugeLookCategory.Energy => "Energy",
         GaugeLookCategory.Industrial => "Industrial",
         GaugeLookCategory.Laboratory => "Laboratory",
-        GaugeLookCategory.Maritime => "Maritime",
         GaugeLookCategory.Navigation => "Navigation",
         GaugeLookCategory.Robotics => "Robotics",
         GaugeLookCategory.Water => "Water",
@@ -63,7 +68,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private DialariumPalette _palette;
     private GalleryBrightness _brightness = GalleryBrightness.Dark;
     private GallerySection _section;
-    private bool _reducedMotion;
+    private InstrumentPageMode _pageMode;
     private const string ExampleHint = "Updates live as you pick a look or edit any property.";
     private string _copyStatus = ExampleHint;
     private string _exampleSource = string.Empty;
@@ -111,8 +116,6 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     /// <summary>Raised after a look (or Reset) has replaced the gauge configuration, so views can drop local overrides.</summary>
     public event EventHandler? GaugeLookApplied;
 
-    public IReadOnlyList<DialariumPalette> Palettes { get; } = Enum.GetValues<DialariumPalette>();
-    public IReadOnlyList<GalleryBrightness> BrightnessOptions { get; } = Enum.GetValues<GalleryBrightness>();
     public IReadOnlyList<MeasurementQuality> Qualities { get; } = Enum.GetValues<MeasurementQuality>();
     /// <summary>Gets or sets the copyable XAML for the playground's current configuration.</summary>
     public string ExampleSource { get => _exampleSource; set => Set(ref _exampleSource, value ?? string.Empty); }
@@ -235,7 +238,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         }
     }
 
-    public string LookBadgeText => $"{SelectedGaugeLook.Name} · {Palette}";
+    public string LookBadgeText => SelectedGaugeLook.Name;
     public string GaugeLabel { get => _gaugeLabel; set => Set(ref _gaugeLabel, value); }
 
     public DialariumPalette Palette
@@ -253,7 +256,20 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public GalleryBrightness Brightness
     {
         get => _brightness;
-        set => Set(ref _brightness, value);
+        set
+        {
+            if (Set(ref _brightness, value))
+            {
+                Notify(nameof(IsDark));
+            }
+        }
+    }
+
+    /// <summary>Backs the single light/dark switch in the title bar.</summary>
+    public bool IsDark
+    {
+        get => Brightness == GalleryBrightness.Dark;
+        set => Brightness = value ? GalleryBrightness.Dark : GalleryBrightness.Light;
     }
 
     public GallerySection Section
@@ -294,18 +310,30 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         }
     }
 
-    public bool ReducedMotion
-    {
-        get => _reducedMotion;
-        set => Set(ref _reducedMotion, value);
-    }
-
     public string CopyStatus
     {
         get => _copyStatus;
         set => Set(ref _copyStatus, value);
     }
 
+    public InstrumentPageMode PageMode
+    {
+        get => _pageMode;
+        set
+        {
+            if (Set(ref _pageMode, value))
+            {
+                Notify(nameof(IsStudio));
+                Notify(nameof(IsCapabilities));
+                Notify(nameof(PageTitle));
+                Notify(nameof(PageDescription));
+            }
+        }
+    }
+
+    public IReadOnlyList<InstrumentPageMode> PageModes { get; } = Enum.GetValues<InstrumentPageMode>();
+    public bool IsStudio => PageMode == InstrumentPageMode.Studio;
+    public bool IsCapabilities => PageMode == InstrumentPageMode.Capabilities;
     public bool IsOverview => Section == GallerySection.Overview;
     public bool IsRadialGauge => Section == GallerySection.RadialGauge;
     public bool IsLinearGauge => Section == GallerySection.LinearGauge;
@@ -322,17 +350,19 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
 
     public string PageTitle => Section switch
     {
-        GallerySection.Overview => "Precision begins with clarity.",
-        GallerySection.RadialGauge => "RadialGauge playground",
-        GallerySection.LinearGauge => "LinearGauge playground",
+        GallerySection.Overview => "Instruments that stay calm until it matters.",
+        GallerySection.RadialGauge => "RadialGauge",
+        GallerySection.LinearGauge => "LinearGauge",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
     public string PageDescription => Section switch
     {
-        GallerySection.Overview => "A focused library of engineering controls. Pick an instrument to explore it live.",
-        GallerySection.RadialGauge => "Start from a look for your industry, then fine-tune every property and see each change live.",
-        GallerySection.LinearGauge => "Explore horizontal and vertical measurements with the same looks, thresholds, and quality semantics.",
+        GallerySection.Overview => "Live Avalonia controls for vehicles, robots, plants and labs. Pick an industry, play a scenario, then customize any instrument.",
+        GallerySection.RadialGauge => IsCapabilities
+            ? "Each capability side by side, with and without it, and the one line of XAML that turns it on."
+            : "Pick a look, play a scenario, tune any property and copy the XAML. Turn on Explain to see what each mark means.",
+        GallerySection.LinearGauge => "Horizontal and vertical scales with the same looks, thresholds and quality semantics. Tune it live and copy the XAML.",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
@@ -524,12 +554,22 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         Notify(nameof(GaugeSimulationPosition));
     }
 
-    public void PreviewGaugeMotion()
+    /// <summary>Adds a warning zone just above the current scale so it is visible and easy to drag into place.</summary>
+    public GaugeRange AddGaugeRange()
     {
-        GaugeAnimate = true;
-        GaugeValue = GaugeMinimum + (GaugeMaximum - GaugeMinimum)
-            * (GaugeValue < GaugeMinimum + (GaugeMaximum - GaugeMinimum) * 0.5 ? 0.9 : 0.1);
+        var span = Math.Max(1, Math.Abs(GaugeMaximum - GaugeMinimum) * 0.2);
+        var range = new GaugeRange
+        {
+            From = GaugeMaximum - span,
+            To = GaugeMaximum,
+            Severity = ThresholdSeverity.Warning,
+            Label = "New zone",
+        };
+        GaugeRanges.Add(range);
+        return range;
     }
+
+    public void RemoveGaugeRange(GaugeRange range) => GaugeRanges.Remove(range);
 
     /// <summary>Restores the selected look and the default motion settings, and rewinds playback.</summary>
     public void ResetGauge()

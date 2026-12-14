@@ -53,22 +53,25 @@ press Cmd+K (macOS) or Ctrl+K to search them, Enter to open the first match,
 and Escape to clear. **Home** shows the instrument catalogue. In the
 RadialGauge or LinearGauge playground, start from one of the industry **looks** (process
 plant, power grid, motorsport, laboratory, and more): each applies a theme,
-scale, thresholds, and a typical reading in one click. Then fine-tune in the
-inspector: **Reading** covers scenario, value, quality, and motion; **Scale**
-covers range, angles (radial) or orientation/direction (linear), ticks, and
-threshold ranges; **Style** covers text,
-elements, dimensions, and colors. Reset returns to the active look.
+scale, thresholds, and a typical reading in one click. Then customize it in
+**Quick setup**, four numbered steps: name it (label and unit), set the scale,
+mark the zones (click a zone's severity to cycle Normal, Warning, Critical),
+and choose what it shows (trail, prediction, history, pointer). **All
+properties** opens the complete Reading, Scale, and Style tabs. Reset returns
+to the active look.
 
-**Play** starts a deterministic local 20 Hz signal. **Step** pauses and advances
-one sample. Editing the manual value or selecting a scenario pauses playback.
+The transport under the instrument holds **Play**, which starts a deterministic
+local 20 Hz signal, **Step**, which pauses and advances one sample, and the
+Normal, Warning, Critical, Stale, and No signal scenarios. **Smooth** beside
+**Explain** turns pointer animation on or off. Editing the manual value or selecting a scenario pauses playback.
 **Reset** restores the instrument configuration. The two playgrounds share
 configuration and playback. Playback pauses on Home and stops when closing
 the window; controls themselves own no timers.
 
 The shell collapses navigation and stacks the inspector below the specimen at
-narrow widths. Theme family and system/light/dark appearance are independent.
-Reduced motion disables the gauge's optional pointer animation. It is an
-explicit application setting, not automatic OS preference detection.
+narrow widths. A single switch in the title bar toggles light and dark mode;
+each look and showroom scene brings its own palette. The Showroom scales its
+scene down to fit the window, and the window starts no larger than the screen.
 
 ## Native theme integration
 
