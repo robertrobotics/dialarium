@@ -66,7 +66,7 @@
                   <TextBlock x:Name="PART_Deviation" Text="{TemplateBinding DeviationText}" IsVisible="{TemplateBinding HasSetpoint}"
                              TextAlignment="Center" FontSize="11" Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
                   <primitives:GaugeAlertBadge x:Name="PART_Alert" Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
-                      Background="{TemplateBinding EffectiveValueBrush}"
+                      Background="{TemplateBinding AlertBrush}"
                       FontFamily="{TemplateBinding FontFamily}" IsVisible="{TemplateBinding HasAlert}" HorizontalAlignment="Center" Margin="0,4,0,0" />
                   <ContentPresenter x:Name="PART_ReadoutContent" Content="{TemplateBinding ReadoutContent}"
                       ContentTemplate="{TemplateBinding ReadoutContentTemplate}" IsVisible="{TemplateBinding HasReadoutContent}"

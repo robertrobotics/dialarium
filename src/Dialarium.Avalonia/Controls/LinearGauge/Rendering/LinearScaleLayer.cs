@@ -16,6 +16,9 @@ internal sealed class LinearScaleLayer : Control
     private Pen? _majorPen;
     private Pen? _minorPen;
     private readonly List<(Point Start, Point End, Pen Pen)> _bands = [];
+    private readonly List<(Rect Bounds, IBrush? Brush)> _corridors = [];
+    private Geometry? _setpoint;
+    private IBrush? _setpointBrush;
     private readonly List<(TextLayout Layout, Rect Bounds)> _labels = [];
     private Rect[] _labelBounds = [];
     private Rect _viewport;
@@ -62,11 +65,51 @@ internal sealed class LinearScaleLayer : Control
         _trackBrush = gauge.TrackBrush;
         _majorPen = new Pen(gauge.TickBrush, gauge.TickThickness);
         _minorPen = new Pen(gauge.TickBrush, gauge.TickThickness * 0.6);
-        var bandOffset = gauge.TrackThickness / 2 + gauge.RangeThickness / 2 + 3;
+        var bandOffset = BandOffset(gauge);
+        var rail = gauge.ValueStyle == LinearGaugeValueStyle.Rail;
+        var half = gauge.TrackThickness / 2;
         foreach (var band in gauge.Bands)
         {
+            if (rail)
+            {
+                // Rail keeps the scale calm: the normal range is a faint operating corridor, and abnormal zones are
+                // drawn by the insight layer, whose opacity follows the reading's proximity.
+                if (band.Range.Severity == ThresholdSeverity.Normal)
+                {
+                    _corridors.Add((axis.Span(band.From, band.To, -half - 5, half + 5), RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.14)));
+                }
+
+                continue;
+            }
+
             _bands.Add((axis.PointAt(band.From, bandOffset), axis.PointAt(band.To, bandOffset),
                 new Pen(gauge.ResolveRangeBrush(band.Range), gauge.RangeThickness)));
+        }
+
+        if (gauge.HasUsableSetpoint && gauge.Maximum > gauge.Minimum)
+        {
+            if (gauge.SetpointTolerance > 0)
+            {
+                // The tolerance window: a quiet, wide corridor the operator keeps the pointer inside.
+                var from = GaugeMath.Normalize(gauge.Setpoint - gauge.SetpointTolerance, gauge.Minimum, gauge.Maximum);
+                var to = GaugeMath.Normalize(gauge.Setpoint + gauge.SetpointTolerance, gauge.Minimum, gauge.Maximum);
+                _corridors.Add((axis.Span(from, to, -half - 4, half + 4), RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.32)));
+            }
+
+            // The setpoint bug: a small filled marker on the pointer side, which the pointer covers when on target.
+            var at = GaugeMath.Normalize(gauge.Setpoint, gauge.Minimum, gauge.Maximum);
+            var bugSize = Math.Max(4, Math.Min(7, gauge.TrackThickness + 2));
+            var bug = new StreamGeometry();
+            using (var path = bug.Open())
+            {
+                path.BeginFigure(axis.PointAt(at, -half - 1), true);
+                path.LineTo(axis.PointAt(at, -half - 1 - bugSize) + Across(axis, bugSize * 0.8));
+                path.LineTo(axis.PointAt(at, -half - 1 - bugSize) - Across(axis, bugSize * 0.8));
+                path.EndFigure(true);
+            }
+
+            _setpoint = bug;
+            _setpointBrush = gauge.ValueBrush;
         }
 
         var compact = axis.Length < 128;
@@ -168,6 +211,12 @@ internal sealed class LinearScaleLayer : Control
         InvalidateVisual();
     }
 
+    /// <summary>The cross offset of the threshold bands on the scale side.</summary>
+    internal static double BandOffset(LinearGauge gauge) => gauge.TrackThickness / 2 + gauge.RangeThickness / 2 + 3;
+
+    /// <summary>A vector along the axis direction, used to widen markers.</summary>
+    internal static Vector Across(LinearGeometry axis, double amount) => axis.Horizontal ? new Vector(amount, 0) : new Vector(0, amount);
+
     public void Clear()
     {
         foreach (var (layout, _) in _labels)
@@ -177,6 +226,8 @@ internal sealed class LinearScaleLayer : Control
 
         _labels.Clear();
         _bands.Clear();
+        _corridors.Clear();
+        _setpoint = null;
         _labelBounds = [];
         _track = default;
         _major = _minor = null;
@@ -227,9 +278,19 @@ internal sealed class LinearScaleLayer : Control
             context.DrawRectangle(_trackBrush, null, _track, radius, radius);
         }
 
+        foreach (var (bounds, brush) in _corridors)
+        {
+            context.DrawRectangle(brush, null, bounds, 3, 3);
+        }
+
         foreach (var (start, end, pen) in _bands)
         {
             context.DrawLine(pen, start, end);
+        }
+
+        if (_setpoint is not null)
+        {
+            context.DrawGeometry(_setpointBrush, null, _setpoint);
         }
 
         if (_major is not null)

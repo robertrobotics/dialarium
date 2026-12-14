@@ -101,6 +101,8 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     private bool _linearDirectionReversed;
     private LinearGaugeMovementMode _linearMovementMode;
     private LinearGaugePointerStyle _linearPointerStyle;
+    private LinearGaugeValueStyle _linearValueStyle;
+    private double _linearOrigin = double.NaN;
     private bool _linearIsCyclic;
     private bool _gaugeShowTrail = true;
     private bool _gaugeShowPrediction = true;
@@ -129,6 +131,9 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public IReadOnlyList<LinearGaugePointerStyle> LinearPointerStyles { get; } = Enum.GetValues<LinearGaugePointerStyle>();
     public LinearGaugeMovementMode LinearMovementMode { get => _linearMovementMode; set => Set(ref _linearMovementMode, value); }
     public LinearGaugePointerStyle LinearPointerStyle { get => _linearPointerStyle; set => Set(ref _linearPointerStyle, value); }
+    public LinearGaugeValueStyle LinearValueStyle { get => _linearValueStyle; set => Set(ref _linearValueStyle, value); }
+    /// <summary>The value a linear bar grows from; NaN for none.</summary>
+    public double LinearOrigin { get => _linearOrigin; set => Set(ref _linearOrigin, value); }
     public bool LinearIsCyclic { get => _linearIsCyclic; set => Set(ref _linearIsCyclic, value); }
     public ObservableCollection<GaugeRange> GaugeRanges { get; } = [];
     public IReadOnlyList<GaugeLook> GaugeLooks => GaugeLook.Radial;
@@ -587,6 +592,8 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         LinearIsCyclic = look.IsCyclic;
         LinearMovementMode = look.LinearMovementMode;
         LinearPointerStyle = look.LinearPointerStyle;
+        LinearValueStyle = look.LinearValueStyle;
+        LinearOrigin = look.LinearOrigin;
         IsGaugePlaying = false;
         _gaugeSample = 0;
         Palette = look.Palette;

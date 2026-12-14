@@ -168,6 +168,7 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             IsCyclic = true,
             MovementMode = LinearGaugeMovementMode.MovingScale,
             Maximum = 360,
@@ -285,6 +286,9 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
+            ShowTrail = false,
+            ShowPrediction = false,
             MovementMode = LinearGaugeMovementMode.MovingScale,
             Value = 40,
             TrackThickness = 6,
@@ -513,6 +517,7 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             Value = 50,
             TrackThickness = 6,
             RangeThickness = 4,
@@ -584,6 +589,7 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             Value = 50,
             ShowNeedle = false,
             TrackThickness = 6,
@@ -782,6 +788,7 @@ public sealed class LinearGaugeTests
         };
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             Value = 0,
             IsAnimationEnabled = true,
             AnimationDuration = TimeSpan.FromSeconds(1),

@@ -15,7 +15,7 @@ screens, test benches, lab equipment, vehicle clusters, and robotics consoles.
 | Control | Use it for |
 | --- | --- |
 | `RadialGauge` | A dial: pressure, speed, temperature, rpm, load. Default `Halo` presentation stays neutral until a warning or critical zone, and can show a motion trail, a 10 s prediction, a setpoint window, and a minute of history. |
-| `LinearGauge` | A bar or tape: tank level, battery charge, position, heading. Horizontal or vertical, moving pointer or moving scale, optionally cyclic (0–360°). |
+| `LinearGauge` | A rail, bar or tape: tank level, battery charge, thrust, position, heading. Horizontal or vertical, moving pointer or moving scale, optionally cyclic (0–360°). Same trail, prediction, setpoint and history as the radial gauge. |
 
 Planned but **not yet available**: DigitalDisplay, StatusIndicator,
 ConnectionStatus, NumericInput. Do not generate code that uses them.
@@ -93,6 +93,21 @@ Vertical tank level:
 ```xml
 <controls:LinearGauge Label="Tank level" Unit="%" Orientation="Vertical"
                       Minimum="0" Maximum="100" Value="{Binding Level}" Height="300" />
+```
+
+Signed command with a centre line (thrusters, regen/drive power):
+
+```xml
+<controls:LinearGauge Label="Bow thruster" Unit="%" Minimum="-100" Maximum="100"
+                      Origin="0" Setpoint="50" SetpointTolerance="5"
+                      Value="{Binding Thrust}" />
+```
+
+Classic filled bar (battery, fuel) instead of the calm rail:
+
+```xml
+<controls:LinearGauge Label="Battery" Unit="%" ValueStyle="Bar"
+                      Value="{Binding Charge}" />
 ```
 
 Compass heading tape that wraps at 360°:
@@ -178,10 +193,18 @@ Shared by both gauges (`GaugeBase`, `InstrumentGaugeBase`):
 | `TrackThickness`, `RangeThickness`, `MajorTickLength`, `MinorTickLength`, `TickThickness`, `NeedleThickness` | `double` | 5, 3, 8, 4, 1, 2 | DIPs. |
 | `ValueFontSize`, `TickFontSize` | `double` | 36, 12 | |
 | `TrackBrush`, `ValueBrush`, `NeedleBrush`, `TickBrush`, `NormalRangeBrush`, `WarningRangeBrush`, `CriticalRangeBrush`, `StateBrush` | `IBrush?` | theme | Leave unset to follow the theme. |
+| `ShowTrail` / `TrailDuration` | `bool` / `TimeSpan` | true / 5 s | Fading trace of recent motion. |
+| `ShowPrediction` / `PredictionHorizon` | `bool` / `TimeSpan` | true / 10 s | Ghost pointer (or trend vector on a moving tape) where the value is heading. |
+| `Setpoint` / `SetpointTolerance` | `double` | NaN / 0 | Target and accepted window. |
+| `ShowHistory` / `HistoryDuration` | `bool` / `TimeSpan` | false / 60 s | Sparkline, dwell ribbon, min and max. |
+| `TimeProvider` | `TimeProvider` | System | Inject a clock for tests or replay. |
 
 Read-only outputs you can bind to: `EffectiveValue`, `ReadingState`,
 `ActiveRange`, `ConfigurationError`, `FormattedValue`, `StatusText`,
-`RangeDescription`.
+`RangeDescription`, `AlertBrush` (the active warning/critical zone brush, else
+null), `RatePerSecond`, `PredictedValue`, `TrendText`, `HasTrend`,
+`PredictionText`, `HasPrediction`, `DeviationText`, `HasSetpoint`, `AlertText`,
+`AlertSeverity`, `HasAlert`. Call `ClearHistory()` after switching the source.
 
 `RadialGauge` only:
 
@@ -190,16 +213,7 @@ Read-only outputs you can bind to: `EffectiveValue`, `ReadingState`,
 | `StartAngle` | `double` | 225 | Degrees; 0 = twelve o'clock, clockwise. |
 | `SweepAngle` | `double` | 270 | Signed, nonzero, at most 360. |
 | `ValueStyle` | `RadialGaugeValueStyle` | Halo | `Halo`, `Arc`, `Sector`. |
-| `ShowTrail` / `TrailDuration` | `bool` / `TimeSpan` | true / 5 s | Fading arc of recent motion. |
-| `ShowPrediction` / `PredictionHorizon` | `bool` / `TimeSpan` | true / 10 s | Hollow marker where the value is heading. |
-| `Setpoint` / `SetpointTolerance` | `double` | NaN / 0 | Target and accepted window. |
 | `IsSetpointAligned` | `bool` | false | Rotates the dial so the setpoint is at twelve o'clock. |
-| `ShowHistory` / `HistoryDuration` | `bool` / `TimeSpan` | false / 60 s | Sparkline, dwell ribbon, min and max. |
-| `TimeProvider` | `TimeProvider` | System | Inject a clock for tests or replay. |
-
-Read-only: `RatePerSecond`, `PredictedValue`, `TrendText`, `HasTrend`,
-`PredictionText`, `HasPrediction`, `DeviationText`, `HasSetpoint`, `AlertText`,
-`AlertSeverity`, `HasAlert`.
 
 `LinearGauge` only:
 
@@ -210,6 +224,9 @@ Read-only: `RatePerSecond`, `PredictedValue`, `TrendText`, `HasTrend`,
 | `MovementMode` | `LinearGaugeMovementMode` | MovingPointer | Or `MovingScale` (fixed centre pointer). |
 | `PointerStyle` | `LinearGaugePointerStyle` | Auto | `Auto`, `Triangle`, `Line`. |
 | `IsCyclic` | `bool` | false | Wraps into [Minimum, Maximum), e.g. headings. |
+| `ValueStyle` | `LinearGaugeValueStyle` | Rail | `Rail` (calm notch pointer, colour only in alarm) or `Bar` (classic filled bar). |
+| `Origin` | `double` | NaN | Bar grows from this value (e.g. 0 for signed thrust or regen/drive). |
+| `IsSetpointAligned` | `bool` | false | Moving-pointer mode: centres the scale on the setpoint; bar grows from it. |
 
 ## Theme resources
 

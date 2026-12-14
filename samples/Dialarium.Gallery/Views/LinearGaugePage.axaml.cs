@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -18,6 +19,9 @@ namespace Dialarium.Gallery.Views;
 
 public sealed partial class LinearGaugePage : UserControl
 {
+    /// <summary>Two-way: NaN (none) shows as an empty number box, and clearing the box writes NaN back.</summary>
+    public static IValueConverter OptionalNumber { get; } = new OptionalNumberConverter();
+
     public static FuncValueConverter<Orientation, double> DeckWidth { get; } =
         new(orientation => orientation == Orientation.Vertical ? 280 : double.PositiveInfinity);
     public static FuncValueConverter<LinearGaugeMovementMode, bool> IsMovingScale { get; } =
@@ -193,7 +197,21 @@ public sealed partial class LinearGaugePage : UserControl
         {
             BindingOperations.GetBindingExpressionBase(editor, TextBox.TextProperty)?.UpdateTarget();
         }
+
+        // A new look is a different signal: its trail, rate, and history start fresh, then a recorded minute is
+        // replayed once bindings have delivered the look's scale, since a scale change would discard the samples.
+        gauge.TimeProvider = _clock;
+        var look = ViewModel.SelectedGaugeLook;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (DataContext is GalleryViewModel { SelectedGaugeLook: var current, IsGaugePlaying: false } && current == look)
+            {
+                GaugeEditing.SeedHistory(gauge, look, _clock);
+            }
+        }, DispatcherPriority.Loaded);
     }
+
+    private readonly GaugeEditing.WarmupClock _clock = new();
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
@@ -277,4 +295,13 @@ public sealed partial class LinearGaugePage : UserControl
 
     private async void OnCopy(object? sender, RoutedEventArgs e) =>
         ViewModel.CopyStatus = await ExampleSource.CopyAsync(this, ViewModel.ExampleSource);
+
+    private sealed class OptionalNumberConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            value is double number && double.IsFinite(number) ? (decimal)number : null;
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            value is decimal number ? (double)number : double.NaN;
+    }
 }

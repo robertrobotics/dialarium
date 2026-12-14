@@ -131,7 +131,7 @@ public sealed class GalleryTests
             using var navigation = window.CaptureRenderedFrame();
             var linear = Required<LinearGaugePage>(window, "LinearPage");
             var linearLooks = Required<ListBox>(linear, "GaugeLookPicker");
-            Assert.Equal(3, linearLooks.ItemCount);
+            Assert.Equal(4, linearLooks.ItemCount);
             var heading = Assert.Single(GaugeLook.Linear, look => look.Name == "Vertical heading");
             var card = Assert.IsType<ListBoxItem>(linearLooks.ContainerFromItem(heading));
             card.BringIntoView();
@@ -150,7 +150,7 @@ public sealed class GalleryTests
             window.ViewModel.Section = GallerySection.LinearGauge;
             using var returned = window.CaptureRenderedFrame();
             Assert.Equal(GaugeLookCategory.Robotics, window.ViewModel.SelectedLookCategory);
-            Assert.Equal(2, linearLooks.ItemCount);
+            Assert.Equal(3, linearLooks.ItemCount);
             Assert.All(linearLooks.Items.Cast<GaugeLook>(), look => Assert.Equal(GaugeLookCategory.Robotics, look.Category));
             var category = Required<ListBox>(Required<LookCategoryPicker>(linear, "LookCategories"), "Categories");
             Assert.Equal("Robotics", Assert.IsType<LookCategory>(category.SelectedItem).Name);
@@ -158,7 +158,7 @@ public sealed class GalleryTests
             window.ViewModel.Section = GallerySection.LinearGauge;
             using var reopened = window.CaptureRenderedFrame();
             Assert.Equal("Robotics", Assert.IsType<LookCategory>(category.SelectedItem).Name);
-            Assert.Equal(2, linearLooks.ItemCount);
+            Assert.Equal(3, linearLooks.ItemCount);
         }
         finally
         {

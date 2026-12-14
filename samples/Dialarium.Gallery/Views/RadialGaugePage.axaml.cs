@@ -188,40 +188,12 @@ public sealed partial class RadialGaugePage : UserControl
         {
             if (DataContext is GalleryViewModel { SelectedGaugeLook: var current, IsGaugePlaying: false } && current == look)
             {
-                SeedHistory(gauge, look);
+                GaugeEditing.SeedHistory(gauge, look, _clock);
             }
         }, DispatcherPriority.Loaded);
     }
 
-    private readonly WarmupClock _clock = new();
-
-    private void SeedHistory(RadialGauge gauge, GaugeLook look)
-    {
-        const int samples = 600;
-        var step = TimeSpan.FromMilliseconds(100);
-        var span = look.Maximum - look.Minimum;
-        _clock.Shift = -(step * samples);
-        for (var index = 1; index <= samples; index++)
-        {
-            // A slow approach from below with a gentle swell: it ends exactly on the look's reading while still
-            // rising, so the trail and the prediction chevron have something to show.
-            var x = (double)index / samples;
-            var value = look.Value - (span * 0.15 * (1 - x)) + (span * 0.02 * (Math.Sin(x * 6.5) - Math.Sin(6.5)));
-            _clock.Shift += step;
-            gauge.SetCurrentValue(GaugeBase.ValueProperty, index == samples ? look.Value : value);
-        }
-
-        _clock.Shift = TimeSpan.Zero;
-        BindingOperations.GetBindingExpressionBase(gauge, GaugeBase.ValueProperty)?.UpdateTarget();
-    }
-
-    /// <summary>The system clock, shifted into the past while a warm-up minute is replayed.</summary>
-    private sealed class WarmupClock : TimeProvider
-    {
-        public TimeSpan Shift { get; set; }
-
-        public override DateTimeOffset GetUtcNow() => TimeProvider.System.GetUtcNow() + Shift;
-    }
+    private readonly GaugeEditing.WarmupClock _clock = new();
 
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {

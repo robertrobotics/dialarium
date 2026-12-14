@@ -36,6 +36,7 @@ public static class GaugeEditing
         _ => new SolidColorBrush(Color.Parse("#2E3DBE8B")),
     });
     public static IReadOnlyList<RadialGaugeValueStyle> RadialValueStyles { get; } = Enum.GetValues<RadialGaugeValueStyle>();
+    public static IReadOnlyList<LinearGaugeValueStyle> LinearValueStyles { get; } = Enum.GetValues<LinearGaugeValueStyle>();
     public static FuncValueConverter<CultureInfo, string> CultureLabel { get; } =
         new(culture => culture is null ? string.Empty : culture.Name.Length == 0 ? "Invariant" : culture.Name);
     public static FuncValueConverter<GaugeValueColoring, string> ValueColoringLabel { get; } = new(coloring => coloring switch
@@ -82,10 +83,7 @@ public static class GaugeEditing
             radial.ClearValue(RadialGauge.ForegroundProperty);
             radial.StartAngle = look.StartAngle;
             radial.SweepAngle = look.SweepAngle;
-            radial.Setpoint = look.Setpoint;
-            radial.SetpointTolerance = look.SetpointTolerance;
             radial.IsSetpointAligned = look.SetpointAligned;
-            radial.ShowHistory = look.ShowHistory;
             if (look.AutomotiveFace)
             {
                 ApplyAutomotiveAppearance(radial);
@@ -101,6 +99,9 @@ public static class GaugeEditing
             linear.IsDirectionReversed = look.LinearDirectionReversed;
             linear.MovementMode = look.LinearMovementMode;
             linear.PointerStyle = look.LinearPointerStyle;
+            linear.ValueStyle = look.LinearValueStyle;
+            linear.Origin = look.LinearOrigin;
+            linear.IsSetpointAligned = look.SetpointAligned;
             linear.ShowTickLabels = look.IsCyclic || look.LinearMovementMode == LinearGaugeMovementMode.MovingScale;
             if (look.IsCyclic)
             {
@@ -108,10 +109,50 @@ public static class GaugeEditing
             }
         }
 
+        gauge.Setpoint = look.Setpoint;
+        gauge.SetpointTolerance = look.SetpointTolerance;
+        gauge.ShowHistory = look.ShowHistory;
         gauge.MajorTickCount = look.MajorTicks;
         gauge.ShowNeedle = look.ShowNeedle;
         gauge.ValueColoring = look.ValueColoring;
         gauge.Ranges = look.PreviewRanges;
+    }
+
+    /// <summary>
+    /// Replays a recorded minute ending on the look's reading, so the trail, prediction, and history are visible the
+    /// moment a look opens, not only after Play.
+    /// </summary>
+    internal static void SeedHistory(InstrumentGaugeBase gauge, GaugeLook look, WarmupClock clock)
+    {
+        const int samples = 600;
+        var step = TimeSpan.FromMilliseconds(100);
+        var span = look.Maximum - look.Minimum;
+        clock.Shift = -(step * samples);
+        for (var index = 1; index <= samples; index++)
+        {
+            // A slow approach from below with a gentle swell: it ends exactly on the look's reading while still
+            // rising, so the trail and the prediction have something to show.
+            var x = (double)index / samples;
+            var value = look.Value - (span * 0.15 * (1 - x)) + (span * 0.02 * (Math.Sin(x * 6.5) - Math.Sin(6.5)));
+            if (look.IsCyclic)
+            {
+                value = look.Minimum + ((((value - look.Minimum) % span) + span) % span);
+            }
+
+            clock.Shift += step;
+            gauge.SetCurrentValue(GaugeBase.ValueProperty, index == samples ? look.Value : value);
+        }
+
+        clock.Shift = TimeSpan.Zero;
+        BindingOperations.GetBindingExpressionBase(gauge, GaugeBase.ValueProperty)?.UpdateTarget();
+    }
+
+    /// <summary>The system clock, shifted into the past while a warm-up minute is replayed.</summary>
+    internal sealed class WarmupClock : TimeProvider
+    {
+        public TimeSpan Shift { get; set; }
+
+        public override DateTimeOffset GetUtcNow() => TimeProvider.System.GetUtcNow() + Shift;
     }
 
     internal static void ApplyHeadingAppearance(LinearGauge gauge)
