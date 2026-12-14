@@ -66,6 +66,20 @@ dotnet run --project samples/Dialarium.Gallery --configuration Release --no-buil
 
 The gallery works without external services or hardware.
 
+## Use with AI coding agents
+
+Dialarium ships guidance for GitHub Copilot, Claude Code, Cursor, Codex, and
+other coding agents:
+
+- [docs/ai/using-dialarium.md](docs/ai/using-dialarium.md) is a single-page
+  API reference with setup, copy-ready XAML recipes, and the rules that prevent
+  common mistakes. Point your agent at it when adding gauges to your app. A
+  test loads every recipe on it, so it stays in step with the code.
+- [llms.txt](llms.txt) indexes the docs for tools that read the llms.txt format.
+- [AGENTS.md](AGENTS.md) (also read through `CLAUDE.md` and
+  `.github/copilot-instructions.md`) tells agents how to build, test, and change
+  this repository.
+
 ## Projects
 
 - [Dialarium.Avalonia](src/Dialarium.Avalonia): the single shipping assembly.
@@ -80,6 +94,7 @@ The gallery works without external services or hardware.
 - [RadialGauge and playground](docs/components/radial-gauge.md)
 - [LinearGauge and playground](docs/components/linear-gauge.md)
 - [Architecture](docs/architecture.md)
+- [Reference for AI coding agents](docs/ai/using-dialarium.md)
 - [Performance methodology](docs/performance/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

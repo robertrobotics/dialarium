@@ -1,0 +1,220 @@
+# Using Dialarium: a reference for AI coding agents
+
+This page is written for AI coding assistants (GitHub Copilot, Claude Code,
+Cursor, Codex, and similar) that add Dialarium instruments to an Avalonia
+application. It is a complete, copy-ready summary of the public API. For the
+narrative documentation, see the [README](../../README.md) and
+[component docs](../components/radial-gauge.md).
+
+## What Dialarium is
+
+Dialarium is an MIT-licensed library of engineering instrument controls for
+[Avalonia](https://avaloniaui.net/) 12 on .NET 10: dashboards, HMI and SCADA
+screens, test benches, lab equipment, vehicle clusters, and robotics consoles.
+
+| Control | Use it for |
+| --- | --- |
+| `RadialGauge` | A dial: pressure, speed, temperature, rpm, load. Default `Halo` presentation stays neutral until a warning or critical zone, and can show a motion trail, a 10 s prediction, a setpoint window, and a minute of history. |
+| `LinearGauge` | A bar or tape: tank level, battery charge, position, heading. Horizontal or vertical, moving pointer or moving scale, optionally cyclic (0–360°). |
+
+Planned but **not yet available**: DigitalDisplay, StatusIndicator,
+ConnectionStatus, NumericInput. Do not generate code that uses them.
+
+## Install and set up
+
+The package is a preview and is not yet on NuGet. Reference the project
+(`src/Dialarium.Avalonia/Dialarium.Avalonia.csproj`) or a locally packed
+`Dialarium.Avalonia` package (`dotnet pack src/Dialarium.Avalonia -c Release -o artifacts/packages`).
+
+Add the theme once, after the application's base theme:
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="using:Dialarium.Avalonia.Themes">
+  <Application.Styles>
+    <FluentTheme />
+    <themes:DialariumTheme Palette="Modern" />
+  </Application.Styles>
+</Application>
+```
+
+`Palette` is `Modern` (default), `Industrial`, `Classic`, or `Night`
+(red-shifted, for dark-adapted eyes). Light and dark follow Avalonia's
+`RequestedThemeVariant`. Without `DialariumTheme` the controls have no template
+and render nothing.
+
+In a view, declare the namespaces you use:
+
+```xml
+xmlns:controls="using:Dialarium.Avalonia.Controls"
+xmlns:collections="using:Avalonia.Collections"
+```
+
+Measurement enums (`MeasurementQuality`, `ThresholdSeverity`, `ReadingState`)
+live in `Dialarium.Measurements`.
+
+## Recipes
+
+Minimal gauge bound to a view model:
+
+```xml
+<controls:RadialGauge Label="Line pressure" Unit="kPa"
+                      Minimum="0" Maximum="100"
+                      Value="{Binding Pressure}" Quality="{Binding PressureQuality}" />
+```
+
+Warning and critical zones (ranges are absolute, in scale units):
+
+```xml
+<controls:RadialGauge Label="Discharge pressure" Unit="bar" Minimum="0" Maximum="16"
+                      Value="{Binding Pressure}">
+  <controls:RadialGauge.Ranges>
+    <collections:AvaloniaList x:TypeArguments="controls:GaugeRange">
+      <controls:GaugeRange From="0" To="10" Label="Normal" />
+      <controls:GaugeRange From="10" To="13" Severity="Warning" Label="High" />
+      <controls:GaugeRange From="13" To="16" Severity="Critical" Label="Trip" />
+    </collections:AvaloniaList>
+  </controls:RadialGauge.Ranges>
+</controls:RadialGauge>
+```
+
+Setpoint control with history (process loops, temperature control):
+
+```xml
+<controls:RadialGauge Label="Reactor temperature" Unit="°C" Minimum="0" Maximum="200"
+                      Value="{Binding Temperature}"
+                      Setpoint="150" SetpointTolerance="5" IsSetpointAligned="True"
+                      ShowHistory="True" />
+```
+
+Vertical tank level:
+
+```xml
+<controls:LinearGauge Label="Tank level" Unit="%" Orientation="Vertical"
+                      Minimum="0" Maximum="100" Value="{Binding Level}" Height="300" />
+```
+
+Compass heading tape that wraps at 360°:
+
+```xml
+<controls:LinearGauge Label="Heading" Unit="°" Minimum="0" Maximum="360"
+                      IsCyclic="True" MovementMode="MovingScale" FormatString="000"
+                      Value="{Binding Heading}" />
+```
+
+Smooth pointer motion (off by default; numbers and state never animate):
+
+```xml
+<controls:RadialGauge Value="{Binding Speed}" IsAnimationEnabled="True"
+                      AnimationDuration="0:0:0.4" AnimationEasing="EaseOut" />
+```
+
+From code:
+
+```csharp
+using Dialarium.Avalonia.Controls;
+using Dialarium.Measurements;
+
+var gauge = new RadialGauge
+{
+    Label = "Motor speed", Unit = "rpm", Minimum = 0, Maximum = 3000,
+    Ranges = new Avalonia.Collections.AvaloniaList<GaugeRange>
+    {
+        new() { From = 2500, To = 2800, Severity = ThresholdSeverity.Warning },
+        new() { From = 2800, To = 3000, Severity = ThresholdSeverity.Critical, Label = "Overspeed" },
+    },
+};
+gauge.Value = 1450;                          // raw sample
+gauge.Quality = MeasurementQuality.Stale;    // host decides freshness
+gauge.Value = double.NaN;                    // missing reading
+```
+
+## Rules that prevent most mistakes
+
+- `Value` is the **raw** sample. It is never clamped; out-of-range readings
+  show as below or above range. Use `double.NaN` for a missing reading. Infinity
+  is invalid.
+- The host owns time. Controls run **no timers**: push new `Value`s from your
+  data source and set `Quality` (`Good`, `Uncertain`, `Bad`, `Stale`) yourself.
+- The trail, rate, prediction, and history are built from the samples you push.
+  They need a few seconds of changing readings before they appear. Call
+  `RadialGauge.ClearHistory()` when switching to a different signal.
+- `Ranges` takes an `IEnumerable<GaugeRange>`. Use an observable collection
+  (`AvaloniaList<GaugeRange>` or `ObservableCollection<GaugeRange>`) if ranges
+  change at runtime. Up to 256 ranges; overlaps resolve by severity, then by the
+  last range.
+- `Minimum` must differ from `Maximum`; both must be finite. A bad configuration
+  is reported through `ConfigurationError` and shown on the control, not thrown.
+- Colour is never the only signal: status text and shapes always accompany it.
+  Prefer zones over custom brushes.
+- Don't set `Background`, `BorderBrush`, or brushes unless the user asks. The
+  theme supplies light and dark variants.
+
+## Property reference
+
+Shared by both gauges (`GaugeBase`, `InstrumentGaugeBase`):
+
+| Property | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `Minimum`, `Maximum` | `double` | 0, 100 | Finite scale bounds. |
+| `Value` | `double` | NaN | Raw reading; NaN = missing. |
+| `Quality` | `MeasurementQuality` | Good | Host-supplied. |
+| `Label`, `Unit` | `string?` | null | Label is also the accessible name. |
+| `FormatString` | `string` | `F1` | .NET numeric format for the readout. |
+| `Culture` | `CultureInfo?` | current | Display culture. |
+| `MajorTickCount` | `int` | 6 | 2–101, including both ends. |
+| `MinorTickCount` | `int` | 4 | 0–10 per major interval. |
+| `ShowTickLabels` | `bool` | true | |
+| `TickLabelFormat` | `string` | `G4` | Separate format for scale labels. |
+| `Ranges` | `IEnumerable<GaugeRange>?` | null | `From`, `To`, `Severity`, `Label`, `Brush`. |
+| `Strings` | `GaugeStrings` | `GaugeStrings.Default` | Localised status words (immutable record; use `with`). |
+| `ShowNeedle`, `ShowValue` | `bool` | true | Pointer and number visibility. |
+| `ValueColoring` | `GaugeValueColoring` | None | `None`, `Arc`, `Readout`, `All`: colour parts by the active zone. |
+| `IsAnimationEnabled` | `bool` | false | |
+| `AnimationDuration` | `TimeSpan` | 120 ms | 0–1 s. |
+| `AnimationEasing` | `GaugeAnimationEasing` | EaseOut | `Linear`, `EaseOut`. |
+| `ReadoutContent`, `ReadoutContentTemplate` | `object?`, `IDataTemplate?` | null | Extra noninteractive content under the number. |
+| `TrackThickness`, `RangeThickness`, `MajorTickLength`, `MinorTickLength`, `TickThickness`, `NeedleThickness` | `double` | 5, 3, 8, 4, 1, 2 | DIPs. |
+| `ValueFontSize`, `TickFontSize` | `double` | 36, 12 | |
+| `TrackBrush`, `ValueBrush`, `NeedleBrush`, `TickBrush`, `NormalRangeBrush`, `WarningRangeBrush`, `CriticalRangeBrush`, `StateBrush` | `IBrush?` | theme | Leave unset to follow the theme. |
+
+Read-only outputs you can bind to: `EffectiveValue`, `ReadingState`,
+`ActiveRange`, `ConfigurationError`, `FormattedValue`, `StatusText`,
+`RangeDescription`.
+
+`RadialGauge` only:
+
+| Property | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `StartAngle` | `double` | 225 | Degrees; 0 = twelve o'clock, clockwise. |
+| `SweepAngle` | `double` | 270 | Signed, nonzero, at most 360. |
+| `ValueStyle` | `RadialGaugeValueStyle` | Halo | `Halo`, `Arc`, `Sector`. |
+| `ShowTrail` / `TrailDuration` | `bool` / `TimeSpan` | true / 5 s | Fading arc of recent motion. |
+| `ShowPrediction` / `PredictionHorizon` | `bool` / `TimeSpan` | true / 10 s | Hollow marker where the value is heading. |
+| `Setpoint` / `SetpointTolerance` | `double` | NaN / 0 | Target and accepted window. |
+| `IsSetpointAligned` | `bool` | false | Rotates the dial so the setpoint is at twelve o'clock. |
+| `ShowHistory` / `HistoryDuration` | `bool` / `TimeSpan` | false / 60 s | Sparkline, dwell ribbon, min and max. |
+| `TimeProvider` | `TimeProvider` | System | Inject a clock for tests or replay. |
+
+Read-only: `RatePerSecond`, `PredictedValue`, `TrendText`, `HasTrend`,
+`PredictionText`, `HasPrediction`, `DeviationText`, `HasSetpoint`, `AlertText`,
+`AlertSeverity`, `HasAlert`.
+
+`LinearGauge` only:
+
+| Property | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `Orientation` | `Orientation` | Horizontal | Vertical increases upward. |
+| `IsDirectionReversed` | `bool` | false | Swap the ends. |
+| `MovementMode` | `LinearGaugeMovementMode` | MovingPointer | Or `MovingScale` (fixed centre pointer). |
+| `PointerStyle` | `LinearGaugePointerStyle` | Auto | `Auto`, `Triangle`, `Line`. |
+| `IsCyclic` | `bool` | false | Wraps into [Minimum, Maximum), e.g. headings. |
+
+## Theme resources
+
+Override these in `Application.Resources` or any parent's resources:
+`Dialarium.Motion.Reduced` (`bool`), `Dialarium.Motion.Duration` (`TimeSpan`),
+spacing `Dialarium.Space.1`–`Dialarium.Space.8`, and type sizes
+`Dialarium.FontSize.Caption`, `.Body`, `.Section`, `.Heading`, `.Measurement`.
+See [themes](../themes.md) for the full list.

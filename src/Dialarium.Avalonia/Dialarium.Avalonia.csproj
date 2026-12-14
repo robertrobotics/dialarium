@@ -6,8 +6,8 @@
     <PackageId>Dialarium.Avalonia</PackageId>
     <Version>0.1.0-alpha.1</Version>
     <Authors>Robert Sikora</Authors>
-    <Description>Engineering instruments for Avalonia, with a configurable radial gauge and three native design families.</Description>
-    <PackageTags>avalonia;engineering;instrumentation;controls</PackageTags>
+    <Description>Engineering instrument controls for Avalonia: a RadialGauge and a LinearGauge for dashboards, HMI and SCADA screens, test benches, and robotics consoles, with threshold zones, measurement quality, trend, prediction, setpoint, and history cues in Modern, Industrial, Classic, and Night themes.</Description>
+    <PackageTags>avalonia;avaloniaui;gauge;radial-gauge;linear-gauge;dial;meter;dashboard;hmi;scada;industrial;instrumentation;engineering;controls;ui;dotnet</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/robertrobotics/dialarium</RepositoryUrl>

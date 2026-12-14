@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Prepared the repository for AI coding agents: `AGENTS.md` (also read through
+  `CLAUDE.md` and `.github/copilot-instructions.md`), an `llms.txt` index, and
+  `docs/ai/using-dialarium.md`, a one-page API reference with copy-ready recipes.
+  A test loads every recipe and checks the entry points' links.
+- Broadened the NuGet description and tags so the package is easier to find.
 - Redesigned the gallery around its three jobs: presenting, configuring, and
   copying. The home page is a live **Showroom** of industry scenes (Automotive,
   Robotics, Process, Energy, Laboratory) whose instruments play Steady,
