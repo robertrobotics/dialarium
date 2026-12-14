@@ -144,7 +144,7 @@ selection. **Browse by industry** filters the cards without changing the current
 instrument; choose **All looks** to see everything again. Categories common to
 both gauges are retained when switching pages; unavailable categories reset to
 All looks. The category sidebar becomes a horizontally scrollable strip on
-compact windows and respects reduced motion.
+compact windows.
 Heading examples use three-digit bearings, a fine unbanded tape,
 an accent-colored fixed pointer, and a live compass-direction badge in a framed
 navigation panel. Their vertical thumbnails keep the tape and labels legible.
@@ -153,7 +153,8 @@ degree, or **Play** for continuous looping. The copied gauge XAML includes their
 tick formatting, spacing, and pointer styling.
 **Scale / Cyclic / closed-loop scale** enables wrapping manually.
 **Scale / Movement** switches movement modes and **Style / Pointer
-style** selects the pointer shape. Reading, Scale, and Style tabs edit measurements,
+style** selects the pointer shape. **Quick setup** edits the label, unit, scale,
+and zones; **All properties** opens the Reading, Scale, and Style tabs that edit measurements,
 orientation, direction, thresholds, and appearance. Reset restores the selected
 look and clears local style overrides. The XAML card updates for the active
 instrument and can be pasted into an Avalonia view.

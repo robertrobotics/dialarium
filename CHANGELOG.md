@@ -7,6 +7,28 @@
   `docs/ai/using-dialarium.md`, a one-page API reference with copy-ready recipes.
   A test loads every recipe and checks the entry points' links.
 - Broadened the NuGet description and tags so the package is easier to find.
+- Redesigned the gallery around its three jobs: presenting, configuring, and
+  copying. The home page is a live **Showroom** of industry scenes (Automotive,
+  Robotics, Process, Energy, Laboratory) whose instruments play Steady,
+  Drifting, and Alarm scenarios, with Customize on every instrument and Copy
+  scene XAML. RadialGauge gains a **Capabilities** tab that compares each
+  capability with and without it on the same live signal, explains it in plain
+  words, and gives its XAML. The **Studio** adds an Explain reading guide that
+  states what each mark on the dial means right now, one-click scenarios, and a
+  syntax-coloured XAML dock that highlights the lines an edit changed.
+- New gallery visual system (deeper neutral dark mode, solid accent actions) and
+  a new Monogram application icon.
+- The gallery title bar now has one light/dark switch in place of the theme
+  family and system/light/dark pickers, and the gallery no longer offers a
+  reduced-motion option (the library's `ReducedMotion` property is unchanged).
+- The Studio is simpler: **Quick setup** walks through four steps (name, scale,
+  zones, and what the gauge shows) with one-click zone severities, and **All
+  properties** keeps every editor one click away. Play, Step, and the scenarios
+  share one transport bar under the instrument, **Smooth** sits beside
+  **Explain**, and Preview motion is gone. Cards, legends, chips, and hints get
+  more breathing room.
+- The Showroom scales its scene to fit the window instead of clipping the
+  outer instruments, and the gallery window starts no larger than the screen.
 - Redesigned RadialGauge around operator cognition. The new default `Halo`
   presentation stays neutral while readings are normal and makes warning and
   critical states salient through color, shape, and text together, with an outer
@@ -25,7 +47,7 @@
 - Alert badges choose legible text automatically on any fill, including
   transparent gauge faces.
 - Added the red-shifted `Night` palette and the `GaugeAlertBadge` primitive.
-- Added Bridge night watch, Setpoint control, and Trend watch radial looks and an
+- Added Night shift, Setpoint control, and Trend watch radial looks and an
   Insight section in the gallery inspector.
 - The Touring speed and Sport tachometer gallery looks now use the Halo instead
   of the translucent sector: Touring speed adds a 70 mph limit setpoint with Over

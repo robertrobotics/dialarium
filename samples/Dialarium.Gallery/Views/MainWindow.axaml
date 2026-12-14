@@ -9,7 +9,7 @@
         x:DataType="vm:GalleryViewModel"
         Title="Dialarium - Engineering controls for .NET"
         Icon="/Assets/dialarium.ico"
-        Width="1280" Height="900" MinWidth="720" MinHeight="620"
+        Width="1280" Height="900" MinWidth="720" MinHeight="620" WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Gallery.Shell}"
         ExtendClientAreaToDecorationsHint="True"
         chrome:WindowDrawnDecorations.TitleBarDecorations="None"
@@ -28,17 +28,21 @@
         <Border x:Name="SidebarDragArea" Margin="-16,-24,-16,0" Background="Transparent"
                 chrome:WindowDecorationProperties.ElementRole="TitleBar" />
         <StackPanel Orientation="Horizontal" Spacing="12" Margin="8,0,0,24" IsHitTestVisible="False">
-          <Viewbox x:Name="ApplicationMark" Width="40" Height="40">
+          <Viewbox x:Name="ApplicationMark" Width="38" Height="38">
             <Canvas Width="256" Height="256">
-              <Border Canvas.Left="8" Canvas.Top="8" Width="240" Height="240" CornerRadius="60"
-                      Background="{DynamicResource Gallery.AccentSurface}" />
-              <Path Data="M 71.431 182.569 A 80 80 0 1 1 184.569 182.569" Stroke="{DynamicResource Gallery.Accent}"
-                    Opacity="0.35" StrokeThickness="16" StrokeLineCap="Round" />
-              <Path Data="M 71.431 182.569 A 80 80 0 0 1 179.423 64.716" Stroke="{DynamicResource Gallery.Accent}"
-                    StrokeThickness="16" StrokeLineCap="Round" />
-              <Path Data="M 128 126 L 165 80" Stroke="{DynamicResource Gallery.Text}" StrokeThickness="12" StrokeLineCap="Round" />
-              <Ellipse Canvas.Left="115" Canvas.Top="113" Width="26" Height="26" Fill="{DynamicResource Gallery.Accent}" />
-              <Path Data="M 100 195 L 156 195" Stroke="{DynamicResource Gallery.Accent}" StrokeThickness="9" StrokeLineCap="Round" />
+              <Border Canvas.Left="8" Canvas.Top="8" Width="240" Height="240" CornerRadius="56">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Offset="0" Color="#8B6CFF" />
+                    <GradientStop Offset="1" Color="#4B2FD6" />
+                  </LinearGradientBrush>
+                </Border.Background>
+              </Border>
+              <Path Data="M 172,58 L 172,196" Stroke="White" StrokeThickness="22" StrokeLineCap="Round" />
+              <Path Data="M 172,150 A 56,56 0 1 0 116,206" Stroke="White" Opacity="0.35" StrokeThickness="22" StrokeLineCap="Round" />
+              <Path Data="M 172,150 A 56,56 0 0 0 68,122" Stroke="White" StrokeThickness="22" StrokeLineCap="Round" />
+              <Path Data="M 116,150 L 146,120" Stroke="White" StrokeThickness="12" StrokeLineCap="Round" />
+              <Ellipse Canvas.Left="105" Canvas.Top="139" Width="22" Height="22" Fill="White" />
             </Canvas>
           </Viewbox>
           <StackPanel Spacing="2" VerticalAlignment="Center">
@@ -98,7 +102,7 @@
             <ProgressBar Minimum="0" Maximum="6" Value="2" Height="4" MinHeight="4" CornerRadius="2"
                          Foreground="{DynamicResource Gallery.Accent}" Background="{DynamicResource Gallery.Border}"
                          AutomationProperties.Name="Instruments available" />
-            <TextBlock Text="Each instrument ships complete: three themes, accessibility, tests, and docs."
+            <TextBlock Text="Each instrument ships complete: light and dark modes, accessibility, tests, and docs."
                        Classes="muted" FontSize="11" />
           </StackPanel>
         </Border>
@@ -109,7 +113,7 @@
       <Border x:Name="TitleBar" BorderBrush="{DynamicResource Gallery.Border}" BorderThickness="0,0,0,1"
               Background="Transparent" Padding="28,14"
               chrome:WindowDecorationProperties.ElementRole="TitleBar">
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
           <StackPanel x:Name="Breadcrumbs" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" IsHitTestVisible="False">
             <TextBlock x:Name="BreadcrumbTrail" Text="{Binding BreadcrumbTrail}" Classes="muted" FontSize="12"
                        VerticalAlignment="Center" />
@@ -128,41 +132,11 @@
               </DataTemplate>
             </ComboBox.ItemTemplate>
           </ComboBox>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <TextBlock Text="Theme" Classes="field-label" />
-            <Border Classes="appearance-switch" chrome:WindowDecorationProperties.ElementRole="User">
-              <ListBox x:Name="PalettePicker" Classes="appearance-options" Classes.motion="{Binding !ReducedMotion}"
-                       chrome:WindowDecorationProperties.ElementRole="User"
-                       ItemsSource="{Binding Palettes}" SelectedItem="{Binding Palette, Mode=OneWay}"
-                       SelectionChanged="OnPaletteChanged" ContainerPrepared="OnAppearanceContainerPrepared"
-                       AutomationProperties.Name="Design family">
-                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="themes:DialariumPalette">
-                    <Path Classes="appearance-icon" Data="{Binding Converter={x:Static views:MainWindow.PaletteIcon}}" />
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-            </Border>
-          </StackPanel>
-          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <TextBlock Text="Mode" Classes="field-label" />
-            <Border Classes="appearance-switch" chrome:WindowDecorationProperties.ElementRole="User">
-              <ListBox x:Name="BrightnessPicker" Classes="appearance-options" Classes.motion="{Binding !ReducedMotion}"
-                       chrome:WindowDecorationProperties.ElementRole="User"
-                       ItemsSource="{Binding BrightnessOptions}" SelectedItem="{Binding Brightness, Mode=OneWay}"
-                       SelectionChanged="OnBrightnessChanged" ContainerPrepared="OnAppearanceContainerPrepared"
-                       AutomationProperties.Name="Light or dark appearance">
-                <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:GalleryBrightness">
-                    <Path Classes="appearance-icon" Data="{Binding Converter={x:Static views:MainWindow.BrightnessIcon}}" />
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-            </Border>
-          </StackPanel>
-          <StackPanel x:Name="WindowButtons" Grid.Column="4" Orientation="Horizontal" Spacing="2"
+          <ToggleButton x:Name="ThemeToggle" Grid.Column="2" Classes="theme-toggle" VerticalAlignment="Center"
+                        IsChecked="{Binding IsDark, Mode=TwoWay}"
+                        chrome:WindowDecorationProperties.ElementRole="User"
+                        ToolTip.Tip="Switch between light and dark mode" AutomationProperties.Name="Dark mode" />
+          <StackPanel x:Name="WindowButtons" Grid.Column="3" Orientation="Horizontal" Spacing="2"
                       Margin="8,-6,-16,-6" VerticalAlignment="Center">
             <Button x:Name="MinimizeButton" Classes="window-button" Click="OnMinimizeWindow"
                     chrome:WindowDecorationProperties.ElementRole="User"
@@ -193,26 +167,11 @@
           </StackPanel>
 
           <StackPanel x:Name="OverviewPage" IsVisible="{Binding IsOverview}" Spacing="20">
-            <Border Classes="gallery-card" Background="{DynamicResource Gallery.Stage}">
-              <Grid x:Name="HeroLayout" ColumnDefinitions="*,*" ColumnSpacing="20">
-                <StackPanel Spacing="18" VerticalAlignment="Center">
-                  <TextBlock Text="MEET YOUR FIRST INSTRUMENT" Classes="eyebrow" />
-                  <TextBlock Text="A clearer view&#10;of every value." FontSize="34" FontWeight="SemiBold"
-                             LetterSpacing="-1" TextWrapping="Wrap" LineHeight="40" />
-                  <TextBlock Text="RadialGauge brings your measurements into focus. Precise scales, meaningful thresholds, industry looks, and three distinct visual characters."
-                             Classes="muted" FontSize="13" LineHeight="21" />
-                  <Button x:Name="OpenPlaygroundButton" Content="Open the playground" Classes="gallery-primary"
-                          HorizontalAlignment="Left" Click="OnOpenPlayground" />
-                </StackPanel>
-                <controls:RadialGauge x:Name="HeroGauge" Grid.Column="1" Label="Line pressure" Value="62.5" Unit="kPa"
-                                     Height="310" Ranges="{Binding GaugeLooks[0].PreviewRanges}"
-                                     Background="Transparent" BorderThickness="0" />
-              </Grid>
-            </Border>
+            <views:ShowroomView x:Name="Showroom" />
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Spacing="4">
                 <TextBlock Text="Instrument catalogue" Classes="section-title" />
-                <TextBlock Text="Every control arrives complete, one at a time." Classes="muted" FontSize="12" />
+                <TextBlock Text="Every control arrives complete: three themes, accessibility, tests, and docs." Classes="muted" FontSize="12" />
               </StackPanel>
             </Grid>
             <ItemsControl x:Name="InstrumentCatalogue" ItemsSource="{Binding Instruments}">

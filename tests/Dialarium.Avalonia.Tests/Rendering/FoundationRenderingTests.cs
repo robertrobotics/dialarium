@@ -85,6 +85,8 @@ public sealed class FoundationRenderingTests
             window.ViewModel.Brightness = GalleryBrightness.Dark;
             window.ViewModel.Section = GallerySection.RadialGauge;
             var radialPage = Assert.IsType<RadialGaugePage>(window.FindControl<RadialGaugePage>("RadialPage"));
+            CaptureReviewFrame(window, "modern-dark-radialgauge-quick-setup");
+            Assert.IsType<ListBox>(radialPage.FindControl<ListBox>("InspectorMode")).SelectedIndex = 1;
             var inspectorTabs = Assert.IsType<TabControl>(radialPage.FindControl<TabControl>("InspectorTabs"));
             inspectorTabs.SelectedIndex = 1;
             CaptureReviewFrame(window, "modern-dark-radialgauge-scale");
@@ -118,6 +120,7 @@ public sealed class FoundationRenderingTests
             CaptureReviewFrame(window, "modern-dark-radialgauge-placeholder");
             window.ViewModel.GaugeUnit = "kPa";
             inspectorTabs.SelectedIndex = 0;
+            window.UpdateLayout();
             var editor = Assert.IsType<NumericUpDown>(radialPage.FindControl<NumericUpDown>("GaugeValueEditor"));
             var editorText = Assert.Single(editor.GetVisualDescendants().OfType<TextBox>());
             Assert.True(editorText.Focus());

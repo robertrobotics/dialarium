@@ -257,9 +257,9 @@ The playground exposes all Dialarium-specific writable gauge properties
 - **Reading:** scenarios, raw value, quality, and both scale bounds.
 - **Appearance:** numeric sweep magnitude and direction, start angle, major
   ticks, unit, freely editable number format, halo/arc/sector presentation, display options, animation
-  duration, easing, and reduced motion.
+  duration, and easing.
 - **Insight:** motion trail, prediction chevron, history, and setpoint
-  alignment. The Maritime "Bridge night watch", Industrial "Setpoint control",
+  alignment. The Robotics "Night shift", Industrial "Setpoint control",
   and Energy "Trend watch" looks show each mode; press **Play** to see the trail
   and prediction move.
 - **Labels & ticks:** label, minor ticks, tick-label visibility/format,
@@ -276,28 +276,27 @@ The playground exposes all Dialarium-specific writable gauge properties
 Manual value editing pauses the local signal and switches to Custom.
 Use **Browse by industry** beside the look cards to filter presets without
 changing the current instrument. The category switch supports keyboard use,
-adapts to compact windows, and respects reduced motion.
+and adapts to compact windows.
 The Automotive category includes radial-only Touring speed and Sport tachometer
 examples. Both use the Halo with a transparent face, scale labels, and a large
 reading: Touring speed carries a 70 mph limit setpoint with Over limit and
 Excess speed zones, and Sport tachometer has a Shift zone before its redline.
 Their scale labels adapt to the gallery's light and dark appearance.
 These are illustrative displays, not certified vehicle instruments.
-The header's icon switches select the design family and system/light/dark
-appearance, with keyboard navigation and reduced-motion-aware transitions.
+The title bar's switch toggles light and dark mode with the mouse or keyboard.
 The numeric editor preserves out-of-range readings; the finite slider's
 clamped thumb position never writes back into those readings. Scenarios
 use the edited bounds/ranges; selecting Custom preserves the current value.
 **Actual reading** shows the raw value, including explicit missing/invalid states.
 
-**Preview motion** enables interpolation and alternates between large value
-steps. The gallery starts with animation enabled and a visible 400 ms
-duration, unlike the library's opt-in default. Reduced motion takes precedence
-and disables this preview action. **Play** drives a deterministic, scale-relative
+**Smooth** turns interpolation on or off; pick a scenario in the transport to
+see the pointer glide. The gallery starts with animation enabled and a visible
+400 ms duration, unlike the library's opt-in default. **Play** drives a deterministic, scale-relative
 signal at 20 Hz; redundant editor round trips do not pause it. Library controls
 still own no timers.
 
-The inspector scrolls independently so advanced edits keep the instrument
+The inspector opens on **Quick setup** (name, scale, zones, and what the dial
+shows); **All properties** switches to the complete tabs. It scrolls independently so advanced edits keep the instrument
 in view. **Reset** pauses playback, restores ranges and every editor override,
 and clears local appearance overrides so theme defaults work again; it does
 not change the application-wide reduced-motion preference.

@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             x:Class="Dialarium.Gallery.Views.ShowroomView"
+             x:DataType="vm:GalleryViewModel">
+  <Border x:Name="ShowroomStage" Classes="showroom-stage">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+      <Grid x:Name="ShowroomHeader" ColumnDefinitions="*,Auto" ColumnSpacing="24" RowSpacing="16" Margin="32,28,32,0">
+        <StackPanel x:Name="SceneIntro" Spacing="8" MaxWidth="620" HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse x:Name="LiveDot" Classes="live-dot" Width="7" Height="7" VerticalAlignment="Center" />
+            <TextBlock x:Name="SceneEyebrow" Classes="eyebrow" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <TextBlock x:Name="SceneTitle" FontSize="30" FontWeight="SemiBold" LetterSpacing="-0.6" TextWrapping="Wrap"
+                     AutomationProperties.HeadingLevel="2" />
+          <TextBlock x:Name="SceneStory" Classes="muted" FontSize="13" LineHeight="20" TextWrapping="Wrap" />
+        </StackPanel>
+        <ListBox x:Name="ScenePicker" Grid.Column="1" Classes="segmented" VerticalAlignment="Top"
+                 SelectionChanged="OnSceneChanged" AutomationProperties.Name="Showroom industry">
+          <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:ShowroomScene">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+
+      <Panel x:Name="SceneHost" Grid.Row="1" Margin="24,12,24,8" MinHeight="420">
+        <!-- Scale the console down (never up) so a scene always fits the window without clipping. -->
+        <Viewbox x:Name="SceneFit" Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Grid x:Name="SceneConsole" />
+        </Viewbox>
+      </Panel>
+
+      <Border x:Name="SceneDock" Grid.Row="2" Classes="scene-dock" Margin="24,0,24,24" HorizontalAlignment="Center">
+        <WrapPanel x:Name="SceneDockContent" Orientation="Horizontal" ItemSpacing="20" LineSpacing="12" HorizontalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Button x:Name="ScenePlayButton" Classes="round-play" Click="OnTogglePlay"
+                    ToolTip.Tip="Pause or resume the live signal" AutomationProperties.Name="Pause or resume the scene">
+              <Path x:Name="ScenePlayGlyph" Data="M 0,0 L 0,12 M 6,0 L 6,12" />
+            </Button>
+            <StackPanel Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="SCENARIO" Classes="eyebrow" />
+              <TextBlock x:Name="MoodDescription" Classes="muted" FontSize="11.5" />
+            </StackPanel>
+          </StackPanel>
+          <ListBox x:Name="MoodPicker" Classes="segmented compact" VerticalAlignment="Center"
+                   SelectionChanged="OnMoodChanged" AutomationProperties.Name="Scene scenario">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+          </ListBox>
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button x:Name="CopySceneButton" Classes="gallery-secondary" Content="Copy scene XAML" Click="OnCopyScene"
+                    ToolTip.Tip="Copy every instrument in this scene as XAML" />
+            <Button x:Name="OpenSceneButton" Classes="gallery-primary" Content="Customize in Studio" Click="OnOpenPrimary"
+                    ToolTip.Tip="Open the main instrument of this scene in the Studio" />
+          </StackPanel>
+          <TextBlock x:Name="SceneCopyStatus" Classes="muted" FontSize="11" VerticalAlignment="Center" IsVisible="False"
+                     AutomationProperties.LiveSetting="Polite" />
+        </WrapPanel>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

@@ -15,7 +15,6 @@ public enum GaugeLookCategory
     Energy,
     Industrial,
     Laboratory,
-    Maritime,
     Navigation,
     Robotics,
     Water,
@@ -219,9 +218,9 @@ public sealed class GaugeLook
     [
         new()
         {
-            Name = "Bridge night watch", Industry = "Maritime bridge", Category = GaugeLookCategory.Maritime, Palette = DialariumPalette.Night,
-            Summary = "Red-shifted main-engine speed against the ordered setpoint, safe for dark-adapted eyes.",
-            Label = "Main engine", Unit = "rpm", Minimum = 0, Maximum = 120, Value = 86, MajorTicks = 7, Format = "F0",
+            Name = "Night shift", Industry = "Robotic machining", Category = GaugeLookCategory.Robotics, Palette = DialariumPalette.Night,
+            Summary = "Red-shifted spindle speed against the commanded setpoint, safe for dark-adapted eyes in an unlit cell.",
+            Label = "Spindle", Unit = "krpm", Minimum = 0, Maximum = 120, Value = 86, MajorTicks = 7, Format = "F0",
             Setpoint = 85, SetpointTolerance = 3,
             Ranges =
             [
