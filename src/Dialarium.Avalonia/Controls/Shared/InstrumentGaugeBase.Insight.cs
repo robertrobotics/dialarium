@@ -163,6 +163,9 @@ public abstract partial class InstrumentGaugeBase
     internal virtual bool IsVisiblePredictionMove(double from, double to) =>
         Math.Abs(GaugeMath.Normalize(to, Minimum, Maximum) - GaugeMath.Normalize(from, Minimum, Maximum)) > 0.005;
 
+    /// <summary>The length of one turn on a cyclic scale, or zero when the scale does not wrap.</summary>
+    internal virtual double CyclePeriod => 0;
+
     /// <summary>Maps a predicted value onto the scale; finite scales clamp, cyclic scales may wrap.</summary>
     internal virtual double ToScaleValue(double value) => Math.Clamp(value, Minimum, Maximum);
 
@@ -226,7 +229,7 @@ public abstract partial class InstrumentGaugeBase
         var culture = Culture ?? CultureInfo.CurrentCulture;
         var strings = Strings ?? GaugeStrings.Default;
         var usable = HasUsableReading && ConfigurationError is null;
-        var rate = usable ? _history.Slope(RateWindow) : null;
+        var rate = usable ? _history.Slope(RateWindow, CyclePeriod) : null;
         SetAndRaise(RatePerSecondProperty, ref _ratePerSecond, rate);
         SetAndRaise(PredictedValueProperty, ref _predictedValue,
             rate is { } r && PredictionHorizon > TimeSpan.Zero && double.IsFinite(Value)

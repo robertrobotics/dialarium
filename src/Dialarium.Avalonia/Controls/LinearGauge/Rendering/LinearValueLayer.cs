@@ -19,9 +19,10 @@ internal sealed class LinearValueLayer : GaugeValueLayer
     private readonly PathFigure _pointerFigure;
     private readonly PathGeometry _pointer;
     private readonly StreamGeometry _empty = new();
-    private Geometry _thumb;
+    private Geometry _head;
+    private Rect _index;
     private Pen? _needlePen;
-    private Pen? _outlinePen;
+    private Pen? _haloPen;
 
     public LinearValueLayer()
     {
@@ -32,7 +33,7 @@ internal sealed class LinearValueLayer : GaugeValueLayer
             Segments = new PathSegments { _pointerFirst, _pointerSecond },
         };
         _pointer = new PathGeometry { Figures = new PathFigures { _pointerFigure } };
-        _thumb = _empty;
+        _head = _empty;
     }
 
     internal Point Marker => _marker;
@@ -47,7 +48,7 @@ internal sealed class LinearValueLayer : GaugeValueLayer
             _axis = LinearGeometry.Layout(valid, size);
             _track = _axis.TrackBounds(valid.TrackThickness);
             _needlePen = new Pen(valid.NeedleBrush, valid.NeedleThickness);
-            _outlinePen = new Pen(valid.Background, 1.5, lineJoin: PenLineJoin.Round);
+            _haloPen = new Pen(valid.Background, 4, lineJoin: PenLineJoin.Round);
             UpdateGeometry();
         }
     }
@@ -58,26 +59,32 @@ internal sealed class LinearValueLayer : GaugeValueLayer
             : gauge.IsCyclic ? GaugeMath.Wrap(progress, 0, 1) : progress;
 
     /// <summary>
-    /// The Rail pointer: a rounded thumb across the track, reaching further on the pointer side, like a slider thumb.
-    /// It is symmetric along the scale, so its centre line marks the reading exactly, and the ghost prediction can
-    /// echo it as an outline.
+    /// The Rail pointer head: a solid wedge on the pointer side whose tip touches the track, as on aircraft engine
+    /// gauges and ship consoles. Its tip marks the reading; an index line continues it through the track.
     /// </summary>
-    internal static Geometry Thumb(LinearGeometry axis, LinearGauge gauge, double position)
+    internal static Geometry Pointer(LinearGeometry axis, LinearGauge gauge, double position)
     {
         var half = gauge.TrackThickness / 2;
-        var width = ThumbWidth(gauge);
-        var bounds = axis.Span(position, position, -half - ThumbReach(gauge), half + 2);
-        bounds = axis.Horizontal
-            ? new Rect(bounds.X - (width / 2), bounds.Y, width, bounds.Height)
-            : new Rect(bounds.X, bounds.Y - (width / 2), bounds.Width, width);
-        return new RectangleGeometry(bounds, width / 2, width / 2);
+        var width = PointerHalfWidth(gauge);
+        var tip = -half - 1;
+        var top = tip - PointerHeight(gauge);
+        var geometry = new StreamGeometry();
+        using (var path = geometry.Open())
+        {
+            path.BeginFigure(axis.PointAt(position, tip), true);
+            path.LineTo(axis.PointAt(position, top) + LinearScaleLayer.Across(axis, width));
+            path.LineTo(axis.PointAt(position, top) - LinearScaleLayer.Across(axis, width));
+            path.EndFigure(true);
+        }
+
+        return geometry;
     }
 
-    /// <summary>The thumb's width along the scale.</summary>
-    internal static double ThumbWidth(LinearGauge gauge) => Math.Clamp(gauge.NeedleThickness * 3, 6, 10);
+    /// <summary>Half the pointer head's width along the scale.</summary>
+    internal static double PointerHalfWidth(LinearGauge gauge) => Math.Clamp(gauge.TrackThickness + 1.5, 5.5, 8);
 
-    /// <summary>How far the thumb reaches beyond the track on the pointer side.</summary>
-    internal static double ThumbReach(LinearGauge gauge) => Math.Clamp(gauge.TrackThickness + 6, 9, 13);
+    /// <summary>The pointer head's height away from the track.</summary>
+    internal static double PointerHeight(LinearGauge gauge) => PointerHalfWidth(gauge) * 1.55;
 
     protected override void UpdateGeometry()
     {
@@ -100,9 +107,14 @@ internal sealed class LinearValueLayer : GaugeValueLayer
         _pointerFigure.StartPoint = _needleStart;
         _pointerFirst.Point = head - halfWidth;
         _pointerSecond.Point = head + halfWidth;
-        _thumb = gauge.ValueStyle == LinearGaugeValueStyle.Rail
+        var indexWidth = Math.Max(2, gauge.NeedleThickness);
+        _index = _axis.Span(position, position, -gauge.TrackThickness / 2 - 2, gauge.TrackThickness / 2 + 2);
+        _index = _axis.Horizontal
+            ? new Rect(_index.X - (indexWidth / 2), _index.Y, indexWidth, _index.Height)
+            : new Rect(_index.X, _index.Y - (indexWidth / 2), _index.Width, indexWidth);
+        _head = gauge.ValueStyle == LinearGaugeValueStyle.Rail
             && gauge.ResolvedPointerStyle == LinearGaugePointerStyle.Triangle
-            ? Thumb(_axis, gauge, position) : _empty;
+            ? Pointer(_axis, gauge, position) : _empty;
     }
 
     public override void Render(DrawingContext context)
@@ -130,19 +142,19 @@ internal sealed class LinearValueLayer : GaugeValueLayer
 
         if (gauge.ValueStyle == LinearGaugeValueStyle.Rail)
         {
-            if (ReferenceEquals(_thumb, _empty))
+            if (ReferenceEquals(_head, _empty))
             {
                 context.DrawLine(new Pen(gauge.EffectiveValueBrush, Math.Max(2, gauge.NeedleThickness)), _needleStart, _needleEnd);
             }
             else
             {
-                // A soft contact shadow lifts the thumb off the track without another colour.
-                using (context.PushOpacity(0.18))
-                {
-                    context.DrawGeometry(null, new Pen(Brushes.Black, 3, lineJoin: PenLineJoin.Round), _thumb);
-                }
-
-                context.DrawGeometry(gauge.EffectiveValueBrush, _outlinePen, _thumb);
+                // A background halo separates the pointer from the trail, corridor, and setpoint bracket beneath it; the
+                // same-brush stroke rounds its corners. The index line carries the tip through the track.
+                var brush = gauge.EffectiveValueBrush;
+                context.DrawGeometry(null, _haloPen, _head);
+                context.DrawRectangle(null, _haloPen, _index, 1, 1);
+                context.DrawRectangle(brush, null, _index, 1, 1);
+                context.DrawGeometry(brush, new Pen(brush, 1.5, lineJoin: PenLineJoin.Round), _head);
             }
 
             return;

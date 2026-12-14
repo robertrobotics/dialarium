@@ -21,11 +21,11 @@ components, aircraft tapes and engine bars):
 
 | Element | What it does | Why |
 | --- | --- | --- |
-| Calm by default | A slim track with a neutral pointer: a rounded thumb across the track, like a modern slider handle. Normal ranges are a faint operating corridor, not a coloured band. | High-performance HMI practice: colour is kept for abnormal states, so it stands out pre-attentively. |
+| Calm by default | A slim track with a neutral pointer: a solid wedge whose tip touches the track, continued by an index line through it, as on aircraft engine gauges. Normal ranges are a faint operating corridor, not a coloured band. | High-performance HMI practice: colour is kept for abnormal states, so it stands out pre-attentively. |
 | Proximity-weighted zones | Warning and critical zones are faint until the reading comes within 15% of the span; critical zones are segmented so they never rely on colour alone. | The operator sees what matters next, not every limit at once. |
 | Alarm salience | In a warning or critical zone the pointer, track and number take the zone colour, a soft glow surrounds the rail, and an alert badge with icon and text appears in the header. | Colour, shape and text together; the badge uses `AlertBrush`, the active zone brush. |
 | Motion trail | A fading trace shows where the reading was `TrailDuration` (5 s) ago. | Direction and speed at a glance. |
-| Ghost prediction | An outlined thumb with a dotted lead marks `PredictedValue` `PredictionHorizon` (10 s) ahead; the readout spells it out as `PredictionText`. On a moving tape it becomes a trend vector, like an airspeed trend on a primary flight display. | Projection (situation-awareness level 3): act before a threshold, not after. |
+| Ghost prediction | An outlined wedge with a dotted lead marks `PredictedValue` `PredictionHorizon` (10 s) ahead; the readout spells it out as `PredictionText`. On a moving tape it becomes a trend vector, like an airspeed trend on a primary flight display. | Projection (situation-awareness level 3): act before a threshold, not after. |
 
 `ValueStyle="Bar"` keeps the classic filled bar with a triangular pointer and
 range colouring through `ValueColoring`; use it for fill levels such as fuel
@@ -41,7 +41,7 @@ and battery charge.
 `Origin` makes the bar grow from a value instead of the minimum, for signed
 quantities such as thrust or regen/drive power. With a usable `Setpoint` and no
 `Origin`, the Rail grows its bar from the setpoint, so deviation reads as a
-signed bar. `Setpoint` adds a bug on the pointer side, `SetpointTolerance` a
+signed bar. `Setpoint` adds a bracket-shaped bug on the pointer side that the pointer sits inside when on target, `SetpointTolerance` a
 tolerance corridor, and `DeviationText` (such as "+12.0 bar vs SP 55") to the
 readout. `IsSetpointAligned="True"` (moving-pointer mode) centres the scale on
 the setpoint, so "on target" is always the middle of the rail.
@@ -166,7 +166,7 @@ RadialGauge through `InstrumentGaugeBase`. Local overrides survive theme changes
 
 In `Bar` style the rounded fill ends exactly at the reading. A triangular
 pointer head and short foreground hairline mark that endpoint without obscuring
-threshold bands. `Rail` uses a rounded thumb outlined in the background colour. The header keeps the
+threshold bands. `Rail` uses a wedge pointer haloed in the background colour. The header keeps the
 label centred while the alert badge shows, when there is room; on narrow gauges
 the label moves aside instead (`GaugeHeaderPanel`).
 `ShowNeedle` hides this pointer and uses a small colored end marker instead.

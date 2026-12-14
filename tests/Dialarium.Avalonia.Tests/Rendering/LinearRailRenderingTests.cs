@@ -232,6 +232,17 @@ public sealed class LinearRailRenderingTests
             // The prediction is unwrapped next to the current heading, so the vector runs the short way across north.
             var current = gauge.EffectiveValue!.Value / 360;
             Assert.Equal(current + (30.0 / 360), presenter.Insight.PredictionProgress!.Value, 6);
+
+            // A heading source reports wrapped values. Crossing north must not flip the rate or the vector.
+            for (var index = 31; index <= 70; index++)
+            {
+                gauge.Value = (350 + (index * 0.3)) % 360;
+                clock.Advance(TimeSpan.FromMilliseconds(100));
+                Assert.Equal(3, gauge.RatePerSecond!.Value, 6);
+                using var crossing = window.CaptureRenderedFrame();
+                var heading = presenter.Insight.PredictionProgress!.Value - (gauge.EffectiveValue!.Value / 360);
+                Assert.Equal(30.0 / 360, heading - Math.Round(heading), 6);
+            }
         }
         finally
         {

@@ -65,9 +65,10 @@ internal sealed class ReadingHistory
 
     /// <summary>
     /// Least-squares slope in units per second over <paramref name="window"/>, or null unless the samples span at
-    /// least a fifth of the window.
+    /// least a fifth of the window. A positive <paramref name="period"/> marks a cyclic quantity such as a heading:
+    /// samples are unwrapped along the shortest path, so 359 followed by 1 is a step of +2, not -358.
     /// </summary>
-    public double? Slope(TimeSpan window)
+    public double? Slope(TimeSpan window, double period = 0)
     {
         if (_count < 2)
         {
@@ -89,9 +90,16 @@ internal sealed class ReadingHistory
         }
 
         double sumT = 0, sumV = 0, sumTT = 0, sumTV = 0;
+        var previous = double.NaN;
         for (var index = first; index < _count; index++)
         {
             var (ticks, value) = this[index];
+            if (period > 0 && !double.IsNaN(previous))
+            {
+                value += Math.Round((previous - value) / period) * period;
+            }
+
+            previous = value;
             var t = (ticks - origin) / (double)TimeSpan.TicksPerSecond;
             sumT += t;
             sumV += value;

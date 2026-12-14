@@ -96,15 +96,24 @@ internal sealed class LinearScaleLayer : Control
                 _corridors.Add((axis.Span(from, to, -half - 4, half + 4), RadialScaleLayer.WithOpacity(gauge.TickBrush, 0.32)));
             }
 
-            // The setpoint bug: a small filled marker on the pointer side, which the pointer covers when on target.
+            // The setpoint bug: a bracket on the pointer side, a little wider than the pointer head, so on target the
+            // pointer sits inside it, as with the speed bug on an airspeed tape.
             var at = GaugeMath.Normalize(gauge.Setpoint, gauge.Minimum, gauge.Maximum);
-            var bugSize = Math.Max(4, Math.Min(7, gauge.TrackThickness + 2));
+            var arm = LinearValueLayer.PointerHalfWidth(gauge) + 3;
+            var depth = -half - 1 - (LinearValueLayer.PointerHeight(gauge) * 0.8);
+            var edge = -half - 1;
+            const double stroke = 2;
             var bug = new StreamGeometry();
             using (var path = bug.Open())
             {
-                path.BeginFigure(axis.PointAt(at, -half - 1), true);
-                path.LineTo(axis.PointAt(at, -half - 1 - bugSize) + Across(axis, bugSize * 0.8));
-                path.LineTo(axis.PointAt(at, -half - 1 - bugSize) - Across(axis, bugSize * 0.8));
+                path.BeginFigure(axis.PointAt(at, edge) - Across(axis, arm), true);
+                path.LineTo(axis.PointAt(at, depth) - Across(axis, arm));
+                path.LineTo(axis.PointAt(at, depth) + Across(axis, arm));
+                path.LineTo(axis.PointAt(at, edge) + Across(axis, arm));
+                path.LineTo(axis.PointAt(at, edge) + Across(axis, arm - stroke));
+                path.LineTo(axis.PointAt(at, depth + stroke) + Across(axis, arm - stroke));
+                path.LineTo(axis.PointAt(at, depth + stroke) - Across(axis, arm - stroke));
+                path.LineTo(axis.PointAt(at, edge) - Across(axis, arm - stroke));
                 path.EndFigure(true);
             }
 

@@ -115,6 +115,8 @@ public class LinearGauge : InstrumentGaugeBase
         IsCyclic ? GaugeMath.Wrap(value, Minimum, Maximum) : value;
 
     /// <inheritdoc />
+    internal override double CyclePeriod => IsCyclic ? Maximum - Minimum : 0;
+
     internal override double ToScaleValue(double value) =>
         IsCyclic ? GaugeMath.Wrap(value, Minimum, Maximum) : base.ToScaleValue(value);
 

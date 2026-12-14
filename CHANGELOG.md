@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Redesigned LinearGauge the same way as RadialGauge. The new default `Rail`
-  presentation draws a slim track with a neutral thumb pointer, a corridor for
+  presentation draws a slim track with a neutral wedge pointer, a corridor for
   normal zones, and proximity-weighted warning and critical zones; it takes
   colour, an alert badge, and a soft glow only in alarm. **Visual change:** set
   `ValueStyle="Bar"` to keep the previous filled bar.
@@ -18,6 +18,8 @@
   Existing RadialGauge code and XAML keep working. New `AlertBrush` output: alert
   badges now take the active warning or critical colour, not the accent. New
   `GaugeHeaderPanel` primitive keeps the label centred beside the badge.
+- The rate of change and prediction unwrap cyclic readings, so a heading that
+  crosses north keeps a steady trend instead of flipping direction.
 - Added Bow thruster, Drive power, Loop deviation, and Joint with memory linear
   looks; Battery charge keeps the Bar style. The LinearGauge Studio gains value
   presentation, origin, insight, and setpoint editors, and the Showroom uses the

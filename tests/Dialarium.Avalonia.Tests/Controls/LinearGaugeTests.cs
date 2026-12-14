@@ -402,7 +402,7 @@ public sealed class LinearGaugeTests
                     var presenter = Presenter(gauge);
                     var axis = LinearGeometry.Layout(gauge, presenter.Bounds.Size);
                     var side = orientation == Orientation.Horizontal ? new Vector(0.5, 0) : new Vector(0, 0.5);
-                    var point = presenter.TranslatePoint(axis.PointAt(0.5, -13) + side, window)!.Value;
+                    var point = presenter.TranslatePoint(axis.PointAt(0.5, -12) + side, window)!.Value;
                     var isTriangle = style == LinearGaugePointerStyle.Triangle
                         || style == LinearGaugePointerStyle.Auto && mode == LinearGaugeMovementMode.MovingPointer;
                     var color = RadialGaugeRenderingTests.Pixel(frame, point);

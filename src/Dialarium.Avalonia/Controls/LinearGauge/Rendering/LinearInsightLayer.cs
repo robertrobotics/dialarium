@@ -154,7 +154,7 @@ internal sealed class LinearInsightLayer : Control
         {
             // The ghost may reach past the scale's ends by half a thumb; only a cyclic scale needs its copies clipped,
             // and then only beyond the thumb's reach, so a prediction at either end is never cut.
-            var reach = LinearValueLayer.ThumbWidth(gauge) + 2;
+            var reach = LinearValueLayer.PointerHalfWidth(gauge) + 3;
             var clip = gauge.IsCyclic
                 ? (_axis.Horizontal ? viewport.Inflate(new Thickness(reach, 0)) : viewport.Inflate(new Thickness(0, reach)))
                 : new Rect(_size);
@@ -258,7 +258,7 @@ internal sealed class LinearInsightLayer : Control
             }
 
             context.DrawGeometry(RadialScaleLayer.WithOpacity(gauge.Background, 0.85), new Pen(brush, 1.5, lineJoin: PenLineJoin.Round),
-                LinearValueLayer.Thumb(_axis, gauge, to + copy));
+                LinearValueLayer.Pointer(_axis, gauge, to + copy));
         }
     }
 

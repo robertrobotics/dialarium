@@ -224,7 +224,7 @@ null), `RatePerSecond`, `PredictedValue`, `TrendText`, `HasTrend`,
 | `MovementMode` | `LinearGaugeMovementMode` | MovingPointer | Or `MovingScale` (fixed centre pointer). |
 | `PointerStyle` | `LinearGaugePointerStyle` | Auto | `Auto`, `Triangle`, `Line`. |
 | `IsCyclic` | `bool` | false | Wraps into [Minimum, Maximum), e.g. headings. |
-| `ValueStyle` | `LinearGaugeValueStyle` | Rail | `Rail` (calm thumb pointer, colour only in alarm) or `Bar` (classic filled bar). |
+| `ValueStyle` | `LinearGaugeValueStyle` | Rail | `Rail` (calm wedge pointer, colour only in alarm) or `Bar` (classic filled bar). |
 | `Origin` | `double` | NaN | Bar grows from this value (e.g. 0 for signed thrust or regen/drive). |
 | `IsSetpointAligned` | `bool` | false | Moving-pointer mode: centres the scale on the setpoint; bar grows from it. |
 
