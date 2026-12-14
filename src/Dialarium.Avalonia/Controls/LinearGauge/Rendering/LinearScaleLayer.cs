@@ -220,6 +220,14 @@ internal sealed class LinearScaleLayer : Control
         InvalidateVisual();
     }
 
+    /// <summary>The distance over which moving-tape labels fade in from either end of the window.</summary>
+    private const double LabelFade = 28;
+
+    /// <summary>The distance along the axis from a point to the nearer end of the moving-tape window.</summary>
+    private double EdgeDistance(Point point) => _axis.Horizontal
+        ? Math.Min(point.X - _viewport.Left, _viewport.Right - point.X)
+        : Math.Min(point.Y - _viewport.Top, _viewport.Bottom - point.Y);
+
     /// <summary>The cross offset of the threshold bands on the scale side.</summary>
     internal static double BandOffset(LinearGauge gauge) => gauge.TrackThickness / 2 + gauge.RangeThickness / 2 + 3;
 
@@ -310,7 +318,27 @@ internal sealed class LinearScaleLayer : Control
 
         foreach (var (layout, bounds) in _labels)
         {
-            if (!_movingScale || _viewport.Contains(bounds.Translate(translation)))
+            if (!_movingScale)
+            {
+                layout.Draw(context, bounds.TopLeft);
+                continue;
+            }
+
+            // On a moving tape the numbers slide with the scale and fade out as they approach either end of the
+            // window, like a mechanical drum, instead of popping in and out.
+            var shown = bounds.Translate(translation);
+            if (!shown.Intersects(_viewport))
+            {
+                continue;
+            }
+
+            var opacity = Math.Clamp(EdgeDistance(shown.Center) / LabelFade, 0, 1);
+            if (opacity <= 0.01)
+            {
+                continue;
+            }
+
+            using (context.PushOpacity(opacity))
             {
                 layout.Draw(context, bounds.TopLeft);
             }

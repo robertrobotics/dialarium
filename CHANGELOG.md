@@ -19,7 +19,10 @@
   badges now take the active warning or critical colour, not the accent. New
   `GaugeHeaderPanel` primitive keeps the label centred beside the badge.
 - The rate of change and prediction unwrap cyclic readings, so a heading that
-  crosses north keeps a steady trend instead of flipping direction.
+  crosses north keeps a steady trend instead of flipping direction, and the
+  trend vector of a fast turn is capped instead of wrapping backwards.
+- Moving-tape labels slide with the scale and fade at the window's ends instead
+  of popping in and out.
 - Added Bow thruster, Drive power, Loop deviation, and Joint with memory linear
   looks; Battery charge keeps the Bar style. The LinearGauge Studio gains value
   presentation, origin, insight, and setpoint editors, and the Showroom uses the

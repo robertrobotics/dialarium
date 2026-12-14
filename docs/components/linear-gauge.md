@@ -84,7 +84,11 @@ sit to the right of that shared centerline.
 moving filled bar. Set `MovementMode="MovingScale"` to hold the pointer at the
 viewport center while the track, ticks, labels, and threshold bands slide beneath
 it. This tape-style presentation has no value fill; its prediction is a trend
-vector from the fixed pointer, which also crosses the seam of cyclic scales.
+vector from the fixed pointer to where the reading will be after
+`PredictionHorizon` at the current rate (on a heading tape: where you will be
+heading in 10 s at the current turn rate). On cyclic scales it follows the
+direction of travel across the seam and is capped just inside the visible
+half-turn during fast turns.
 
 The viewport spans `Maximum - Minimum`, centered on the effective reading, so
 half that interval is visible on each side of the pointer. By default the scale
@@ -107,7 +111,8 @@ choices apply to either mode and both orientations. `NeedleBrush` and
 
 The scale uses `MajorTickCount`, `MinorTickCount`, `ShowTickLabels`, and
 `TickLabelFormat`. Crowded labels are omitted, never clipped or overlapped;
-moving-tape labels appear only when fully inside the viewport.
+moving-tape labels slide with the scale and fade out towards the ends of the
+window instead of popping in and out.
 Scales shorter than 128 DIPs omit labels and minor ticks. Give a vertical
 instrument sufficient height for the scale plus its label, readout, and status.
 

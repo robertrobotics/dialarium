@@ -243,6 +243,24 @@ public sealed class LinearRailRenderingTests
                 var heading = presenter.Insight.PredictionProgress!.Value - (gauge.EffectiveValue!.Value / 360);
                 Assert.Equal(30.0 / 360, heading - Math.Round(heading), 6);
             }
+
+            // A fast turn covers more than half the dial in the horizon. The vector must stay ahead, capped inside
+            // the visible half-turn, rather than wrapping round to point backwards.
+            var turn = gauge.EffectiveValue!.Value;
+            for (var index = 0; index < 40; index++)
+            {
+                turn = (turn + 4) % 360;
+                gauge.Value = turn;
+                clock.Advance(TimeSpan.FromMilliseconds(100));
+                using var fast = window.CaptureRenderedFrame();
+                if (gauge.RatePerSecond is > 30)
+                {
+                    var ahead = presenter.Insight.PredictionProgress!.Value - (gauge.EffectiveValue!.Value / 360);
+                    Assert.Equal(0.46, ahead, 6);
+                }
+            }
+
+            Assert.Equal(40, gauge.RatePerSecond!.Value, 6);
         }
         finally
         {

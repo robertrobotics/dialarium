@@ -134,13 +134,14 @@ internal sealed class LinearInsightLayer : Control
             }
 
             if (gauge.ShowPrediction && gauge.PredictedValue is { } predicted && gauge.EffectiveValue is { } value
-                && gauge.IsVisiblePredictionMove(value, gauge.ToScaleValue(predicted)))
+                && (gauge.IsCyclic ? Math.Abs(CyclicTravel(gauge)) > 0.02 : gauge.IsVisiblePredictionMove(value, gauge.ToScaleValue(predicted))))
             {
-                var target = Progress(gauge, predicted);
-                if (gauge.IsCyclic)
-                {
-                    target += Math.Round(current - target);
-                }
+                // On a cyclic scale the prediction is the travel at the current rate, not a wrapped position: a fast
+                // turn can cover more than half the dial in the horizon, and wrapping that would flip the vector to
+                // the other side. The travel is capped just inside the visible half-turn instead.
+                var target = gauge.IsCyclic
+                    ? current + Math.Clamp(CyclicTravel(gauge), -0.46, 0.46)
+                    : Progress(gauge, predicted);
 
                 PredictionProgress = target;
                 if (moving)
@@ -169,6 +170,10 @@ internal sealed class LinearInsightLayer : Control
             DrawTrend(context, gauge, half);
         }
     }
+
+    /// <summary>The predicted travel over the horizon as a fraction of one turn, unwrapped.</summary>
+    private static double CyclicTravel(LinearGauge gauge) =>
+        (gauge.RatePerSecond ?? 0) * gauge.PredictionHorizon.TotalSeconds / (gauge.Maximum - gauge.Minimum);
 
     /// <summary>Normalizes a raw value onto the scale, wrapping on cyclic scales and clamping otherwise.</summary>
     private static double Progress(LinearGauge gauge, double value) =>
