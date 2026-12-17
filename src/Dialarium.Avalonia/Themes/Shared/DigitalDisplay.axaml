@@ -45,9 +45,8 @@
                   </primitives:GaugeBaselinePanel>
                   <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="4" Margin="0,0,0,6">
                     <Border x:Name="PART_DisplayQuality" IsVisible="{TemplateBinding HasQualityMarker}" HorizontalAlignment="Right"
-                            BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1">
-                      <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}"
-                                 FontSize="10" FontWeight="Bold" />
+                            BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1">
+                      <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}" />
                     </Border>
                     <TextBlock x:Name="PART_DisplayTrend" Text="{TemplateBinding TrendText}" IsVisible="{TemplateBinding HasTrend}"
                                FontSize="12" FontFeatures="+tnum" HorizontalAlignment="Right" Foreground="{TemplateBinding TickBrush}" />
@@ -109,9 +108,8 @@
               </primitives:GaugeBaselinePanel>
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                 <Border x:Name="PART_DisplayQuality" IsVisible="{TemplateBinding HasQualityMarker}" VerticalAlignment="Center"
-                        BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1">
-                  <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}"
-                             FontSize="10" FontWeight="Bold" />
+                        BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1">
+                  <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}" />
                 </Border>
                 <primitives:GaugeAlertBadge x:Name="PART_DisplayAlert"
                     Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
@@ -143,15 +141,14 @@
             <DockPanel>
               <Panel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
                 <Border x:Name="PART_DisplayQuality" VerticalAlignment="Center"
-                        BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                        BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1">
                   <Border.IsVisible>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                       <Binding Path="HasQualityMarker" RelativeSource="{RelativeSource TemplatedParent}" />
                       <Binding Path="!HasAlert" RelativeSource="{RelativeSource TemplatedParent}" />
                     </MultiBinding>
                   </Border.IsVisible>
-                  <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}"
-                             FontSize="10" FontWeight="Bold" />
+                  <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}" />
                 </Border>
                 <primitives:GaugeAlertBadge x:Name="PART_DisplayAlert"
                     Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
@@ -180,6 +177,23 @@
       </Setter>
     </Style>
 
+    <!-- The quality chip: room around the word so UNCERTAIN, STALE, and BAD read as a label, not as clipped text. -->
+    <Style Selector="^ /template/ Border#PART_DisplayQuality">
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="8,3,8,3" />
+      <Setter Property="MinHeight" Value="20" />
+    </Style>
+    <Style Selector="^ /template/ Border#PART_DisplayQuality > TextBlock">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="0.6" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^:compact /template/ Border#PART_DisplayQuality">
+      <Setter Property="Padding" Value="6,2,6,2" />
+      <Setter Property="MinHeight" Value="18" />
+    </Style>
     <Style Selector="^ /template/ TextBlock#PART_DisplayLabel">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>

@@ -84,6 +84,9 @@ internal sealed class DemoDriver : IDisposable
 
     public void Clear() => _feeds.Clear();
 
+    /// <summary>Stops writing samples to <paramref name="gauge"/>; its value and history stay as they are.</summary>
+    public void Remove(InstrumentGaugeBase gauge) => _feeds.RemoveAll(feed => ReferenceEquals(feed.Gauge, gauge));
+
     public void Add(InstrumentGaugeBase gauge, DemoSignal signal)
     {
         gauge.IsAnimationEnabled = false;

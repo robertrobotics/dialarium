@@ -12,7 +12,8 @@
   through). A display has no scale unless `ShowScale` is set, which adds a scale
   strip and out-of-range states. `OverflowBehavior="Scientific"` falls back to
   scientific notation before the overflow marker; digits are never truncated.
-  The gallery's DigitalDisplay page plays a live engine-room console.
+  The gallery's DigitalDisplay page plays a live engine-room console and has a playground with an editor for every
+  feature and the XAML that reproduces it.
 - New public primitives `DigitalDisplayPresenter` and `GaugeBaselinePanel`.
   `GaugeValuePresenter` gains `FallbackText`, `MinimumFontSize`, and
   `IsOverflowing`, and measures with its `FontFeatures`. `GaugeStrings` gains

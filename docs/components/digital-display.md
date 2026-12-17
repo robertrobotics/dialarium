@@ -150,4 +150,7 @@ Replacement templates can use these public primitives:
 
 The gallery's **DigitalDisplay** page plays a live engine-room console in
 Steady, Drifting, and Alarm scenarios, shows every quality and capacity state,
-and has copy-ready XAML for all compositions.
+and has copy-ready XAML for all compositions. Its **Playground** puts one live
+display next to an editor for every feature (composition, quality, limits,
+setpoint, scale, format, size, colouring, overflow, history, and prediction)
+and writes the XAML that reproduces the current configuration.
