@@ -8,7 +8,7 @@ using Dialarium.Measurements;
 namespace Dialarium.Avalonia.Controls;
 
 /// <summary>Shared styled presentation for read-only radial and linear instruments.</summary>
-public abstract class InstrumentGaugeBase : GaugeBase
+public abstract partial class InstrumentGaugeBase : GaugeBase
 {
     /// <summary>Defines <see cref="ShowNeedle"/>.</summary>
     public static readonly StyledProperty<bool> ShowNeedleProperty = AvaloniaProperty.Register<InstrumentGaugeBase, bool>(nameof(ShowNeedle), true);
@@ -53,6 +53,9 @@ public abstract class InstrumentGaugeBase : GaugeBase
     /// <summary>Defines <see cref="EffectiveReadoutBrush"/>.</summary>
     public static readonly DirectProperty<InstrumentGaugeBase, IBrush?> EffectiveReadoutBrushProperty =
         AvaloniaProperty.RegisterDirect<InstrumentGaugeBase, IBrush?>(nameof(EffectiveReadoutBrush), gauge => gauge.EffectiveReadoutBrush);
+    /// <summary>Defines <see cref="AlertBrush"/>.</summary>
+    public static readonly DirectProperty<InstrumentGaugeBase, IBrush?> AlertBrushProperty =
+        AvaloniaProperty.RegisterDirect<InstrumentGaugeBase, IBrush?>(nameof(AlertBrush), gauge => gauge.AlertBrush);
     /// <summary>Defines <see cref="TrackThickness"/>.</summary>
     public static readonly StyledProperty<double> TrackThicknessProperty =
         AvaloniaProperty.Register<InstrumentGaugeBase, double>(nameof(TrackThickness), 5, validate: Nonnegative);
@@ -81,12 +84,15 @@ public abstract class InstrumentGaugeBase : GaugeBase
     private IBrush? _effectiveValueBrush;
     private IBrush? _effectiveReadoutBrush;
     private bool _hasReadoutContent;
+    private IBrush? _alertBrush;
 
     /// <summary>Initializes a new gauge.</summary>
     protected InstrumentGaugeBase()
     {
         ScaleChanged += UpdateValueBrushes;
         ReadingChanged += _ => UpdateValueBrushes();
+        ReadingChanged += _ => UpdateInsight();
+        ScaleChanged += UpdateInsight;
     }
 
     /// <summary>Gets or sets pointer visibility; the value arc or bar remains visible for usable readings.</summary>
@@ -126,6 +132,11 @@ public abstract class InstrumentGaugeBase : GaugeBase
     public IBrush? EffectiveValueBrush => _effectiveValueBrush;
     /// <summary>Gets the resolved brush for the readout; templates bind the number's foreground to it.</summary>
     public IBrush? EffectiveReadoutBrush => _effectiveReadoutBrush;
+    /// <summary>
+    /// Gets the active warning or critical range's brush, or null when there is no alert. Alert badges use it, so an
+    /// alarm keeps its severity color whatever <see cref="ValueColoring"/> does to the value.
+    /// </summary>
+    public IBrush? AlertBrush => _alertBrush;
     /// <summary>Gets or sets the track stroke in DIPs; zero hides it.</summary>
     public double TrackThickness { get => GetValue(TrackThicknessProperty); set => SetValue(TrackThicknessProperty, value); }
     /// <summary>Gets or sets threshold-band thickness in DIPs.</summary>
@@ -148,13 +159,20 @@ public abstract class InstrumentGaugeBase : GaugeBase
         base.IsConfigurationValid() && Nonnegative(TrackThickness) && Nonnegative(RangeThickness)
         && Nonnegative(MajorTickLength) && Nonnegative(MinorTickLength)
         && Nonnegative(TickThickness) && Nonnegative(NeedleThickness)
-        && Positive(ValueFontSize) && Positive(TickFontSize) && Enum.IsDefined(AnimationEasing);
+        && Positive(ValueFontSize) && Positive(TickFontSize) && Enum.IsDefined(AnimationEasing)
+        && IsInsightConfigurationValid();
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
+        OnInsightPropertyChanging(change);
         base.OnPropertyChanged(change);
         var property = change.Property;
+        if (OnInsightPropertyChanged(change))
+        {
+            return;
+        }
+
         if (property == ReadoutContentProperty)
         {
             SetAndRaise(HasReadoutContentProperty, ref _hasReadoutContent, ReadoutContent is not null and not "");
@@ -199,6 +217,9 @@ public abstract class InstrumentGaugeBase : GaugeBase
 
     private void UpdateValueBrushes()
     {
+        SetAndRaise(AlertBrushProperty, ref _alertBrush,
+            HasUsableReading && ConfigurationError is null && ActiveRange is { Severity: > ThresholdSeverity.Normal } alerting
+                ? ResolveRangeBrush(alerting) : null);
         if (UsesCalmColoring)
         {
             var alarm = HasUsableReading && ActiveRange is { Severity: > ThresholdSeverity.Normal } active

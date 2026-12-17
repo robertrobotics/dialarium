@@ -80,6 +80,9 @@ The trail, rate, prediction and history are **sample-driven**: every change of
 your own for replay or tests). The control still never runs timers, so if the
 source stops sending, the trail stays where the last sample left it.
 `ClearHistory()` restarts them, for example after switching the bound source.
+The insight properties are defined on `InstrumentGaugeBase` and work the same
+on [LinearGauge](linear-gauge.md#rail-the-default-presentation). The alert
+badge's fill is the bindable `AlertBrush`, the active warning or critical zone brush.
 Bad-quality and non-finite samples are not recorded.
 
 ```xml

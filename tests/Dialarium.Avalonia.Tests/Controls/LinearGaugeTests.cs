@@ -24,7 +24,7 @@ public sealed class LinearGaugeTests
     [AvaloniaTheory]
     [InlineData(Orientation.Horizontal)]
     [InlineData(Orientation.Vertical)]
-    public void MovingTapeOmitsPartiallyClippedLabelsButKeepsFullyVisibleLabels(Orientation orientation)
+    public void MovingTapeSlidesLabelsInAndFadesThemAtTheWindowEnds(Orientation orientation)
     {
         var gauge = new LinearGauge
         {
@@ -57,34 +57,40 @@ public sealed class LinearGaugeTests
                     ? new Rect(Math.Min(axis.Start.X, axis.End.X), 0, axis.Length, presenter.Bounds.Height)
                     : new Rect(0, Math.Min(axis.Start.Y, axis.End.Y), presenter.Bounds.Width, axis.Length);
                 var translated = presenter.LabelBounds.Select(bounds => bounds.Translate(presenter.ScaleOffset)).ToArray();
-                var partial = translated.FirstOrDefault(bounds => bounds.Intersects(viewport) && !viewport.Contains(bounds));
+                // A label near the window's end is still drawn, faded, so the numbers slide in rather than pop.
+                double Edge(Point point) => axis.Horizontal
+                    ? Math.Min(point.X - viewport.Left, viewport.Right - point.X)
+                    : Math.Min(point.Y - viewport.Top, viewport.Bottom - point.Y);
+                var partial = translated.FirstOrDefault(bounds => Edge(bounds.Center) is >= 8 and <= 20);
                 if (partial == default)
                 {
                     continue;
                 }
 
-                var visible = Assert.Single(translated.Where(bounds => viewport.Contains(bounds)).Take(1));
-                Assert.False(HasMagenta(partial.Intersect(viewport)));
-                Assert.True(HasMagenta(visible));
+                var central = translated.OrderBy(bounds => Math.Abs(bounds.Center.X - viewport.Center.X) + Math.Abs(bounds.Center.Y - viewport.Center.Y)).First();
+                var faded = Ink(partial.Intersect(viewport));
+                Assert.True(faded > 10, $"The sliding label should be drawn, found {faded}.");
+                Assert.True(faded < Ink(central), "A label at the window's end should be fainter than one in the middle.");
                 found = true;
                 break;
 
-                bool HasMagenta(Rect bounds)
+                int Ink(Rect bounds)
                 {
+                    var strongest = 0;
                     for (var y = (int)Math.Ceiling(bounds.Top); y < bounds.Bottom; y++)
                     {
                         for (var x = (int)Math.Ceiling(bounds.Left); x < bounds.Right; x++)
                         {
                             var point = presenter.TranslatePoint(new Point(x, y), window)!.Value;
                             var color = RadialGaugeRenderingTests.Pixel(frame!, point);
-                            if (color.R > 100 && color.B > 100 && color.G < 80)
+                            if (color.G < 40)
                             {
-                                return true;
+                                strongest = Math.Max(strongest, Math.Min(color.R, color.B));
                             }
                         }
                     }
 
-                    return false;
+                    return strongest;
                 }
             }
 
@@ -168,6 +174,7 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             IsCyclic = true,
             MovementMode = LinearGaugeMovementMode.MovingScale,
             Maximum = 360,
@@ -285,6 +292,9 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
+            ShowTrail = false,
+            ShowPrediction = false,
             MovementMode = LinearGaugeMovementMode.MovingScale,
             Value = 40,
             TrackThickness = 6,
@@ -397,12 +407,12 @@ public sealed class LinearGaugeTests
                     Assert.NotNull(frame);
                     var presenter = Presenter(gauge);
                     var axis = LinearGeometry.Layout(gauge, presenter.Bounds.Size);
-                    var side = orientation == Orientation.Horizontal ? new Vector(2, 0) : new Vector(0, 2);
+                    var side = orientation == Orientation.Horizontal ? new Vector(0.5, 0) : new Vector(0, 0.5);
                     var point = presenter.TranslatePoint(axis.PointAt(0.5, -12) + side, window)!.Value;
                     var isTriangle = style == LinearGaugePointerStyle.Triangle
                         || style == LinearGaugePointerStyle.Auto && mode == LinearGaugeMovementMode.MovingPointer;
                     var color = RadialGaugeRenderingTests.Pixel(frame, point);
-                    Assert.Equal(isTriangle, color == Colors.White);
+                    Assert.True(isTriangle == (color == Colors.White), $"{orientation} {style} {color}");
                 }
 
                 gauge.ShowNeedle = false;
@@ -513,6 +523,10 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
+            // The values jump between frames on the real clock, so a prediction could land beside the pointer.
+            ShowTrail = false,
+            ShowPrediction = false,
             Value = 50,
             TrackThickness = 6,
             RangeThickness = 4,
@@ -584,6 +598,7 @@ public sealed class LinearGaugeTests
     {
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             Value = 50,
             ShowNeedle = false,
             TrackThickness = 6,
@@ -782,6 +797,7 @@ public sealed class LinearGaugeTests
         };
         var gauge = new LinearGauge
         {
+            ValueStyle = LinearGaugeValueStyle.Bar,
             Value = 0,
             IsAnimationEnabled = true,
             AnimationDuration = TimeSpan.FromSeconds(1),

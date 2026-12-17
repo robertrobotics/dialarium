@@ -50,6 +50,9 @@ public sealed class GaugeLook
     public bool LinearDirectionReversed { get; init; }
     public LinearGaugeMovementMode LinearMovementMode { get; init; }
     public LinearGaugePointerStyle LinearPointerStyle { get; init; }
+    public LinearGaugeValueStyle LinearValueStyle { get; init; }
+    /// <summary>The value a linear bar grows from, such as zero on a signed scale; NaN for none.</summary>
+    public double LinearOrigin { get; init; } = double.NaN;
     /// <summary>Automotive looks keep the Halo but use a transparent face, scale labels, and a large digital reading.</summary>
     public bool AutomotiveFace { get; init; }
     public required IReadOnlyList<GaugeLookRange> Ranges { get; init; }
@@ -307,9 +310,10 @@ public sealed class GaugeLook
         new()
         {
             Name = "Battery charge", Industry = "Energy & mobility", Category = GaugeLookCategory.Energy, Palette = DialariumPalette.Modern,
-            Summary = "A clear charge bar with low-reserve and critical bands.",
+            Summary = "A filled charge bar (the opt-in Bar style) with low-reserve and critical bands.",
             Label = "State of charge", Unit = "%", Minimum = 0, Maximum = 100, Value = 68, Format = "F0",
             MajorTicks = 6, LinearPointerStyle = LinearGaugePointerStyle.Line, ValueColoring = GaugeValueColoring.Arc,
+            LinearValueStyle = LinearGaugeValueStyle.Bar,
             Ranges =
             [
                 new(0, 10, ThresholdSeverity.Critical, "Critical reserve"),
@@ -341,6 +345,55 @@ public sealed class GaugeLook
                 new(-100, -85, ThresholdSeverity.Warning, "Travel limit"),
                 new(-85, 85, ThresholdSeverity.Normal, "Travel"),
                 new(85, 100, ThresholdSeverity.Warning, "Travel limit"),
+            ],
+        },
+        new()
+        {
+            Name = "Bow thruster", Industry = "Maritime & offshore", Category = GaugeLookCategory.Navigation, Palette = DialariumPalette.Modern,
+            Summary = "Port and starboard thrust grow from zero, with the commanded thrust as a setpoint and deadband.",
+            Label = "Bow thruster", Unit = "% stbd", Minimum = -100, Maximum = 100, Value = 42, Format = "+0;-0;0",
+            MajorTicks = 5, LinearOrigin = 0, Setpoint = 50, SetpointTolerance = 5,
+            Ranges = [],
+        },
+        new()
+        {
+            Name = "Drive power", Industry = "Automotive & mobility", Category = GaugeLookCategory.Automotive, Palette = DialariumPalette.Modern,
+            Summary = "One bar for regeneration and drive power from zero; the limited ends light up only when approached.",
+            Label = "Power", Unit = "kW", Minimum = -100, Maximum = 250, Value = 64, Format = "F0",
+            MajorTicks = 8, LinearOrigin = 0,
+            Ranges =
+            [
+                new(-100, -60, ThresholdSeverity.Warning, "Regen limit"),
+                new(200, 250, ThresholdSeverity.Warning, "Power limit"),
+            ],
+        },
+        new()
+        {
+            Name = "Loop deviation", Industry = "Process control", Category = GaugeLookCategory.Industrial, Palette = DialariumPalette.Industrial,
+            Summary = "The scale is centered on the setpoint and the bar is the error, so a bank lines up on target.",
+            Label = "Line pressure", Unit = "bar", Minimum = 0, Maximum = 100, Value = 58, Format = "F1",
+            MajorTicks = 6, Setpoint = 55, SetpointTolerance = 4, SetpointAligned = true,
+            Ranges =
+            [
+                new(10, 20, ThresholdSeverity.Critical, "Low limit"),
+                new(20, 30, ThresholdSeverity.Warning, "Low"),
+                new(40, 70, ThresholdSeverity.Normal, "Operating"),
+                new(80, 90, ThresholdSeverity.Warning, "High"),
+                new(90, 100, ThresholdSeverity.Critical, "High limit"),
+            ],
+        },
+        new()
+        {
+            Name = "Joint with memory", Industry = "Robotics & motion", Category = GaugeLookCategory.Robotics, Palette = DialariumPalette.Modern,
+            Summary = "A joint angle with soft limits; the dwell ribbon and sparkline show the range used this cycle.",
+            Label = "Joint 5", Unit = "°", Minimum = -360, Maximum = 360, Value = 120, Format = "F0",
+            MajorTicks = 9, ShowHistory = true,
+            Ranges =
+            [
+                new(-360, -330, ThresholdSeverity.Critical, "Hard limit"),
+                new(-330, -300, ThresholdSeverity.Warning, "Soft limit"),
+                new(300, 330, ThresholdSeverity.Warning, "Soft limit"),
+                new(330, 360, ThresholdSeverity.Critical, "Hard limit"),
             ],
         },
     ];

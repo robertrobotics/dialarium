@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- Redesigned LinearGauge the same way as RadialGauge. The new default `Rail`
+  presentation draws a slim track with a neutral wedge pointer, a corridor for
+  normal zones, and proximity-weighted warning and critical zones; it takes
+  colour, an alert badge, and a soft glow only in alarm. **Visual change:** set
+  `ValueStyle="Bar"` to keep the previous filled bar.
+- LinearGauge gains the motion trail, ghost prediction (a trend vector on
+  moving tapes, also across cyclic wraps), setpoint bug with tolerance corridor
+  and deviation text, and history (min/max markers and a zoomed trend plot with
+  setpoint and limit reference lines; a dwell ribbon on moving tapes). `Origin` grows the bar from a centre line for signed
+  values, and `IsSetpointAligned` centres the scale on the setpoint.
+- The insight API (`ShowTrail`, `ShowPrediction`, `Setpoint`, `ShowHistory`,
+  `TimeProvider`, `ClearHistory()`, and the read-only trend, prediction,
+  deviation, and alert outputs) moved from RadialGauge to `InstrumentGaugeBase`.
+  Existing RadialGauge code and XAML keep working. New `AlertBrush` output: alert
+  badges now take the active warning or critical colour, not the accent. New
+  `GaugeHeaderPanel` primitive keeps the label centred beside the badge.
+- The rate of change and prediction unwrap cyclic readings, so a heading that
+  crosses north keeps a steady trend instead of flipping direction, and the
+  trend vector of a fast turn is capped instead of wrapping backwards.
+- Moving-tape labels slide with the scale and fade at the window's ends instead
+  of popping in and out.
+- Added Bow thruster, Drive power, Loop deviation, and Joint with memory linear
+  looks; Battery charge keeps the Bar style. The LinearGauge Studio gains value
+  presentation, origin, insight, and setpoint editors, and the Showroom uses the
+  new looks.
+
 - Prepared the repository for AI coding agents: `AGENTS.md` (also read through
   `CLAUDE.md` and `.github/copilot-instructions.md`), an `llms.txt` index, and
   `docs/ai/using-dialarium.md`, a one-page API reference with copy-ready recipes.

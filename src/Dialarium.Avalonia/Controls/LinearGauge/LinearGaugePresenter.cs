@@ -15,6 +15,7 @@ public sealed class LinearGaugePresenter : Panel
         AvaloniaProperty.Register<LinearGaugePresenter, LinearGauge?>(nameof(Gauge));
 
     private readonly LinearScaleLayer _scale = new();
+    private readonly LinearInsightLayer _insight = new();
     private readonly LinearValueLayer _value = new();
     private LinearGauge? _subscribedGauge;
     private bool _attached;
@@ -29,6 +30,7 @@ public sealed class LinearGaugePresenter : Panel
         IsHitTestVisible = false;
         ClipToBounds = true;
         Children.Add(_scale);
+        Children.Add(_insight);
         Children.Add(_value);
         _value.PropertyChanged += OnValueChanged;
     }
@@ -41,23 +43,31 @@ public sealed class LinearGaugePresenter : Panel
     internal Point Marker => _value.Marker;
     internal IReadOnlyList<Rect> LabelBounds => _scale.LabelBounds;
     internal Vector ScaleOffset => _scale.Offset;
+    internal LinearInsightLayer Insight => _insight;
+    internal Rect FillBounds => _value.FillBounds;
 
     /// <inheritdoc />
-    protected override Size MeasureOverride(Size availableSize) =>
-        Gauge?.Orientation == Orientation.Vertical
-            ? new Size(Math.Min(120, availableSize.Width), Math.Min(240, availableSize.Height))
-            : new Size(Math.Min(320, availableSize.Width), Math.Min(90, availableSize.Height));
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        // The sparkline shares the pointer side of the track, so history asks for more breadth.
+        var history = Gauge is { } gauge && LinearGeometry.HasSparkline(gauge) ? 56 : 0;
+        return Gauge?.Orientation == Orientation.Vertical
+            ? new Size(Math.Min(120 + history, availableSize.Width), Math.Min(240, availableSize.Height))
+            : new Size(Math.Min(320, availableSize.Width), Math.Min(90 + history, availableSize.Height));
+    }
 
     /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
         _scale.Arrange(new Rect(finalSize));
+        _insight.Arrange(new Rect(finalSize));
         _value.Arrange(new Rect(finalSize));
         if (_size != finalSize)
         {
+            // A resize keeps an animation in flight: positions are progress, not pixels. Only a first layout snaps.
+            _snapAfterRebuild |= _size == default;
             _size = finalSize;
             _dirty = true;
-            _snapAfterRebuild = true;
         }
 
         Rebuild();
@@ -115,6 +125,7 @@ public sealed class LinearGaugePresenter : Panel
             gauge.ScaleChanged += InvalidateScale;
             gauge.ReadingChanged += UpdateReading;
             gauge.PropertyChanged += OnGaugeChanged;
+            gauge.InsightChanged += _insight.InvalidateVisual;
         }
 
         InvalidateScale();
@@ -127,6 +138,7 @@ public sealed class LinearGaugePresenter : Panel
             gauge.ScaleChanged -= InvalidateScale;
             gauge.ReadingChanged -= UpdateReading;
             gauge.PropertyChanged -= OnGaugeChanged;
+            gauge.InsightChanged -= _insight.InvalidateVisual;
             _subscribedGauge = null;
         }
     }
@@ -134,10 +146,20 @@ public sealed class LinearGaugePresenter : Panel
     private void OnGaugeChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
         var property = change.Property;
-        if (property == LinearGauge.EffectiveValueBrushProperty || property == LinearGauge.NeedleBrushProperty)
+        if (property == LinearGauge.EffectiveValueBrushProperty || property == LinearGauge.NeedleBrushProperty
+            || property == LinearGauge.BackgroundProperty)
         {
             _value.Configure(Gauge, _size);
             _value.InvalidateVisual();
+            _insight.InvalidateVisual();
+        }
+        else if (property == LinearGauge.ShowHistoryProperty)
+        {
+            InvalidateMeasure();
+        }
+        else if (property == LinearGauge.ForegroundProperty)
+        {
+            _insight.InvalidateVisual();
         }
         else if (property == LinearGauge.ShowNeedleProperty)
         {
@@ -148,6 +170,7 @@ public sealed class LinearGaugePresenter : Panel
             InvalidateMeasure();
         }
         else if (property == LinearGauge.TrackBrushProperty || property == LinearGauge.TickBrushProperty
+            || property == LinearGauge.ValueBrushProperty
             || property == LinearGauge.NormalRangeBrushProperty || property == LinearGauge.WarningRangeBrushProperty
             || property == LinearGauge.CriticalRangeBrushProperty
             || property == LinearGauge.FontFamilyProperty || property == LinearGauge.FontWeightProperty
@@ -172,6 +195,7 @@ public sealed class LinearGaugePresenter : Panel
         if (change.Property == GaugeValueLayer.ProgressProperty)
         {
             _scale.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
+            _insight.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
         }
     }
 
@@ -184,6 +208,7 @@ public sealed class LinearGaugePresenter : Panel
 
         _dirty = false;
         _scale.Configure(Gauge, _size);
+        _insight.Configure(Gauge, _size);
         _value.Configure(Gauge, _size);
         if (_snapAfterRebuild)
         {
@@ -193,6 +218,7 @@ public sealed class LinearGaugePresenter : Panel
         else
         {
             _scale.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
+            _insight.UpdateReading(_value.Progress, Gauge?.HasUsableReading == true);
         }
     }
 
@@ -212,5 +238,6 @@ public sealed class LinearGaugePresenter : Panel
             animate,
             gauge?.AnimationDuration ?? TimeSpan.Zero, gauge?.AnimationEasing ?? GaugeAnimationEasing.Linear);
         _scale.UpdateReading(_value.Progress, gauge?.HasUsableReading == true);
+        _insight.UpdateReading(_value.Progress, gauge?.HasUsableReading == true);
     }
 }

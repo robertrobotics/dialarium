@@ -38,8 +38,8 @@ dotnet format whitespace Dialarium.slnx --verify-no-changes --no-restore
 
 | Path | Contents |
 | --- | --- |
-| `src/Dialarium.Avalonia/Controls/Shared` | `GaugeBase`, `InstrumentGaugeBase`, `GaugeRange`, `GaugeStrings`, shared value layer |
-| `src/Dialarium.Avalonia/Controls/RadialGauge` | `RadialGauge`, presenter, render layers, `ReadingHistory` |
+| `src/Dialarium.Avalonia/Controls/Shared` | `GaugeBase`, `InstrumentGaugeBase` (incl. insight: trail, prediction, setpoint, history), `ReadingHistory`, `GaugeRange`, `GaugeStrings`, shared value layer |
+| `src/Dialarium.Avalonia/Controls/RadialGauge` | `RadialGauge`, presenter, render layers |
 | `src/Dialarium.Avalonia/Controls/LinearGauge` | `LinearGauge`, presenter, render layers |
 | `src/Dialarium.Avalonia/Measurements` | `MeasurementQuality`, `ReadingState`, `ThresholdSeverity`, `GaugeMath` |
 | `src/Dialarium.Avalonia/Themes` | `DialariumTheme`, palettes, tokens, control templates |

@@ -56,7 +56,9 @@
                   Ranges="{Binding GaugeRanges}" Orientation="{Binding LinearOrientation}"
                   IsDirectionReversed="{Binding LinearDirectionReversed}" MajorTickCount="{Binding GaugeMajorTicks}"
                   MovementMode="{Binding LinearMovementMode}" PointerStyle="{Binding LinearPointerStyle}"
-                  IsCyclic="{Binding LinearIsCyclic}"
+                  IsCyclic="{Binding LinearIsCyclic}" ValueStyle="{Binding LinearValueStyle}" Origin="{Binding LinearOrigin}"
+                  ShowTrail="{Binding GaugeShowTrail}" ShowPrediction="{Binding GaugeShowPrediction}" ShowHistory="{Binding GaugeShowHistory}"
+                  Setpoint="{Binding GaugeSetpoint}" SetpointTolerance="{Binding GaugeSetpointTolerance}" IsSetpointAligned="{Binding GaugeSetpointAligned}"
                   ShowNeedle="{Binding GaugeShowNeedle}" ShowValue="{Binding GaugeShowValue}"
                   ValueColoring="{Binding GaugeValueColoring}" IsAnimationEnabled="{Binding GaugeAnimate}"
                   AnimationDuration="{Binding GaugeAnimationDuration}" AnimationEasing="{Binding GaugeAnimationEasing}"
@@ -238,6 +240,24 @@
                   </ComboBox>
                   <TextBlock Text="Auto uses a triangle for a moving pointer and a plain line for a moving scale." Classes="hint" />
                   <CheckBox Content="Show value and unit" IsChecked="{Binding GaugeShowValue, Mode=TwoWay}" />
+                  <TextBlock Text="Value presentation" Classes="field-label" />
+                  <ComboBox x:Name="GaugeValueStyleEditor" ItemsSource="{x:Static views:GaugeEditing.LinearValueStyles}"
+                            SelectedItem="{Binding LinearValueStyle, Mode=TwoWay}" AutomationProperties.Name="Linear value presentation" />
+                  <TextBlock Text="Rail stays neutral until a warning or critical range, then takes the severity color, glow, and word. Bar fills from the minimum." Classes="hint" TextWrapping="Wrap" />
+                  <TextBlock Text="Bar origin (empty for none)" Classes="field-label" />
+                  <NumericUpDown x:Name="GaugeOriginEditor" Value="{Binding LinearOrigin, Mode=TwoWay, Converter={x:Static views:LinearGaugePage.OptionalNumber}}"
+                                 AutomationProperties.Name="Linear bar origin" />
+                  <TextBlock Text="Signed scales such as thrust or drive and regeneration grow from zero." Classes="hint" TextWrapping="Wrap" />
+                  <CheckBox x:Name="GaugeTrailEditor" Content="Motion trail (last 5 s)" IsChecked="{Binding GaugeShowTrail, Mode=TwoWay}" />
+                  <CheckBox x:Name="GaugePredictionEditor" Content="Prediction (10 s ahead; a trend vector on a tape)" IsChecked="{Binding GaugeShowPrediction, Mode=TwoWay}" />
+                  <CheckBox x:Name="GaugeHistoryEditor" Content="History: dwell ribbon, min/max, sparkline" IsChecked="{Binding GaugeShowHistory, Mode=TwoWay}" />
+                  <TextBlock Text="Setpoint (empty for none)" Classes="field-label" />
+                  <NumericUpDown x:Name="GaugeSetpointEditor" Value="{Binding GaugeSetpoint, Mode=TwoWay, Converter={x:Static views:LinearGaugePage.OptionalNumber}}"
+                                 AutomationProperties.Name="Linear setpoint" />
+                  <TextBlock Text="Setpoint tolerance" Classes="field-label" />
+                  <NumericUpDown Minimum="0" Value="{Binding GaugeSetpointTolerance, Mode=TwoWay}" AutomationProperties.Name="Linear setpoint tolerance" />
+                  <CheckBox x:Name="GaugeSetpointAlignedEditor" Content="Center the scale on the setpoint" IsChecked="{Binding GaugeSetpointAligned, Mode=TwoWay}"
+                            IsEnabled="{Binding #LiveGauge.HasSetpoint}" />
                   <TextBlock Text="Range coloring (Arc colors the linear bar)" Classes="field-label" />
                   <ComboBox ItemsSource="{Binding ValueColorings}" SelectedItem="{Binding GaugeValueColoring, Mode=TwoWay}"
                             AutomationProperties.Name="Linear value coloring" />
