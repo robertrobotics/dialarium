@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="using:Dialarium.Avalonia.Controls"
+             xmlns:local="using:Dialarium.Gallery.Examples"
+             x:Class="Dialarium.Gallery.Examples.DigitalDisplayExample"
+             x:DataType="local:EngineReadings">
+  <StackPanel Spacing="12">
+    <!-- Panel: the number with its history, prediction, limits and status. -->
+    <d:DigitalDisplay Label="Coolant temperature" Unit="°C" FormatString="F1"
+                      Value="{Binding Coolant}" Quality="{Binding CoolantQuality}">
+      <d:DigitalDisplay.Ranges>
+        <d:GaugeRange From="105" To="115" Severity="Warning" Label="Hot" />
+        <d:GaugeRange From="115" To="140" Severity="Critical" Label="Overheat" />
+      </d:DigitalDisplay.Ranges>
+    </d:DigitalDisplay>
+
+    <!-- A scale strip adds position on the whole range and out-of-range states. -->
+    <d:DigitalDisplay Label="Line pressure" Unit="bar" FormatString="F2"
+                      ShowScale="True" Minimum="0" Maximum="16" Setpoint="9"
+                      Value="{Binding Pressure}" />
+
+    <!-- Compact rows for dense banks; numbers keep their digits, labels trim first. -->
+    <d:DigitalDisplay DisplayStyle="Compact" Label="Turbo speed" Unit="rpm"
+                      FormatString="N0" OverflowBehavior="Scientific" Value="{Binding Turbo}" />
+
+    <!-- Readout: a frameless number to place inside a cluster. -->
+    <d:DigitalDisplay DisplayStyle="Readout" Label="Engine speed" Unit="rpm"
+                      FormatString="F0" Value="{Binding EngineSpeed}" />
+  </StackPanel>
+</UserControl>

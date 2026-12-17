@@ -838,18 +838,18 @@ public sealed class GalleryTests
             using var overview = window.CaptureRenderedFrame();
             var navigation = Required<ListBox>(window, "Navigation");
             var upcoming = Assert.IsType<ListBoxItem>(navigation.ContainerFromItem(
-                window.ViewModel.NavigationItems.First(entry => entry.Title == "DigitalDisplay")));
+                window.ViewModel.NavigationItems.First(entry => entry.Title == "StatusIndicator")));
             Assert.False(upcoming.IsEffectivelyEnabled);
             var header = Assert.IsType<ListBoxItem>(navigation.ContainerFromItem(
                 window.ViewModel.NavigationItems.First(entry => entry.IsHeader)));
             Assert.False(header.IsEffectivelyEnabled);
-            window.ViewModel.SelectedNavigationEntry = window.ViewModel.NavigationItems.First(entry => entry.Title == "DigitalDisplay");
+            window.ViewModel.SelectedNavigationEntry = window.ViewModel.NavigationItems.First(entry => entry.Title == "StatusIndicator");
             Assert.Equal(GallerySection.Overview, window.ViewModel.Section);
 
             var catalogue = Required<ItemsControl>(window, "InstrumentCatalogue");
             var cards = catalogue.GetVisualDescendants().OfType<Button>().ToArray();
             Assert.Equal(NavigationEntry.All.Count(entry => entry.IsInstrument), cards.Length);
-            Assert.Equal(2, cards.Count(card => card.IsEffectivelyEnabled));
+            Assert.Equal(3, cards.Count(card => card.IsEffectivelyEnabled));
             Activate(window, Assert.Single(cards, card => card.DataContext is NavigationEntry { Section: GallerySection.RadialGauge }));
             Assert.Equal(GallerySection.RadialGauge, window.ViewModel.Section);
             Assert.Equal("RadialGauge", window.ViewModel.BreadcrumbCurrent);

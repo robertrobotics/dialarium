@@ -98,8 +98,8 @@
         </Panel>
         <Border Grid.Row="3" Classes="inset" Margin="0,16,0,0">
           <StackPanel Spacing="8">
-            <TextBlock Text="2 OF 6 INSTRUMENTS LIVE" Classes="eyebrow" />
-            <ProgressBar Minimum="0" Maximum="6" Value="2" Height="4" MinHeight="4" CornerRadius="2"
+            <TextBlock Text="3 OF 6 INSTRUMENTS LIVE" Classes="eyebrow" />
+            <ProgressBar Minimum="0" Maximum="6" Value="3" Height="4" MinHeight="4" CornerRadius="2"
                          Foreground="{DynamicResource Gallery.Accent}" Background="{DynamicResource Gallery.Border}"
                          AutomationProperties.Name="Instruments available" />
             <TextBlock Text="Each instrument ships complete: light and dark modes, accessibility, tests, and docs."
@@ -211,6 +211,7 @@
 
           <views:RadialGaugePage x:Name="RadialPage" IsVisible="{Binding IsRadialGauge}" />
           <views:LinearGaugePage x:Name="LinearPage" IsVisible="{Binding IsLinearGauge}" />
+          <views:DigitalDisplayPage x:Name="DisplayPage" IsVisible="{Binding IsDigitalDisplay}" />
 
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="DIALARIUM" Classes="eyebrow" />

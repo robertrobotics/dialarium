@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Added **DigitalDisplay**, a numeric readout with three compositions:
+  `Panel` (label, alert badge, large number with unit, quality marker and trend,
+  a sparkline of recent history with limits, setpoint, and a dashed 10 s
+  projection, setpoint deviation, and status), frameless `Readout`, and one-row
+  `Compact` for dense banks. Numbers use tabular figures on a shared baseline
+  with their unit, stay neutral until a warning or critical range, and are
+  marked beside the number when uncertain, stale (dimmed), or bad (struck
+  through). A display has no scale unless `ShowScale` is set, which adds a scale
+  strip and out-of-range states. `OverflowBehavior="Scientific"` falls back to
+  scientific notation before the overflow marker; digits are never truncated.
+  The gallery's DigitalDisplay page plays a live engine-room console.
+- New public primitives `DigitalDisplayPresenter` and `GaugeBaselinePanel`.
+  `GaugeValuePresenter` gains `FallbackText`, `MinimumFontSize`, and
+  `IsOverflowing`, and measures with its `FontFeatures`. `GaugeStrings` gains
+  `UncertainBadge`, `StaleBadge`, and `BadBadge`.
+- The gallery's demo driver now timestamps samples for every instrument, so
+  LinearGauge trails and history warm up like RadialGauge's.
+
 - Redesigned LinearGauge the same way as RadialGauge. The new default `Rail`
   presentation draws a slim track with a neutral wedge pointer, a corridor for
   normal zones, and proximity-weighted warning and critical zones; it takes

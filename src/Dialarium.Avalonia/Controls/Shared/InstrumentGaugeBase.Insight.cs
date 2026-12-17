@@ -163,6 +163,12 @@ public abstract partial class InstrumentGaugeBase
     internal virtual bool IsVisiblePredictionMove(double from, double to) =>
         Math.Abs(GaugeMath.Normalize(to, Minimum, Maximum) - GaugeMath.Normalize(from, Minimum, Maximum)) > 0.005;
 
+    /// <summary>Whether the current sample may be projected forward by <see cref="PredictionHorizon"/>.</summary>
+    internal virtual bool CanPredict => true;
+
+    /// <summary>The rate, in units per second, below which the trend reads as steady: 0.2% of the scale per second.</summary>
+    internal virtual double SteadyRate => (Maximum - Minimum) * 0.002;
+
     /// <summary>The length of one turn on a cyclic scale, or zero when the scale does not wrap.</summary>
     internal virtual double CyclePeriod => 0;
 
@@ -232,14 +238,13 @@ public abstract partial class InstrumentGaugeBase
         var rate = usable ? _history.Slope(RateWindow, CyclePeriod) : null;
         SetAndRaise(RatePerSecondProperty, ref _ratePerSecond, rate);
         SetAndRaise(PredictedValueProperty, ref _predictedValue,
-            rate is { } r && PredictionHorizon > TimeSpan.Zero && double.IsFinite(Value)
+            rate is { } r && PredictionHorizon > TimeSpan.Zero && double.IsFinite(Value) && CanPredict
                 ? Value + (r * PredictionHorizon.TotalSeconds) : null);
 
         var trend = string.Empty;
         if (rate is { } slope && double.IsFinite(slope))
         {
-            var span = Maximum - Minimum;
-            var steady = Math.Abs(slope) < span * 0.002;
+            var steady = Math.Abs(slope) < SteadyRate;
             var arrow = steady ? strings.TrendSteady : slope > 0 ? strings.TrendRising : strings.TrendFalling;
             trend = string.Format(culture, strings.TrendFormat, arrow, slope);
         }
@@ -247,7 +252,7 @@ public abstract partial class InstrumentGaugeBase
         SetAndRaise(TrendTextProperty, ref _trendText, trend);
 
         var prediction = string.Empty;
-        if (ShowPrediction && _predictedValue is { } predicted && EffectiveValue is { } current && Maximum > Minimum)
+        if (ShowPrediction && _predictedValue is { } predicted && EffectiveValue is { } current && (!IsBounded || Maximum > Minimum))
         {
             var mapped = ToScaleValue(predicted);
             if (IsVisiblePredictionMove(current, mapped))

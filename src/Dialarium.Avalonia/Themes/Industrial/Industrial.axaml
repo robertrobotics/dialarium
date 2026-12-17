@@ -5,6 +5,7 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/DigitalDisplay.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -113,6 +114,28 @@
     <Style Selector="^ /template/ TextBlock#PART_LinearStatusText">
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.DigitalDisplay" TargetType="controls:DigitalDisplay"
+                BasedOn="{StaticResource Dialarium.ControlTheme.DigitalDisplay.Base}">
+    <Style Selector="^:panel /template/ Border#PART_DisplayHeader">
+      <Setter Property="BorderBrush" Value="{Binding ValueBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+      <Setter Property="BorderThickness" Value="3,0,0,0" />
+      <Setter Property="Padding" Value="8,2" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_DisplayLabel">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^:panel /template/ Border#PART_DisplayStatus">
+      <Setter Property="BorderBrush" Value="{Binding StateBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_DisplayStatusText">
+      <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
   </ControlTheme>
   <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">

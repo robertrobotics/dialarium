@@ -209,6 +209,7 @@ public sealed partial class MainWindow : Window
         // Without the sidebar, the macOS traffic lights sit over the header instead.
         Require<Border>("TitleBar").Padding = new Thickness(compact && OperatingSystem.IsMacOS() ? 88 : 28, 14);
         Require<ShowroomView>("Showroom").IsCompact = compact;
+        Require<DigitalDisplayPage>("DisplayPage").IsCompact = compact;
         var catalogue = Require<ItemsControl>("InstrumentCatalogue");
         catalogue.ItemsPanel = new FuncTemplate<Panel?>(() => new UniformGrid
         {

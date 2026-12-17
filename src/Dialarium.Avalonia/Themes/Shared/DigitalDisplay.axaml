@@ -1,0 +1,204 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Dialarium.Avalonia.Controls"
+                    xmlns:primitives="using:Dialarium.Avalonia.Primitives">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/InstrumentGauge.axaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <!--
+    DigitalDisplay compositions. Every template keeps the same part names for the number (PART_DisplayValue), its unit
+    (PART_DisplayUnit), the quality marker (PART_DisplayQuality), and the status (PART_DisplayStatusText), so palette
+    themes can restyle all three compositions with one set of selectors.
+  -->
+  <ControlTheme x:Key="Dialarium.ControlTheme.DigitalDisplay.Base" TargetType="controls:DigitalDisplay"
+                BasedOn="{StaticResource Dialarium.ControlTheme.InstrumentGauge.Base}">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border x:Name="PART_DisplaySurface" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                  BoxShadow="{DynamicResource Dialarium.Surface.Shadow}">
+            <Border x:Name="PART_DisplayFrame" BorderBrush="{TemplateBinding BorderBrush}">
+              <StackPanel Spacing="6">
+                <!-- The header's height is reserved, so an alarm badge never moves the number. -->
+                <Border x:Name="PART_DisplayHeader" MinHeight="22">
+                  <primitives:GaugeHeaderPanel x:Name="PART_DisplayHeaderPanel" IsCentered="False">
+                    <TextBlock x:Name="PART_DisplayLabel" Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <primitives:GaugeAlertBadge x:Name="PART_DisplayAlert"
+                        Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
+                        Background="{TemplateBinding AlertBrush}" FontFamily="{TemplateBinding FontFamily}"
+                        IsVisible="{TemplateBinding HasAlert}" VerticalAlignment="Center" />
+                  </primitives:GaugeHeaderPanel>
+                </Border>
+                <Grid x:Name="PART_DisplayReadout" ColumnDefinitions="*,Auto" ColumnSpacing="10"
+                      IsVisible="{TemplateBinding ShowValue}">
+                  <primitives:GaugeBaselinePanel x:Name="PART_DisplayNumber" Spacing="6" HorizontalAlignment="Left">
+                    <primitives:GaugeValuePresenter x:Name="PART_DisplayValue" ValueText="{TemplateBinding FormattedValue}"
+                        FallbackText="{TemplateBinding ScientificValue}"
+                        Foreground="{TemplateBinding EffectiveReadoutBrush}" MaximumFontSize="{TemplateBinding ValueFontSize}"
+                        FontFeatures="+tnum"
+                        OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <TextBlock x:Name="PART_DisplayUnit" Text="{TemplateBinding Unit}" FontSize="16"
+                               Foreground="{TemplateBinding TickBrush}" />
+                  </primitives:GaugeBaselinePanel>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Spacing="4" Margin="0,0,0,6">
+                    <Border x:Name="PART_DisplayQuality" IsVisible="{TemplateBinding HasQualityMarker}" HorizontalAlignment="Right"
+                            BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                      <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}"
+                                 FontSize="10" FontWeight="Bold" />
+                    </Border>
+                    <TextBlock x:Name="PART_DisplayTrend" Text="{TemplateBinding TrendText}" IsVisible="{TemplateBinding HasTrend}"
+                               FontSize="12" FontFeatures="+tnum" HorizontalAlignment="Right" Foreground="{TemplateBinding TickBrush}" />
+                  </StackPanel>
+                </Grid>
+                <primitives:DigitalDisplayPresenter x:Name="PART_DisplayContext"
+                    Display="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+                <Grid x:Name="PART_DisplayInsight" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <Grid.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                      <Binding Path="HasSetpoint" RelativeSource="{RelativeSource TemplatedParent}" />
+                      <Binding Path="HasPrediction" RelativeSource="{RelativeSource TemplatedParent}" />
+                    </MultiBinding>
+                  </Grid.IsVisible>
+                  <TextBlock x:Name="PART_DisplayDeviation" Text="{TemplateBinding DeviationText}" IsVisible="{TemplateBinding HasSetpoint}"
+                             FontSize="11" FontFeatures="+tnum" Foreground="{TemplateBinding TickBrush}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="PART_DisplayPrediction" Grid.Column="1" Text="{TemplateBinding PredictionText}"
+                             IsVisible="{TemplateBinding HasPrediction}" FontSize="11" FontFeatures="+tnum"
+                             Foreground="{TemplateBinding EffectiveValueBrush}" />
+                </Grid>
+                <ContentPresenter x:Name="PART_ReadoutContent" Content="{TemplateBinding ReadoutContent}"
+                    ContentTemplate="{TemplateBinding ReadoutContentTemplate}" IsVisible="{TemplateBinding HasReadoutContent}"
+                    FontSize="11" Foreground="{TemplateBinding TickBrush}" IsHitTestVisible="False" />
+                <Border x:Name="PART_DisplayStatus">
+                  <TextBlock x:Name="PART_DisplayStatusText" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StateBrush}"
+                             FontSize="11" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </Border>
+          </Border>
+          <!-- An alarm rings the whole card in its severity color, alongside the badge's shape and word. -->
+          <Border x:Name="PART_DisplayAlarmRing" IsVisible="{TemplateBinding HasAlert}" IsHitTestVisible="False"
+                  BorderBrush="{TemplateBinding AlertBrush}" BorderThickness="1.5" CornerRadius="{TemplateBinding CornerRadius}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:readout">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_DisplaySurface" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+            <StackPanel Spacing="2" HorizontalAlignment="Center">
+              <TextBlock x:Name="PART_DisplayLabel" Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis"
+                         HorizontalAlignment="Center" FontSize="12" Foreground="{TemplateBinding TickBrush}" />
+              <primitives:GaugeBaselinePanel x:Name="PART_DisplayNumber" Spacing="5" HorizontalAlignment="Center"
+                                             IsVisible="{TemplateBinding ShowValue}">
+                <primitives:GaugeValuePresenter x:Name="PART_DisplayValue" ValueText="{TemplateBinding FormattedValue}"
+                    FallbackText="{TemplateBinding ScientificValue}"
+                    Foreground="{TemplateBinding EffectiveReadoutBrush}" MaximumFontSize="{TemplateBinding ValueFontSize}"
+                    FontFeatures="+tnum"
+                    OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
+                <TextBlock x:Name="PART_DisplayUnit" Text="{TemplateBinding Unit}" FontSize="14"
+                           Foreground="{TemplateBinding TickBrush}" />
+              </primitives:GaugeBaselinePanel>
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                <Border x:Name="PART_DisplayQuality" IsVisible="{TemplateBinding HasQualityMarker}" VerticalAlignment="Center"
+                        BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                  <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}"
+                             FontSize="10" FontWeight="Bold" />
+                </Border>
+                <primitives:GaugeAlertBadge x:Name="PART_DisplayAlert"
+                    Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
+                    Background="{TemplateBinding AlertBrush}" FontFamily="{TemplateBinding FontFamily}"
+                    IsVisible="{TemplateBinding HasAlert}" VerticalAlignment="Center" />
+                <TextBlock x:Name="PART_DisplayTrend" Text="{TemplateBinding TrendText}" IsVisible="{TemplateBinding HasTrend}"
+                           FontSize="11" FontFeatures="+tnum" VerticalAlignment="Center" Foreground="{TemplateBinding TickBrush}" />
+              </StackPanel>
+              <primitives:DigitalDisplayPresenter x:Name="PART_DisplayContext" ShowSparkline="False" Margin="0,4,0,0"
+                  Display="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+              <TextBlock x:Name="PART_DisplayStatusText" Text="{TemplateBinding StatusText}" Foreground="{TemplateBinding StateBrush}"
+                         FontSize="11" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="^:compact">
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Dialarium.Radius.Input}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding StatusText, RelativeSource={RelativeSource Self}}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_DisplaySurface" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" MinHeight="36">
+            <!-- The number is docked before the label, so it keeps its digits and the label trims first. -->
+            <DockPanel>
+              <Panel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0">
+                <Border x:Name="PART_DisplayQuality" VerticalAlignment="Center"
+                        BorderBrush="{TemplateBinding StateBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                  <Border.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="HasQualityMarker" RelativeSource="{RelativeSource TemplatedParent}" />
+                      <Binding Path="!HasAlert" RelativeSource="{RelativeSource TemplatedParent}" />
+                    </MultiBinding>
+                  </Border.IsVisible>
+                  <TextBlock Text="{TemplateBinding QualityText}" Foreground="{TemplateBinding StateBrush}"
+                             FontSize="10" FontWeight="Bold" />
+                </Border>
+                <primitives:GaugeAlertBadge x:Name="PART_DisplayAlert"
+                    Severity="{TemplateBinding AlertSeverity}" Text="{TemplateBinding AlertText}"
+                    Background="{TemplateBinding AlertBrush}" FontFamily="{TemplateBinding FontFamily}"
+                    IsVisible="{TemplateBinding HasAlert}" VerticalAlignment="Center" />
+              </Panel>
+              <primitives:GaugeBaselinePanel x:Name="PART_DisplayNumber" DockPanel.Dock="Right" Spacing="4" Margin="10,0,0,0"
+                                             VerticalAlignment="Center" IsVisible="{TemplateBinding ShowValue}">
+                <primitives:GaugeValuePresenter x:Name="PART_DisplayValue" ValueText="{TemplateBinding FormattedValue}"
+                    FallbackText="{TemplateBinding ScientificValue}" MinWidth="56" TextAlignment="Right"
+                    Foreground="{TemplateBinding EffectiveReadoutBrush}" MaximumFontSize="22" MinimumFontSize="12"
+                    FontFeatures="+tnum"
+                    OverflowText="{Binding Strings.Overflow, RelativeSource={RelativeSource TemplatedParent}}" />
+                <TextBlock x:Name="PART_DisplayUnit" Text="{TemplateBinding Unit}" FontSize="12" MinWidth="24"
+                           Foreground="{TemplateBinding TickBrush}" />
+              </primitives:GaugeBaselinePanel>
+              <primitives:DigitalDisplayPresenter x:Name="PART_DisplayContext" DockPanel.Dock="Right" Width="64" Margin="10,0,0,0"
+                  ShowScaleStrip="False" ShowDetails="False" SparklineHeight="22" VerticalAlignment="Center"
+                  IsVisible="{TemplateBinding ShowHistory}"
+                  Display="{Binding RelativeSource={RelativeSource TemplatedParent}}" />
+              <TextBlock x:Name="PART_DisplayLabel" Text="{TemplateBinding Label}" TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="^ /template/ TextBlock#PART_DisplayLabel">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
+      <Setter Property="FontWeight" Value="Light" />
+    </Style>
+    <Style Selector="^:compact /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <!-- Quality is never colour alone: the marker word sits beside the number, and the number itself changes form. -->
+    <Style Selector="^:stale /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="^:missing /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="^:bad /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
+      <Setter Property="Opacity" Value="0.5" />
+      <Setter Property="TextDecorations" Value="Strikethrough" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

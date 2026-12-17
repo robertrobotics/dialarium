@@ -133,7 +133,10 @@ public abstract class GaugeBase : TemplatedControl
     public bool ReducedMotion { get => GetValue(ReducedMotionProperty); set => SetValue(ReducedMotionProperty, value); }
     /// <summary>Gets or sets a transition duration from zero to one second.</summary>
     public TimeSpan AnimationDuration { get => GetValue(AnimationDurationProperty); set => SetValue(AnimationDurationProperty, value); }
-    /// <summary>Gets the clamped or cyclically wrapped finite drawing value, or null for unusable data/configuration.</summary>
+    /// <summary>
+    /// Gets the clamped or cyclically wrapped finite drawing value, or null for unusable data/configuration. An
+    /// instrument without a scale, such as a <see cref="DigitalDisplay"/> whose scale is hidden, reports the reading unclamped.
+    /// </summary>
     public double? EffectiveValue => _effectiveValue;
     /// <summary>Gets the scale-related state of the raw or cyclically wrapped reading, independently of quality.</summary>
     public ReadingState ReadingState => _readingState;
@@ -151,11 +154,22 @@ public abstract class GaugeBase : TemplatedControl
     internal event Action? ScaleChanged;
     internal event Action<bool>? ReadingChanged;
     internal GaugeBand[] Bands { get; private set; } = [];
+    /// <summary>Gets the configured threshold intervals, captured when <see cref="Ranges"/> last changed.</summary>
+    internal IReadOnlyList<GaugeRange> ConfiguredRanges => _ranges;
     internal string[] TickLabels { get; private set; } = [];
     internal bool HasUsableReading => EffectiveValue.HasValue && Quality != MeasurementQuality.Bad;
     internal string AccessibleValue => $"{FormattedValue} {Unit}; {StatusText}".Trim();
+    /// <summary>Gets whether <see cref="Minimum"/> and <see cref="Maximum"/> bound the reading; see <see cref="HasScale"/>.</summary>
+    internal bool IsBounded => HasScale;
     private GaugeStrings Messages => Strings ?? GaugeStrings.Default;
-    private bool HasValidBounds => double.IsFinite(Minimum) && double.IsFinite(Maximum) && Minimum < Maximum;
+    private bool HasValidBounds => !HasScale || (double.IsFinite(Minimum) && double.IsFinite(Maximum) && Minimum < Maximum);
+
+    /// <summary>
+    /// Gets whether the instrument presents a scale. Without one, <see cref="Minimum"/> and <see cref="Maximum"/> are
+    /// ignored: the reading is never below or above range, <see cref="EffectiveValue"/> is not clamped, and only
+    /// <see cref="Ranges"/> classify it. Call <see cref="RefreshConfiguration"/> when the answer changes.
+    /// </summary>
+    protected virtual bool HasScale => true;
 
     /// <summary>Validates values arriving through bindings as well as direct property assignment.</summary>
     protected virtual bool IsConfigurationValid() =>
@@ -311,18 +325,8 @@ public abstract class GaugeBase : TemplatedControl
         var legend = new StringBuilder();
         if (ConfigurationError is null)
         {
-            TickLabels = new string[MajorTickCount];
-            for (var index = 0; index < TickLabels.Length; index++)
-            {
-                TickLabels[index] = GaugeMath.Interpolate(Minimum, Maximum, (double)index / (MajorTickCount - 1))
-                    .ToString(TickLabelFormat, culture);
-            }
-
-            var endpoints = new SortedSet<double> { Minimum, Maximum };
             foreach (var range in _ranges)
             {
-                endpoints.Add(Math.Clamp(range.From, Minimum, Maximum));
-                endpoints.Add(Math.Clamp(range.To, Minimum, Maximum));
                 if (legend.Length > 0)
                 {
                     legend.Append("; ");
@@ -335,6 +339,23 @@ public abstract class GaugeBase : TemplatedControl
                 {
                     legend.Append(" (").Append(range.Label).Append(')');
                 }
+            }
+        }
+
+        if (ConfigurationError is null && HasScale)
+        {
+            TickLabels = new string[MajorTickCount];
+            for (var index = 0; index < TickLabels.Length; index++)
+            {
+                TickLabels[index] = GaugeMath.Interpolate(Minimum, Maximum, (double)index / (MajorTickCount - 1))
+                    .ToString(TickLabelFormat, culture);
+            }
+
+            var endpoints = new SortedSet<double> { Minimum, Maximum };
+            foreach (var range in _ranges)
+            {
+                endpoints.Add(Math.Clamp(range.From, Minimum, Maximum));
+                endpoints.Add(Math.Clamp(range.To, Minimum, Maximum));
             }
 
             var bands = new List<GaugeBand>();
@@ -363,7 +384,7 @@ public abstract class GaugeBase : TemplatedControl
         GaugeRange? winner = null;
         foreach (var range in _ranges)
         {
-            if (value >= range.From && (value < range.To || (value == Maximum && range.To == Maximum))
+            if (value >= range.From && (value < range.To || (HasScale && value == Maximum && range.To == Maximum))
                 && (winner is null || range.Severity >= winner.Severity))
             {
                 winner = range;
@@ -382,11 +403,11 @@ public abstract class GaugeBase : TemplatedControl
         var state = !HasValidBounds ? ReadingState.InvalidRange
             : double.IsNaN(Value) ? ReadingState.Missing
             : !finite ? ReadingState.InvalidValue
-            : reading < Minimum ? ReadingState.BelowRange
-            : reading > Maximum ? ReadingState.AboveRange : ReadingState.Normal;
+            : HasScale && reading < Minimum ? ReadingState.BelowRange
+            : HasScale && reading > Maximum ? ReadingState.AboveRange : ReadingState.Normal;
         SetAndRaise(ReadingStateProperty, ref _readingState, state);
         SetAndRaise(EffectiveValueProperty, ref _effectiveValue,
-            ConfigurationError is null && finite ? Math.Clamp(reading, Minimum, Maximum) : null);
+            ConfigurationError is null && finite ? HasScale ? Math.Clamp(reading, Minimum, Maximum) : reading : null);
         SetAndRaise(ActiveRangeProperty, ref _activeRange,
             ConfigurationError is null && finite ? SelectRange(reading) : null);
         var formatted = double.IsNaN(Value) ? Messages.MissingValue

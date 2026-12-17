@@ -5,6 +5,7 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/DigitalDisplay.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -95,6 +96,16 @@
       <Setter Property="Padding" Value="0,3,0,0" />
     </Style>
     <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_LinearValue">
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.DigitalDisplay" TargetType="controls:DigitalDisplay"
+                BasedOn="{StaticResource Dialarium.ControlTheme.DigitalDisplay.Base}">
+    <Style Selector="^:panel /template/ Border#PART_DisplayFrame">
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+    <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
       <Setter Property="FontWeight" Value="Normal" />
     </Style>
   </ControlTheme>
