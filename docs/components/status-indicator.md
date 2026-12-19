@@ -10,7 +10,7 @@ Configure [DialariumTheme](../getting-started.md) and declare
 <controls:StatusIndicator Label="Drive ready" State="{Binding DriveState}" />
 ```
 
-![Tiles, lamps, sizes, and badges in the Modern dark palette: running, unacknowledged warning and fault, acknowledged trip, off, and unknown](../images/status-indicator-modern-dark.png)
+![Tiles, lamps, sizes, and badges for a water treatment plant in the Modern dark palette: running, unacknowledged warning and fault, acknowledged trip, off, and unknown](../images/status-indicator-modern-dark.png)
 
 ## What makes it a good status lamp
 
@@ -35,15 +35,15 @@ palette theme or your own styles can restyle all three at once.
 | `Appearance` | Use it for | Contents |
 | --- | --- | --- |
 | `Dot` (default) | Lamp columns, legends, status bars | The lamp and the label. Without a label, the state word. With `ShowLabel="False"`, the lamp alone; the label, state, and detail stay in the tooltip and the accessible description. |
-| `Badge` | Tables, headers, bridge link strips | The label, then a tinted pill with a small lamp and the state word. Attention rings the pill. |
+| `Badge` | Tables, headers, link strips | The label, then a tinted pill with a small lamp and the state word. Attention rings the pill. |
 | `Tile` | Dashboards and overview pages | A card with a large lamp, the label, an optional `Detail` line, and the state word on the right. Warnings and errors ring the whole tile in their colour; normal, off, and unknown tiles stay calm. |
 
 ```xml
-<controls:StatusIndicator Appearance="Tile" Label="Steering gear"
-                          State="{Binding SteeringState}" Detail="{Binding SteeringDetail}"
-                          RequiresAttention="{Binding SteeringUnacknowledged}" />
+<controls:StatusIndicator Appearance="Tile" Label="Chlorine dosing"
+                          State="{Binding DosingState}" Detail="{Binding DosingDetail}"
+                          RequiresAttention="{Binding DosingUnacknowledged}" />
 
-<controls:StatusIndicator Appearance="Badge" Label="Autopilot" State="Disabled" StateText="Standby" />
+<controls:StatusIndicator Appearance="Badge" Label="Remote access" State="Disabled" StateText="Locked" />
 
 <controls:StatusIndicator State="{Binding PumpState}" ShowLabel="False" IndicatorSize="10" />
 ```
@@ -79,7 +79,7 @@ itself, and it has no acknowledge button. A typical host follows ISA-18.2:
    keep `RequiresAttention` set until it is acknowledged (return to normal,
    unacknowledged).
 
-The gallery's StatusIndicator page plays this host with a vessel overview:
+The gallery's StatusIndicator page plays this host with a water treatment plant overview:
 switch scenarios, watch halos appear, and acknowledge them.
 
 ## Calm normal (high-performance HMI)

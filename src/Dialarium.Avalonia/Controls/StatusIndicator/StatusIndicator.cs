@@ -126,7 +126,7 @@ public class StatusIndicator : TemplatedControl
     public StatusState State { get => GetValue(StateProperty); set => SetValue(StateProperty, value); }
     /// <summary>Gets or sets the composition; the default is <see cref="StatusIndicatorAppearance.Dot"/>.</summary>
     public StatusIndicatorAppearance Appearance { get => GetValue(AppearanceProperty); set => SetValue(AppearanceProperty, value); }
-    /// <summary>Gets or sets what the indicator describes, such as "Drive ready" or "Bilge pump 2".</summary>
+    /// <summary>Gets or sets what the indicator describes, such as "Drive ready" or "Dosing pump 2".</summary>
     public string? Label { get => GetValue(LabelProperty); set => SetValue(LabelProperty, value); }
     /// <summary>
     /// Gets or sets whether the label is drawn. When false the lamp stands alone; the label and state stay in the tooltip
@@ -193,7 +193,7 @@ public class StatusIndicator : TemplatedControl
     public bool HasDetail => _hasDetail;
     /// <summary>
     /// Gets the full description used for the tooltip and assistive technology, such as
-    /// "Bilge pump 2 · Warning · Needs attention · High level".
+    /// "Dosing pump 2 · Warning · Needs attention · Low flow".
     /// </summary>
     public string Description => _description;
 

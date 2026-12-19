@@ -39,14 +39,14 @@ public sealed class GalleryStatusIndicatorTests
             Assert.Contains("BooleanToStatusConverter", StatusIndicatorPage.Source, StringComparison.Ordinal);
             var acknowledge = Assert.IsType<Button>(page.FindControl<Button>("AcknowledgeButton"));
             Assert.False(acknowledge.IsEnabled);
-            FoundationRenderingTests.CaptureReviewFrame(window, "status-underway");
+            FoundationRenderingTests.CaptureReviewFrame(window, "status-running");
 
             Assert.IsType<ListBox>(page.FindControl<ListBox>("ScenarioPicker")).SelectedIndex = 2;
-            Assert.Equal(VesselScenario.Emergency, page.Scenario);
-            var fire = Assert.Single(page.LiveIndicators, indicator => indicator.Label == "Fire detection");
+            Assert.Equal(PlantScenario.Emergency, page.Scenario);
+            var fire = Assert.Single(page.LiveIndicators, indicator => indicator.Label == "Gas detection");
             Assert.Equal(StatusState.Error, fire.State);
             Assert.True(fire.RequiresAttention);
-            Assert.All(page.LiveIndicators.Where(indicator => indicator.State is StatusState.Normal or StatusState.Disabled && indicator.Label is "GPS" or "Radar"),
+            Assert.All(page.LiveIndicators.Where(indicator => indicator.State is StatusState.Normal or StatusState.Disabled && indicator.Label is "Lab LIMS" or "UV reactor"),
                 indicator => Assert.False(indicator.RequiresAttention));
             Assert.True(acknowledge.IsEnabled);
             Assert.Contains("waiting for acknowledgement", Assert.IsType<TextBlock>(page.FindControl<TextBlock>("AttentionSummary")).Text, StringComparison.Ordinal);
@@ -177,9 +177,9 @@ public sealed class GalleryStatusIndicatorTests
             // Every snippet the playground writes must load as real XAML.
             var root = (UserControl)AvaloniaRuntimeXamlLoader.Load(
                 "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:d=\"using:Dialarium.Avalonia.Controls\">"
-                + page.PlayXaml.Replace("{Binding SteeringState}", "Warning", StringComparison.Ordinal)
-                    .Replace("{Binding SteeringDetail}", "Detail", StringComparison.Ordinal)
-                    .Replace("{Binding SteeringUnacknowledged}", "True", StringComparison.Ordinal)
+                + page.PlayXaml.Replace("{Binding DosingState}", "Warning", StringComparison.Ordinal)
+                    .Replace("{Binding DosingDetail}", "Detail", StringComparison.Ordinal)
+                    .Replace("{Binding DosingUnacknowledged}", "True", StringComparison.Ordinal)
                 + "</UserControl>", typeof(StatusIndicator).Assembly);
             Assert.IsType<StatusIndicator>(root.Content);
             var playground = Assert.IsType<Border>(page.FindControl<Border>("PlaygroundCard"));

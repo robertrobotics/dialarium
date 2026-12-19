@@ -13,82 +13,82 @@ using Dialarium.Gallery.Examples;
 namespace Dialarium.Gallery.Views;
 
 /// <summary>Scenarios for the live overview. Each one is a complete, deterministic set of equipment states.</summary>
-public enum VesselScenario
+public enum PlantScenario
 {
-    Underway,
+    Running,
     Degraded,
     Emergency,
     NetworkLost,
 }
 
 /// <summary>
-/// The StatusIndicator page: a vessel overview whose scenarios raise and clear states, every state in every
+/// The StatusIndicator page: a water treatment plant overview whose scenarios raise and clear states, every state in every
 /// appearance, a playground, and copyable XAML. The page plays the host: it decides states and acknowledgement.
 /// </summary>
 public sealed partial class StatusIndicatorPage : UserControl
 {
-    private static readonly IReadOnlyList<(VesselScenario Scenario, string Name)> Scenarios =
+    private static readonly IReadOnlyList<(PlantScenario Scenario, string Name)> Scenarios =
     [
-        (VesselScenario.Underway, "Underway"),
-        (VesselScenario.Degraded, "Degraded"),
-        (VesselScenario.Emergency, "Emergency"),
-        (VesselScenario.NetworkLost, "Network lost"),
+        (PlantScenario.Running, "Running"),
+        (PlantScenario.Degraded, "Degraded"),
+        (PlantScenario.Emergency, "Emergency"),
+        (PlantScenario.NetworkLost, "Network lost"),
     ];
 
     private static readonly IReadOnlyList<SystemDefinition> Tiles =
     [
-        new("Main engine",
-            [Up(StatusState.Normal, "Running", "1,480 rpm · 72 % load"), Up(StatusState.Normal, "Running", "1,320 rpm · derated"),
-             Up(StatusState.Error, "Shutdown", "Lube oil pressure low"), NoData("No data from engine control")]),
-        new("Generator 2",
-            [Up(StatusState.Normal, "Online", "412 kW · 50.0 Hz"), Up(StatusState.Warning, "Overload", "96 % · load shedding armed"),
-             Up(StatusState.Normal, "Online", "Feeding the emergency bus"), NoData("No data from power management")]),
-        new("Steering gear",
-            [Up(StatusState.Normal, "Ready", "Pump 1 in service"), Up(StatusState.Warning, null, "Hydraulic oil temperature high"),
-             Up(StatusState.Warning, null, "Pump 1 failed · pump 2 running"), NoData("No data from steering control")]),
-        new("Fire detection",
-            [Up(StatusState.Normal, "Armed", "36 loops healthy"), Up(StatusState.Normal, "Armed", "36 loops healthy"),
-             Up(StatusState.Error, "Fire", "Engine room aft · zone 4"), NoData("Panel not reporting")]),
-        new("Bilge level",
-            [Up(StatusState.Normal, "Dry", "All wells below alarm level"), Up(StatusState.Normal, "Dry", "All wells below alarm level"),
-             Up(StatusState.Warning, "High level", "Engine room well · pump started"), NoData("No data from bilge alarm unit")]),
-        new("Shore power",
-            [Up(StatusState.Disabled, "Off", "Not connected"), Up(StatusState.Disabled, "Off", "Not connected"),
-             Up(StatusState.Disabled, "Off", "Not connected"), Up(StatusState.Disabled, "Off", "Not connected")]),
+        new("Raw water intake",
+            [Up(StatusState.Normal, "Running", "1,240 m³/h · 3 pumps"), Up(StatusState.Normal, "Running", "980 m³/h · screen cleaning"),
+             Up(StatusState.Error, "Tripped", "Intake screen blocked"), NoData("No data from intake PLC")]),
+        new("Filter bank 2",
+            [Up(StatusState.Normal, "Online", "Δp 0.18 bar"), Up(StatusState.Warning, "Backwash due", "Δp 0.42 bar"),
+             Up(StatusState.Normal, "Online", "Δp 0.21 bar"), NoData("No data from filter controller")]),
+        new("Chlorine dosing",
+            [Up(StatusState.Normal, "Dosing", "Residual 0.8 mg/L"), Up(StatusState.Warning, null, "Residual low · 0.3 mg/L"),
+             Up(StatusState.Warning, null, "Pump 1 failed · pump 2 running"), NoData("No data from dosing skid")]),
+        new("Gas detection",
+            [Up(StatusState.Normal, "Armed", "12 sensors healthy"), Up(StatusState.Normal, "Armed", "12 sensors healthy"),
+             Up(StatusState.Error, "Leak", "Chlorine room · 3 ppm"), NoData("Panel not reporting")]),
+        new("Clear water tank",
+            [Up(StatusState.Normal, "OK", "Level 72 %"), Up(StatusState.Normal, "OK", "Level 68 %"),
+             Up(StatusState.Warning, "High level", "Level 94 % · inlet throttled"), NoData("No data from level transmitter")]),
+        new("Standby generator",
+            [Up(StatusState.Disabled, "Off", "Grid supply healthy"), Up(StatusState.Disabled, "Off", "Grid supply healthy"),
+             Up(StatusState.Disabled, "Off", "Grid supply healthy"), Up(StatusState.Disabled, "Off", "Grid supply healthy")]),
     ];
 
     private static readonly IReadOnlyList<SystemDefinition> Lamps =
     [
-        new("Fuel pump A", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal), NoData()]),
-        new("Fuel pump B", [Up(StatusState.Normal), Up(StatusState.Error, "Tripped"), Up(StatusState.Error, "Tripped"), NoData()]),
-        new("Lube oil pump", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Error, "Low pressure"), NoData()]),
-        new("Cooling water pump", [Up(StatusState.Normal), Up(StatusState.Warning, "Low flow"), Up(StatusState.Warning, "Low flow"), NoData()]),
-        new("Purifier", [Up(StatusState.Disabled, "Standby"), Up(StatusState.Disabled, "Standby"), Up(StatusState.Disabled, "Standby"), NoData()]),
-        new("Air compressor", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal), NoData()]),
-        new("Boiler", [Up(StatusState.Disabled, "Off"), Up(StatusState.Disabled, "Off"), Up(StatusState.Disabled, "Off"), NoData()]),
-        new("Ventilation fan", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Warning, "Fire damper closed"), NoData()]),
+        new("Intake pump A", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal), NoData()]),
+        new("Intake pump B", [Up(StatusState.Normal), Up(StatusState.Error, "Tripped"), Up(StatusState.Error, "Tripped"), NoData()]),
+        new("Dosing pump 1", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Error, "Failed"), NoData()]),
+        new("Aeration blower", [Up(StatusState.Normal), Up(StatusState.Warning, "Low flow"), Up(StatusState.Warning, "Low flow"), NoData()]),
+        new("Sludge press", [Up(StatusState.Disabled, "Standby"), Up(StatusState.Disabled, "Standby"), Up(StatusState.Disabled, "Standby"), NoData()]),
+        new("UV reactor", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal), NoData()]),
+        new("Backwash pump", [Up(StatusState.Disabled, "Off"), Up(StatusState.Disabled, "Off"), Up(StatusState.Disabled, "Off"), NoData()]),
+        new("Ventilation fan", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Warning, "Damper closed"), NoData()]),
     ];
 
     private static readonly IReadOnlyList<SystemDefinition> Links =
     [
-        new("GPS", [Up(StatusState.Normal, "Fix"), Up(StatusState.Normal, "Fix"), Up(StatusState.Normal, "Fix"), Up(StatusState.Normal, "Fix")]),
-        new("AIS", [Up(StatusState.Normal), Up(StatusState.Warning, "No signal"), Up(StatusState.Warning, "No signal"), Up(StatusState.Normal)]),
-        new("Radar", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal)]),
-        new("Autopilot", [Up(StatusState.Disabled, "Standby"), Up(StatusState.Disabled, "Standby"), Up(StatusState.Disabled, "Off"), Up(StatusState.Disabled, "Standby")]),
-        new("ECDIS", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Warning, "Route alarm"), Up(StatusState.Warning, "Sensor lost")]),
+        new("SCADA", [Up(StatusState.Normal, "Online"), Up(StatusState.Normal, "Online"), Up(StatusState.Normal, "Online"), Up(StatusState.Warning, "Degraded")]),
+        new("Historian", [Up(StatusState.Normal), Up(StatusState.Warning, "Buffering"), Up(StatusState.Warning, "Buffering"), Up(StatusState.Normal)]),
+        new("Lab LIMS", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Normal)]),
+        new("Remote access", [Up(StatusState.Disabled, "Locked"), Up(StatusState.Disabled, "Locked"), Up(StatusState.Disabled, "Off"), Up(StatusState.Disabled, "Locked")]),
+        new("Weather feed", [Up(StatusState.Normal), Up(StatusState.Normal), Up(StatusState.Warning, "Storm alert"), Up(StatusState.Warning, "Stale")]),
     ];
 
     private static readonly IReadOnlyList<(StatusState State, string Shape, string Label, string Word, string Detail)> MatrixRows =
     [
         (StatusState.Normal, "Lit circle with a check", "Drive ready", "Ready", "Pump 1 in service"),
         (StatusState.Warning, "Lit triangle with an exclamation mark", "Filter differential", "High", "Clean within 24 h"),
-        (StatusState.Error, "Lit octagon with a cross", "Emergency stop", "Pressed", "Bridge console"),
+        (StatusState.Error, "Lit octagon with a cross", "Emergency stop", "Pressed", "Line 2 console"),
         (StatusState.Disabled, "Unlit ring with a slash", "Heater", "Off", "Out of service"),
         (StatusState.Unknown, "Unlit dashed ring with a question mark", "Door interlock", "No data", "PLC not reporting"),
     ];
 
     private readonly List<(StatusIndicator Indicator, SystemDefinition System)> _live = [];
-    private VesselScenario _scenario = VesselScenario.Underway;
+    private PlantScenario _scenario = PlantScenario.Running;
     private bool _compact;
     private bool _resetting;
     private bool _customSize;
@@ -118,7 +118,7 @@ public sealed partial class StatusIndicatorPage : UserControl
         BuildMatrix();
         var picker = Require<ListBox>("ScenarioPicker");
         picker.ItemsSource = Scenarios.Select(scenario => scenario.Name).ToArray();
-        ApplyScenario(VesselScenario.Underway, raiseAttention: false);
+        ApplyScenario(PlantScenario.Running, raiseAttention: false);
         picker.SelectedIndex = 0;
         Require<SelectableTextBlock>("StatusXamlText").Inlines = XamlHighlighter.Render(Source, Source);
         InitializePlayground();
@@ -140,7 +140,7 @@ public sealed partial class StatusIndicatorPage : UserControl
     internal string PlayXaml => _playXaml;
 
     /// <summary>Gets the scenario on display.</summary>
-    internal VesselScenario Scenario => _scenario;
+    internal PlantScenario Scenario => _scenario;
 
     /// <summary>Narrow windows stack the overview, the tiles, and the playground in one column.</summary>
     public bool IsCompact
@@ -174,7 +174,7 @@ public sealed partial class StatusIndicatorPage : UserControl
     }
 
     /// <summary>Applies a scenario as a host would: states change, and every newly abnormal state needs attention.</summary>
-    internal void ApplyScenario(VesselScenario scenario, bool raiseAttention = true)
+    internal void ApplyScenario(PlantScenario scenario, bool raiseAttention = true)
     {
         _scenario = scenario;
         var pulse = Require<CheckBox>("PulseEditor").IsChecked == true;
@@ -320,9 +320,9 @@ public sealed partial class StatusIndicatorPage : UserControl
             var indicator = PlaygroundIndicator;
             indicator.State = StatusState.Warning;
             indicator.Appearance = StatusIndicatorAppearance.Tile;
-            indicator.Label = "Steering gear";
+            indicator.Label = "Chlorine dosing";
             indicator.StateText = null;
-            indicator.Detail = "Hydraulic oil temperature high";
+            indicator.Detail = "Residual low · 0.3 mg/L";
             indicator.ShowLabel = true;
             indicator.RequiresAttention = true;
             indicator.IsAnimationEnabled = false;
@@ -442,7 +442,7 @@ public sealed partial class StatusIndicatorPage : UserControl
             Add("Label", indicator.Label);
         }
 
-        Add("State", "{Binding SteeringState}");
+        Add("State", "{Binding DosingState}");
         if (!string.IsNullOrEmpty(indicator.StateText))
         {
             Add("StateText", indicator.StateText);
@@ -450,10 +450,10 @@ public sealed partial class StatusIndicatorPage : UserControl
 
         if (!string.IsNullOrEmpty(indicator.Detail))
         {
-            Add("Detail", "{Binding SteeringDetail}");
+            Add("Detail", "{Binding DosingDetail}");
         }
 
-        Add("RequiresAttention", "{Binding SteeringUnacknowledged}");
+        Add("RequiresAttention", "{Binding DosingUnacknowledged}");
         if (!indicator.ShowLabel)
         {
             Add("ShowLabel", "False");
@@ -501,6 +501,6 @@ public sealed partial class StatusIndicatorPage : UserControl
     private T Require<T>(string name) where T : Control =>
         this.FindControl<T>(name) ?? throw new InvalidOperationException($"Gallery element '{name}' is missing.");
 
-    /// <summary>One piece of equipment and its state in each scenario, indexed by <see cref="VesselScenario"/>.</summary>
+    /// <summary>One piece of equipment and its state in each scenario, indexed by <see cref="PlantScenario"/>.</summary>
     private sealed record SystemDefinition(string Name, (StatusState State, string? Word, string? Detail)[] States);
 }

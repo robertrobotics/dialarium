@@ -15,7 +15,7 @@
   states show Unknown, never the previous state. New `StatusStrings`,
   `BooleanToStatusConverter` (explicit true, false, and null states), and the
   public `StatusGlyph` primitive. The gallery's StatusIndicator page plays a
-  vessel overview with scenarios and acknowledgement, every state in every
+  water treatment plant overview with scenarios and acknowledgement, every state in every
   appearance, and a playground with matching XAML.
 - `GaugeAlertBadge` now shares its contrast-ink logic with the status lamp; its
   rendering is unchanged.

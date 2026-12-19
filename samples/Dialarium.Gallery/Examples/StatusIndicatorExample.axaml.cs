@@ -12,10 +12,10 @@ public sealed partial class StatusIndicatorExample : UserControl
 }
 
 /// <summary>The typed view model the example binds to. The host decides states and when an alarm is acknowledged.</summary>
-public sealed class VesselStatus
+public sealed class PlantStatus
 {
-    public StatusState SteeringState { get; init; } = StatusState.Warning;
-    public string SteeringDetail { get; init; } = "Hydraulic oil temperature high";
-    public bool SteeringUnacknowledged { get; init; } = true;
-    public bool? IsBilgePumpRunning { get; init; } = true;
+    public StatusState DosingState { get; init; } = StatusState.Warning;
+    public string DosingDetail { get; init; } = "Residual low · 0.3 mg/L";
+    public bool DosingUnacknowledged { get; init; } = true;
+    public bool? IsIntakePumpRunning { get; init; } = true;
 }

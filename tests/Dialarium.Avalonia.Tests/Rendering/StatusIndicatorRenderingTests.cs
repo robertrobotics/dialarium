@@ -14,7 +14,7 @@ namespace Dialarium.Avalonia.Tests.Rendering;
 
 public sealed class StatusIndicatorRenderingTests
 {
-    /// <summary>Builds the review sheet: tiles for a vessel's systems, a lamp column, sizes, and badges.</summary>
+    /// <summary>Builds the review sheet: tiles for a water treatment plant, a lamp column, sizes, and badges.</summary>
     internal static (Window Window, IReadOnlyList<StatusIndicator> Indicators) CreateShowcase(DialariumPalette palette, string variant)
     {
         var indicators = new List<StatusIndicator>();
@@ -32,12 +32,12 @@ public sealed class StatusIndicatorRenderingTests
             Width = 340,
             Children =
             {
-                Make(StatusIndicatorAppearance.Tile, StatusState.Normal, "Main engine", i => { i.StateText = "Running"; i.Detail = "1,480 rpm · 72 % load"; }),
-                Make(StatusIndicatorAppearance.Tile, StatusState.Warning, "Steering gear", i => { i.Detail = "Hydraulic oil temperature high"; i.RequiresAttention = true; }),
-                Make(StatusIndicatorAppearance.Tile, StatusState.Error, "Fire detection loop 2", i => { i.StateText = "Fault"; i.Detail = "Open circuit · since 14:02"; i.RequiresAttention = true; }),
-                Make(StatusIndicatorAppearance.Tile, StatusState.Error, "Bilge pump 1", i => { i.StateText = "Tripped"; i.Detail = "Acknowledged 14:05"; }),
-                Make(StatusIndicatorAppearance.Tile, StatusState.Disabled, "Shore power", i => { i.StateText = "Off"; i.Detail = "Not connected"; }),
-                Make(StatusIndicatorAppearance.Tile, StatusState.Unknown, "Ballast pump", i => { i.Detail = "No data from PLC"; }),
+                Make(StatusIndicatorAppearance.Tile, StatusState.Normal, "Raw water intake", i => { i.StateText = "Running"; i.Detail = "1,240 m³/h · 3 pumps"; }),
+                Make(StatusIndicatorAppearance.Tile, StatusState.Warning, "Chlorine dosing", i => { i.Detail = "Residual low · 0.3 mg/L"; i.RequiresAttention = true; }),
+                Make(StatusIndicatorAppearance.Tile, StatusState.Error, "Gas detection loop 2", i => { i.StateText = "Fault"; i.Detail = "Open circuit · since 14:02"; i.RequiresAttention = true; }),
+                Make(StatusIndicatorAppearance.Tile, StatusState.Error, "Intake pump 1", i => { i.StateText = "Tripped"; i.Detail = "Acknowledged 14:05"; }),
+                Make(StatusIndicatorAppearance.Tile, StatusState.Disabled, "Standby generator", i => { i.StateText = "Off"; i.Detail = "Grid supply healthy"; }),
+                Make(StatusIndicatorAppearance.Tile, StatusState.Unknown, "Sludge press", i => { i.Detail = "No data from PLC"; }),
             },
         };
 
@@ -82,8 +82,8 @@ public sealed class StatusIndicatorRenderingTests
         badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Normal, "Drive", i => i.StateText = "Ready"));
         badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Warning, "Comms", i => i.StateText = "Degraded"));
         badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Error, "Hydraulics", i => i.RequiresAttention = true));
-        badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Disabled, "Autopilot", i => i.StateText = "Standby"));
-        badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Unknown, "GPS"));
+        badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Disabled, "Remote access", i => i.StateText = "Locked"));
+        badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Unknown, "Historian"));
         badges.Children.Add(Make(StatusIndicatorAppearance.Badge, StatusState.Normal, null));
 
         var root = new StackPanel

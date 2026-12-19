@@ -180,16 +180,16 @@ acknowledgement (`RequiresAttention`); bind flags through the converter:
 ```
 
 ```xml
-<controls:StatusIndicator Appearance="Tile" Label="Steering gear" State="Warning"
-                          Detail="Hydraulic oil temperature high" RequiresAttention="True" />
+<controls:StatusIndicator Appearance="Tile" Label="Chlorine dosing" State="Warning"
+                          Detail="Residual low · 0.3 mg/L" RequiresAttention="True" />
 ```
 
 ```xml
-<controls:StatusIndicator Appearance="Badge" Label="Autopilot" State="Disabled" StateText="Standby" />
+<controls:StatusIndicator Appearance="Badge" Label="Remote access" State="Disabled" StateText="Locked" />
 ```
 
 ```xml
-<controls:StatusIndicator Label="Bilge pump 1"
+<controls:StatusIndicator Label="Intake pump 1"
                           State="{Binding IsRunning, Converter={x:Static controls:BooleanToStatusConverter.Default}}" />
 ```
 

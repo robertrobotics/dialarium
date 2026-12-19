@@ -3,21 +3,21 @@
              xmlns:d="using:Dialarium.Avalonia.Controls"
              xmlns:local="using:Dialarium.Gallery.Examples"
              x:Class="Dialarium.Gallery.Examples.StatusIndicatorExample"
-             x:DataType="local:VesselStatus">
+             x:DataType="local:PlantStatus">
   <UserControl.Resources>
     <!-- A flag becomes a state through explicit mappings; a missing flag is Unknown, never Normal. -->
     <d:BooleanToStatusConverter x:Key="RunningToStatus" TrueState="Normal" FalseState="Disabled" NullState="Unknown" />
   </UserControl.Resources>
   <StackPanel Spacing="12">
     <!-- Tile: a dashboard card. The host owns the state and the acknowledgement. -->
-    <d:StatusIndicator Appearance="Tile" Label="Steering gear" State="{Binding SteeringState}"
-                       Detail="{Binding SteeringDetail}" RequiresAttention="{Binding SteeringUnacknowledged}" />
+    <d:StatusIndicator Appearance="Tile" Label="Chlorine dosing" State="{Binding DosingState}"
+                       Detail="{Binding DosingDetail}" RequiresAttention="{Binding DosingUnacknowledged}" />
 
     <!-- Dot: a lamp and its label, driven by a flag. -->
-    <d:StatusIndicator Label="Bilge pump 1"
-                       State="{Binding IsBilgePumpRunning, Converter={StaticResource RunningToStatus}}" />
+    <d:StatusIndicator Label="Intake pump 1"
+                       State="{Binding IsIntakePumpRunning, Converter={StaticResource RunningToStatus}}" />
 
     <!-- Badge: a label and a state word in a pill, with a domain word instead of "Disabled". -->
-    <d:StatusIndicator Appearance="Badge" Label="Autopilot" State="Disabled" StateText="Standby" />
+    <d:StatusIndicator Appearance="Badge" Label="Remote access" State="Disabled" StateText="Locked" />
   </StackPanel>
 </UserControl>

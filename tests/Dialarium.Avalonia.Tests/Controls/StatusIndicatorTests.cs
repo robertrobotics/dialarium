@@ -77,23 +77,23 @@ public sealed class StatusIndicatorTests
         var indicator = new StatusIndicator { State = StatusState.Warning };
         Assert.Equal("Warning", indicator.Caption);
 
-        indicator.Label = "Bilge pump 2";
+        indicator.Label = "Dosing pump 2";
         Assert.True(indicator.HasLabel);
-        Assert.Equal("Bilge pump 2", indicator.Caption);
-        Assert.Equal("Bilge pump 2 · Warning", indicator.Description);
+        Assert.Equal("Dosing pump 2", indicator.Caption);
+        Assert.Equal("Dosing pump 2 · Warning", indicator.Description);
 
-        indicator.Detail = "High level";
+        indicator.Detail = "Low flow";
         indicator.RequiresAttention = true;
         Assert.True(indicator.HasDetail);
         Assert.Contains(":has-detail", indicator.Classes);
         Assert.Contains(":attention", indicator.Classes);
-        Assert.Equal("Bilge pump 2 · Warning · Needs attention · High level", indicator.Description);
+        Assert.Equal("Dosing pump 2 · Warning · Needs attention · Low flow", indicator.Description);
 
         // Hiding the label leaves the lamp alone, but the tooltip and assistive technology keep everything.
         indicator.ShowLabel = false;
         Assert.False(indicator.HasLabel);
         Assert.Equal(string.Empty, indicator.Caption);
-        Assert.Equal("Bilge pump 2 · Warning · Needs attention · High level", indicator.Description);
+        Assert.Equal("Dosing pump 2 · Warning · Needs attention · Low flow", indicator.Description);
 
         indicator.ShowLabel = true;
         indicator.Label = "   ";
@@ -212,16 +212,16 @@ public sealed class StatusIndicatorTests
     [AvaloniaFact]
     public void AutomationReadsOneTextElementWithStateAttentionAndDetail()
     {
-        var indicator = new StatusIndicator { State = StatusState.Warning, Label = "Steering gear", Detail = "Oil temperature high" };
+        var indicator = new StatusIndicator { State = StatusState.Warning, Label = "Chlorine dosing", Detail = "Residual low" };
         var window = CreateWindow(indicator);
         window.Show();
         try
         {
             var peer = ControlAutomationPeer.CreatePeerForElement(indicator);
             Assert.Equal(AutomationControlType.Text, peer.GetAutomationControlType());
-            Assert.Equal("Steering gear", peer.GetName());
+            Assert.Equal("Chlorine dosing", peer.GetName());
             Assert.Equal("Warning", peer.GetItemStatus());
-            Assert.Equal("Oil temperature high", peer.GetHelpText());
+            Assert.Equal("Residual low", peer.GetHelpText());
             Assert.Empty(peer.GetChildren());
             Assert.False(peer.IsKeyboardFocusable());
             var value = peer.GetProvider<IValueProvider>()!;
@@ -237,7 +237,7 @@ public sealed class StatusIndicatorTests
             Assert.Contains(ValuePatternIdentifiers.ValueProperty, changes);
 
             changes.Clear();
-            indicator.Label = "Steering gear 2";
+            indicator.Label = "Chlorine dosing 2";
             Assert.Contains(AutomationElementIdentifiers.NameProperty, changes);
             indicator.Detail = null;
             Assert.Contains(AutomationElementIdentifiers.HelpTextProperty, changes);
@@ -245,8 +245,8 @@ public sealed class StatusIndicatorTests
             // Without a label the state word names the element; an explicit automation name wins over both.
             indicator.Label = null;
             Assert.Equal("Warning", peer.GetName());
-            AutomationProperties.SetName(indicator, "Rudder");
-            Assert.Equal("Rudder", peer.GetName());
+            AutomationProperties.SetName(indicator, "Dosing skid");
+            Assert.Equal("Dosing skid", peer.GetName());
         }
         finally
         {
@@ -288,7 +288,7 @@ public sealed class StatusIndicatorTests
     [AvaloniaFact]
     public void AppearancesSwapTemplatesAndTilesRingOnlyAbnormalStates()
     {
-        var indicator = new StatusIndicator { State = StatusState.Normal, Label = "Main engine", Appearance = StatusIndicatorAppearance.Tile };
+        var indicator = new StatusIndicator { State = StatusState.Normal, Label = "Intake pump", Appearance = StatusIndicatorAppearance.Tile };
         var window = CreateWindow(indicator);
         window.Show();
         try

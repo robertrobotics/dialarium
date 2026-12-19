@@ -11,13 +11,13 @@
         <Grid x:Name="StatusStageHeader" ColumnDefinitions="*,Auto" ColumnSpacing="20" RowSpacing="12">
           <StackPanel Spacing="6">
             <TextBlock Text="LIVE OVERVIEW" Classes="eyebrow" />
-            <TextBlock Text="Vessel systems" Classes="section-title" />
+            <TextBlock Text="Water treatment plant" Classes="section-title" />
             <TextBlock Text="Pick a scenario. Every state that turns abnormal gets a halo until you acknowledge it; the lamps never blink, and each state keeps its own shape."
                        Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
           </StackPanel>
           <StackPanel x:Name="StatusTransport" Grid.Column="1" Spacing="10" VerticalAlignment="Top" HorizontalAlignment="Right">
             <ListBox x:Name="ScenarioPicker" Classes="segmented compact" SelectionChanged="OnScenarioChanged"
-                     AutomationProperties.Name="Vessel scenario">
+                     AutomationProperties.Name="Plant scenario">
               <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
             </ListBox>
             <StackPanel x:Name="TransportActions" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
@@ -33,14 +33,14 @@
           <UniformGrid x:Name="TileGrid" Columns="2" ColumnSpacing="12" RowSpacing="12" />
           <Border x:Name="LampCard" Grid.Column="1" Classes="inset" Padding="16,14">
             <StackPanel Spacing="10">
-              <TextBlock Text="MACHINERY LAMPS" Classes="eyebrow" />
+              <TextBlock Text="PUMPS AND DRIVES" Classes="eyebrow" />
               <StackPanel x:Name="LampColumn" Spacing="8" />
             </StackPanel>
           </Border>
           <Border x:Name="LinkCard" Grid.Row="1" Grid.ColumnSpan="2" Classes="inset" Padding="16,12">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
               <StackPanel VerticalAlignment="Center" Spacing="2">
-                <TextBlock Text="BRIDGE LINKS" Classes="eyebrow" />
+                <TextBlock Text="SITE LINKS" Classes="eyebrow" />
                 <TextBlock x:Name="AttentionSummary" Classes="muted" FontSize="11.5" AutomationProperties.LiveSetting="Polite" />
               </StackPanel>
               <WrapPanel x:Name="BadgeRow" Grid.Column="1" ItemSpacing="16" LineSpacing="8" VerticalAlignment="Center" />
