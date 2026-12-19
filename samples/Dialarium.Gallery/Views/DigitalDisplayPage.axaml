@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             xmlns:controls="using:Dialarium.Avalonia.Controls"
+             x:Class="Dialarium.Gallery.Views.DigitalDisplayPage"
+             x:DataType="vm:GalleryViewModel">
+  <StackPanel Spacing="20">
+    <!-- A live console: every composition fed by the same deterministic signals as the showroom. -->
+    <Border x:Name="DisplayStage" Classes="gallery-card" Background="{DynamicResource Gallery.Stage}">
+      <StackPanel Spacing="20">
+        <Grid x:Name="StageHeader" ColumnDefinitions="*,Auto" ColumnSpacing="20" RowSpacing="12">
+          <StackPanel Spacing="6">
+            <TextBlock Text="LIVE CONSOLE" Classes="eyebrow" />
+            <TextBlock Text="Engine control room" Classes="section-title" />
+            <TextBlock Text="Panels carry history and a 10 s prediction, compact rows fill a bank, readouts sit inside a cluster. Numbers stay neutral until a limit is crossed."
+                       Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+          </StackPanel>
+          <StackPanel x:Name="StageTransport" Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Top">
+            <Button x:Name="DisplayPlayButton" Classes="round-play" Click="OnTogglePlay"
+                    ToolTip.Tip="Pause or resume the live signal" AutomationProperties.Name="Pause or resume the console">
+              <Path x:Name="DisplayPlayGlyph" Data="M 0,0 L 0,12 M 6,0 L 6,12" />
+            </Button>
+            <ListBox x:Name="DisplayMoodPicker" Classes="segmented compact" VerticalAlignment="Center"
+                     SelectionChanged="OnMoodChanged" AutomationProperties.Name="Console scenario">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+            </ListBox>
+          </StackPanel>
+        </Grid>
+
+        <Grid x:Name="DisplayConsole" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
+          <controls:DigitalDisplay x:Name="CoolantDisplay" Label="Coolant temperature" Unit="°C" FormatString="F1"
+                                   AutomationProperties.Name="Coolant temperature" />
+          <controls:DigitalDisplay x:Name="SpeedDisplay" Grid.Column="1" Label="Speed over ground" Unit="kn" FormatString="F1"
+                                   Setpoint="14" SetpointTolerance="0.5" />
+          <controls:DigitalDisplay x:Name="PressureDisplay" Grid.Column="2" Label="Line pressure" Unit="bar" FormatString="F2"
+                                   ShowScale="True" Minimum="0" Maximum="16" Setpoint="9" />
+          <Border x:Name="BankCard" Grid.Row="1" Grid.ColumnSpan="2" Classes="inset" Padding="12">
+            <StackPanel Spacing="6">
+              <TextBlock Text="EXHAUST GAS · TURBO" Classes="eyebrow" Margin="4,0,0,4" />
+              <StackPanel x:Name="DisplayBank" Spacing="6" />
+            </StackPanel>
+          </Border>
+          <Border x:Name="ClusterCard" Grid.Row="1" Grid.Column="2" Classes="inset" Padding="16">
+            <StackPanel Spacing="18" VerticalAlignment="Center">
+              <controls:DigitalDisplay x:Name="EngineReadout" DisplayStyle="Readout" Label="Engine speed" Unit="rpm"
+                                       FormatString="F0" ValueFontSize="48" />
+              <controls:DigitalDisplay x:Name="ChargeReadout" DisplayStyle="Readout" Label="State of charge" Unit="%"
+                                       FormatString="F0" ShowScale="True" Minimum="0" Maximum="100" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Quality and capacity: what the number does when the data cannot be trusted or does not fit. -->
+    <Border x:Name="StatesCard" Classes="gallery-card">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Honest numbers" Classes="section-title" />
+          <TextBlock Text="Quality is marked beside the number, not only in colour. Stale keeps the last value, bad is struck through, missing never reads as zero, and digits are never truncated."
+                     Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid x:Name="StatesGrid" ColumnDefinitions="*,*" ColumnSpacing="16" RowSpacing="8" RowDefinitions="Auto,Auto,Auto">
+          <controls:DigitalDisplay x:Name="GoodState" DisplayStyle="Compact" Label="Good" Unit="m" Value="12.4" ShowHistory="False" />
+          <controls:DigitalDisplay x:Name="UncertainState" Grid.Column="1" DisplayStyle="Compact" Label="Uncertain" Unit="m" Value="12.4"
+                                   Quality="Uncertain" ShowHistory="False" />
+          <controls:DigitalDisplay x:Name="StaleState" Grid.Row="1" DisplayStyle="Compact" Label="Stale" Unit="m" Value="12.4"
+                                   Quality="Stale" ShowHistory="False" />
+          <controls:DigitalDisplay x:Name="BadState" Grid.Row="1" Grid.Column="1" DisplayStyle="Compact" Label="Bad" Unit="m" Value="12.4"
+                                   Quality="Bad" ShowHistory="False" />
+          <controls:DigitalDisplay x:Name="MissingState" Grid.Row="2" DisplayStyle="Compact" Label="No sample" Unit="m" ShowHistory="False" />
+          <controls:DigitalDisplay x:Name="ScientificState" Grid.Row="2" Grid.Column="1" DisplayStyle="Compact" Label="Particles" Unit="1/m³"
+                                   FormatString="N0" Value="1234567890123" OverflowBehavior="Scientific" ShowHistory="False" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Playground: one display and a property for every feature, with the XAML that reproduces it. -->
+    <Border x:Name="PlaygroundCard" Classes="gallery-card">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="PLAYGROUND" Classes="eyebrow" />
+            <TextBlock Text="Try every feature" Classes="section-title" />
+            <TextBlock Text="Switch the composition, quality, limits, setpoint, history, and formatting of one live display. The XAML below follows every change."
+                       Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button x:Name="PlayResetButton" Grid.Column="1" Classes="gallery-secondary" Content="Reset" Click="OnPlayReset"
+                  VerticalAlignment="Top" ToolTip.Tip="Restore the playground's defaults" />
+        </Grid>
+        <Grid x:Name="PlaygroundGrid" ColumnDefinitions="*,340" ColumnSpacing="20" RowSpacing="16">
+          <StackPanel Spacing="12">
+            <Border x:Name="PlayStage" Classes="inset" Background="{DynamicResource Gallery.Stage}" Padding="24" MinHeight="300">
+              <controls:DigitalDisplay x:Name="PlayDisplay" Label="Coolant temperature" Unit="°C" FormatString="F1"
+                                       MaxWidth="380" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                       AutomationProperties.Name="Playground display" />
+            </Border>
+            <Border Classes="code-dock">
+              <Grid RowDefinitions="Auto,Auto,Auto">
+                <Border Classes="code-dock-header">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="This display in XAML" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="gallery-primary" Content="Copy XAML" Click="OnPlayCopy" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                  <SelectableTextBlock x:Name="PlayXamlText" Classes="code" TextWrapping="NoWrap" Margin="20,14,20,6" />
+                </ScrollViewer>
+                <TextBlock x:Name="PlayCopyStatus" Grid.Row="2" Classes="muted" FontSize="11.5" Margin="20,0,20,14"
+                           AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+            </Border>
+          </StackPanel>
+          <TabControl x:Name="PlayInspector" Grid.Column="1" Theme="{DynamicResource Gallery.SegmentedTabs}">
+            <TabControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="3" /></ItemsPanelTemplate></TabControl.ItemsPanel>
+            <TabItem Header="Reading">
+              <StackPanel Classes="inspector-body" Margin="0,12,0,0">
+                <CheckBox x:Name="PlayLiveEditor" Content="Live signal" IsChecked="True" IsCheckedChanged="OnPlayLiveChanged" />
+                <TextBlock Text="Turn the signal off to set the value yourself." Classes="hint" />
+                <TextBlock Text="Value" Classes="field-label" />
+                <Slider x:Name="PlayValueEditor" Minimum="40" Maximum="130" Value="92" IsEnabled="{Binding !#PlayLiveEditor.IsChecked}"
+                        ValueChanged="OnPlayValueChanged" AutomationProperties.Name="Playground value" />
+                <TextBlock Text="Measurement quality" Classes="field-label" />
+                <ComboBox x:Name="PlayQualityEditor" HorizontalAlignment="Stretch" SelectionChanged="OnPlayEnumChanged"
+                          AutomationProperties.Name="Playground quality" />
+                <CheckBox x:Name="PlayLimitsEditor" Content="Warning and critical limits" IsChecked="True" IsCheckedChanged="OnPlayLimitsChanged" />
+                <CheckBox x:Name="PlaySetpointEditor" Content="Setpoint" IsCheckedChanged="OnPlaySetpointChanged" />
+                <Slider x:Name="PlaySetpointValue" Minimum="40" Maximum="130" Value="95" IsEnabled="{Binding #PlaySetpointEditor.IsChecked}"
+                        ValueChanged="OnPlaySetpointMoved" AutomationProperties.Name="Playground setpoint" />
+                <CheckBox x:Name="PlayScaleEditor" Content="Scale (minimum 40, maximum 130)" IsChecked="{Binding #PlayDisplay.ShowScale, Mode=TwoWay}" />
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Number">
+              <StackPanel Classes="inspector-body" Margin="0,12,0,0">
+                <TextBlock Text="Composition" Classes="field-label" />
+                <ComboBox x:Name="PlayStyleEditor" HorizontalAlignment="Stretch" SelectionChanged="OnPlayEnumChanged"
+                          AutomationProperties.Name="Playground composition" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="Label" Classes="field-label" />
+                    <TextBox Text="{Binding #PlayDisplay.Label, Mode=TwoWay}" AutomationProperties.Name="Playground label" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="Unit" Classes="field-label" />
+                    <TextBox Text="{Binding #PlayDisplay.Unit, Mode=TwoWay}" AutomationProperties.Name="Playground unit" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="Format" Classes="field-label" />
+                <TextBox x:Name="PlayFormatEditor" Text="{Binding #PlayDisplay.FormatString, Mode=TwoWay}"
+                         AutomationProperties.Name="Playground format" />
+                <TextBlock Text="Try F0, F3, or N2. Trend and prediction follow the last digit you show." Classes="hint" />
+                <TextBlock Text="Number size" Classes="field-label" />
+                <Slider x:Name="PlaySizeEditor" Minimum="20" Maximum="72" ValueChanged="OnPlaySizeChanged"
+                        AutomationProperties.Name="Playground number size" />
+                <TextBlock Text="Colour" Classes="field-label" />
+                <ComboBox x:Name="PlayColoringEditor" HorizontalAlignment="Stretch" SelectionChanged="OnPlayEnumChanged"
+                          AutomationProperties.Name="Playground value coloring" />
+                <TextBlock Text="None keeps the number calm until a warning; Readout colours it in every range." Classes="hint" />
+                <TextBlock Text="When digits do not fit" Classes="field-label" />
+                <ComboBox x:Name="PlayOverflowEditor" HorizontalAlignment="Stretch" SelectionChanged="OnPlayEnumChanged"
+                          AutomationProperties.Name="Playground overflow behavior" />
+              </StackPanel>
+            </TabItem>
+            <TabItem Header="Context">
+              <StackPanel Classes="inspector-body" Margin="0,12,0,0">
+                <CheckBox x:Name="PlayHistoryEditor" Content="History sparkline" IsChecked="{Binding #PlayDisplay.ShowHistory, Mode=TwoWay}" />
+                <TextBlock Text="History length (s)" Classes="field-label" />
+                <Slider x:Name="PlayHistoryLength" Minimum="10" Maximum="120" Value="60" TickFrequency="10" IsSnapToTickEnabled="True"
+                        IsEnabled="{Binding #PlayDisplay.ShowHistory}" ValueChanged="OnPlayDurationChanged"
+                        AutomationProperties.Name="Playground history length" />
+                <CheckBox x:Name="PlayPredictionEditor" Content="Prediction" IsChecked="{Binding #PlayDisplay.ShowPrediction, Mode=TwoWay}" />
+                <TextBlock Text="Look ahead (s)" Classes="field-label" />
+                <Slider x:Name="PlayHorizon" Minimum="2" Maximum="30" Value="10" TickFrequency="2" IsSnapToTickEnabled="True"
+                        IsEnabled="{Binding #PlayDisplay.ShowPrediction}" ValueChanged="OnPlayDurationChanged"
+                        AutomationProperties.Name="Playground prediction horizon" />
+                <CheckBox x:Name="PlayQualityMarkerEditor" Content="Quality marker beside the number"
+                          IsChecked="{Binding #PlayDisplay.ShowQuality, Mode=TwoWay}" />
+                <CheckBox x:Name="PlayValueVisibleEditor" Content="Show the number" IsChecked="{Binding #PlayDisplay.ShowValue, Mode=TwoWay}" />
+                <CheckBox x:Name="PlayEnabledEditor" Content="Enabled" IsChecked="{Binding #PlayDisplay.IsEnabled, Mode=TwoWay}" />
+              </StackPanel>
+            </TabItem>
+          </TabControl>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="DisplayCodeDock" Classes="code-dock">
+      <Grid RowDefinitions="Auto,Auto,Auto">
+        <Border Classes="code-dock-header">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <TextBlock Text="XAML" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+              <TextBlock Text="All four compositions, bound to a typed view model." Classes="muted" FontSize="11.5"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="gallery-primary" Content="Copy XAML" Click="OnCopy" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <SelectableTextBlock x:Name="DisplayXamlText" Grid.Row="1" Classes="code" TextWrapping="Wrap" Margin="20,14,20,6" />
+        <TextBlock x:Name="DisplayCopyStatus" Grid.Row="2" Classes="muted" FontSize="11.5" Margin="20,0,20,14"
+                   AutomationProperties.LiveSetting="Polite" />
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>

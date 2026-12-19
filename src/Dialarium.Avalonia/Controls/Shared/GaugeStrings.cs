@@ -35,6 +35,12 @@ public sealed record GaugeStrings
     public string Bad { get; init; } = "\u00D7 Bad, do not use";
     /// <summary>Gets the stale-quality description.</summary>
     public string Stale { get; init; } = "~ Stale";
+    /// <summary>Gets the short marker word shown beside an uncertain reading.</summary>
+    public string UncertainBadge { get; init; } = "Uncertain";
+    /// <summary>Gets the short marker word shown beside a stale reading.</summary>
+    public string StaleBadge { get; init; } = "Stale";
+    /// <summary>Gets the short marker word shown beside a bad, unusable reading.</summary>
+    public string BadBadge { get; init; } = "Bad";
     /// <summary>Gets the normal-band description.</summary>
     public string Normal { get; init; } = "Normal";
     /// <summary>Gets the warning-band description.</summary>

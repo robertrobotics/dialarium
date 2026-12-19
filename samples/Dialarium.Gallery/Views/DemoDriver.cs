@@ -84,13 +84,13 @@ internal sealed class DemoDriver : IDisposable
 
     public void Clear() => _feeds.Clear();
 
+    /// <summary>Stops writing samples to <paramref name="gauge"/>; its value and history stay as they are.</summary>
+    public void Remove(InstrumentGaugeBase gauge) => _feeds.RemoveAll(feed => ReferenceEquals(feed.Gauge, gauge));
+
     public void Add(InstrumentGaugeBase gauge, DemoSignal signal)
     {
         gauge.IsAnimationEnabled = false;
-        if (gauge is RadialGauge radial)
-        {
-            radial.TimeProvider = _clock;
-        }
+        gauge.TimeProvider = _clock;
 
         _feeds.Add((gauge, signal));
     }
@@ -101,10 +101,7 @@ internal sealed class DemoDriver : IDisposable
         const int samples = 160;
         foreach (var (gauge, _) in _feeds)
         {
-            if (gauge is RadialGauge radial)
-            {
-                radial.ClearHistory();
-            }
+            gauge.ClearHistory();
         }
 
         Sample = 0;

@@ -4,7 +4,9 @@ This page is written for AI coding assistants (GitHub Copilot, Claude Code,
 Cursor, Codex, and similar) that add Dialarium instruments to an Avalonia
 application. It is a complete, copy-ready summary of the public API. For the
 narrative documentation, see the [README](../../README.md) and
-[component docs](../components/radial-gauge.md).
+component docs for [RadialGauge](../components/radial-gauge.md),
+[LinearGauge](../components/linear-gauge.md), and
+[DigitalDisplay](../components/digital-display.md).
 
 ## What Dialarium is
 
@@ -16,9 +18,10 @@ screens, test benches, lab equipment, vehicle clusters, and robotics consoles.
 | --- | --- |
 | `RadialGauge` | A dial: pressure, speed, temperature, rpm, load. Default `Halo` presentation stays neutral until a warning or critical zone, and can show a motion trail, a 10 s prediction, a setpoint window, and a minute of history. |
 | `LinearGauge` | A rail, bar or tape: tank level, battery charge, thrust, position, heading. Horizontal or vertical, moving pointer or moving scale, optionally cyclic (0–360°). Same trail, prediction, setpoint and history as the radial gauge. |
+| `DigitalDisplay` | A precise number with unit and quality: coolant temperature, speed over ground, flow, rpm. `Panel` card with sparkline and prediction, frameless `Readout`, or one-row `Compact` for banks. No scale unless `ShowScale="True"`. |
 
-Planned but **not yet available**: DigitalDisplay, StatusIndicator,
-ConnectionStatus, NumericInput. Do not generate code that uses them.
+Planned but **not yet available**: StatusIndicator, ConnectionStatus,
+NumericInput. Do not generate code that uses them.
 
 ## Install and set up
 
@@ -125,6 +128,27 @@ Smooth pointer motion (off by default; numbers and state never animate):
                       AnimationDuration="0:0:0.4" AnimationEasing="EaseOut" />
 ```
 
+Numeric readout with history and prediction (no scale: `Minimum`/`Maximum` are ignored):
+
+```xml
+<controls:DigitalDisplay Label="Coolant temperature" Unit="°C" FormatString="F1"
+                         Value="{Binding Coolant}" Quality="{Binding CoolantQuality}" />
+```
+
+Readout with a scale strip, and a compact row for a dense bank:
+
+```xml
+<controls:DigitalDisplay Label="Line pressure" Unit="bar" FormatString="F2"
+                         ShowScale="True" Minimum="0" Maximum="16" Setpoint="9"
+                         Value="{Binding Pressure}" />
+```
+
+```xml
+<controls:DigitalDisplay DisplayStyle="Compact" Label="Turbo speed" Unit="rpm"
+                         FormatString="N0" OverflowBehavior="Scientific"
+                         Value="{Binding Turbo}" />
+```
+
 From code:
 
 ```csharp
@@ -229,6 +253,21 @@ null), `RatePerSecond`, `PredictedValue`, `TrendText`, `HasTrend`,
 | `IsSetpointAligned` | `bool` | false | Moving-pointer mode: centres the scale on the setpoint; bar grows from it. |
 
 On LinearGauge, `ShowHistory` draws a zoomed trend plot (time across, value up) beside the track.
+
+`DigitalDisplay` only:
+
+| Property | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `DisplayStyle` | `DigitalDisplayStyle` | Panel | `Panel`, `Readout` (frameless, centred), `Compact` (one row). |
+| `ShowScale` | `bool` | false | Without it, `Minimum`/`Maximum` are ignored and readings are never out of range. |
+| `ShowQuality` | `bool` | true | Marker word (UNCERTAIN, STALE, BAD) beside the number. |
+| `OverflowBehavior` | `DigitalDisplayOverflow` | Indicator | `Scientific` shows `ScientificFormat` before the overflow marker. |
+| `ScientificFormat` | `string` | `0.###E+0` | |
+| `ShowHistory` | `bool` | **true** | The sparkline; gauges default to false. |
+
+`ValueColoring="None"` (the default) keeps a display's number neutral until a
+warning or critical range. Outputs: `QualityText`, `HasQualityMarker`,
+`ScientificValue`. See [DigitalDisplay](../components/digital-display.md).
 
 ## Theme resources
 

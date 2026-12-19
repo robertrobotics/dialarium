@@ -366,6 +366,15 @@ or threshold evaluation.
 
 ### 4.3 DigitalDisplay
 
+**Implemented** (see the [DigitalDisplay reference](components/digital-display.md)).
+It keeps this proposal's `DisplayStyle` compositions (`Panel`, `Readout`,
+`Compact`), `OverflowBehavior` (`Indicator`, `Scientific`), `ShowQuality`, and
+native shaped text. It derives from `InstrumentGaugeBase` rather than
+`TemplatedControl` so that it shares ranges, quality, setpoint, and history with
+the gauges; `Minimum` and `Maximum` are ignored unless `ShowScale` is set, so
+there are still no artificial measurement limits. `FormatString` keeps the
+shared `F1` default. The original proposal follows.
+
 Propose `DigitalDisplay : TemplatedControl` with `Value=NaN`, `Unit`, `Label`,
 `Quality`, `FormatString="F2"`, `Culture`, `ShowQuality=true`,
 `DisplayStyle` (`Readout`, `Panel`, `Compact`), and `OverflowBehavior`

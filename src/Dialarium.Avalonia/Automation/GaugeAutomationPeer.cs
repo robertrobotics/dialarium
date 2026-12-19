@@ -33,7 +33,9 @@ internal sealed class GaugeAutomationPeer : ControlAutomationPeer, IValueProvide
     public bool IsReadOnly => true;
     public string Value => _gauge.AccessibleValue;
     public void SetValue(string? value) => throw new InvalidOperationException("A telemetry gauge is read-only.");
-    protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ProgressBar;
+    // A bounded instrument reads as a progress bar with a range; a bare numeric readout has no range and reads as text.
+    protected override AutomationControlType GetAutomationControlTypeCore() =>
+        _gauge.IsBounded ? AutomationControlType.ProgressBar : AutomationControlType.Text;
     protected override string? GetNameCore()
     {
         var name = base.GetNameCore();
@@ -46,7 +48,7 @@ internal sealed class GaugeAutomationPeer : ControlAutomationPeer, IValueProvide
 
     protected override object? GetProviderCore(Type providerType) =>
         providerType == typeof(IRangeValueProvider)
-            ? _gauge.HasUsableReading ? _range : null
+            ? _gauge.HasUsableReading && _gauge.IsBounded ? _range : null
             : base.GetProviderCore(providerType);
 
     public void NotifyReadingChanged()

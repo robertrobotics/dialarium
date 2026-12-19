@@ -13,6 +13,7 @@ public enum GallerySection
     Overview,
     RadialGauge,
     LinearGauge,
+    DigitalDisplay,
 }
 
 /// <summary>The two faces of an instrument page: explaining what it can do, and configuring it.</summary>
@@ -304,6 +305,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
                 Notify(nameof(IsOverview));
                 Notify(nameof(IsRadialGauge));
                 Notify(nameof(IsLinearGauge));
+                Notify(nameof(IsDigitalDisplay));
                 Notify(nameof(SelectedNavigationEntry));
                 Notify(nameof(PageEyebrow));
                 Notify(nameof(PageTitle));
@@ -342,6 +344,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
     public bool IsOverview => Section == GallerySection.Overview;
     public bool IsRadialGauge => Section == GallerySection.RadialGauge;
     public bool IsLinearGauge => Section == GallerySection.LinearGauge;
+    public bool IsDigitalDisplay => Section == GallerySection.DigitalDisplay;
     public string BreadcrumbTrail => IsOverview ? "Studio" : "Studio  /  Instrumentation";
     public string BreadcrumbCurrent => SelectedNavigationEntry?.Title ?? string.Empty;
 
@@ -350,6 +353,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         GallerySection.Overview => "DIALARIUM / ENGINEERING CONTROLS",
         GallerySection.RadialGauge => "INSTRUMENTATION / RADIALGAUGE",
         GallerySection.LinearGauge => "INSTRUMENTATION / LINEARGAUGE",
+        GallerySection.DigitalDisplay => "INSTRUMENTATION / DIGITALDISPLAY",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
@@ -358,6 +362,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
         GallerySection.Overview => "Instruments that stay calm until it matters.",
         GallerySection.RadialGauge => "RadialGauge",
         GallerySection.LinearGauge => "LinearGauge",
+        GallerySection.DigitalDisplay => "DigitalDisplay",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 
@@ -368,6 +373,7 @@ public sealed class GalleryViewModel : INotifyPropertyChanged
             ? "Each capability side by side, with and without it, and the one line of XAML that turns it on."
             : "Pick a look, play a scenario, tune any property and copy the XAML. Turn on Explain to see what each mark means.",
         GallerySection.LinearGauge => "Horizontal and vertical scales with the same looks, thresholds and quality semantics. Tune it live and copy the XAML.",
+        GallerySection.DigitalDisplay => "Precise numbers with units, quality and context: a sparkline of recent history, the next ten seconds, and limits that light up only when they matter.",
         _ => throw new InvalidOperationException("Unknown gallery section."),
     };
 

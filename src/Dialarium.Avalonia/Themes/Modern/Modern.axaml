@@ -5,6 +5,7 @@
   <ResourceDictionary.MergedDictionaries>
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/DigitalDisplay.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -83,6 +84,8 @@
   </ControlTheme>
   <ControlTheme x:Key="Dialarium.ControlTheme.LinearGauge" TargetType="controls:LinearGauge"
                 BasedOn="{StaticResource Dialarium.ControlTheme.LinearGauge.Base}" />
+  <ControlTheme x:Key="Dialarium.ControlTheme.DigitalDisplay" TargetType="controls:DigitalDisplay"
+                BasedOn="{StaticResource Dialarium.ControlTheme.DigitalDisplay.Base}" />
   <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">
     <Setter Property="Template">
       <ControlTemplate>
