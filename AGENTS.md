@@ -8,7 +8,7 @@ Dialarium gauges to *another* application, read
 
 Dialarium is a library of engineering instrument controls for Avalonia 12 on
 .NET 10. `src/Dialarium.Avalonia` is the single shipping assembly (RadialGauge,
-LinearGauge, DigitalDisplay, themes). `samples/Dialarium.Gallery` is an offline showcase app.
+LinearGauge, DigitalDisplay, StatusIndicator, themes). `samples/Dialarium.Gallery` is an offline showcase app.
 `tests/Dialarium.Avalonia.Tests` holds xUnit v3 tests that render through
 Avalonia's headless platform. `benchmarks/` measures theme infrastructure.
 
@@ -42,6 +42,7 @@ dotnet format whitespace Dialarium.slnx --verify-no-changes --no-restore
 | `src/Dialarium.Avalonia/Controls/RadialGauge` | `RadialGauge`, presenter, render layers |
 | `src/Dialarium.Avalonia/Controls/LinearGauge` | `LinearGauge`, presenter, render layers |
 | `src/Dialarium.Avalonia/Controls/DigitalDisplay` | `DigitalDisplay` and its style and overflow enums; its presenter is in `Primitives` |
+| `src/Dialarium.Avalonia/Controls/StatusIndicator` | `StatusIndicator`, `StatusState`, its appearance enum, `StatusStrings`, `BooleanToStatusConverter`; the lamp is `Primitives/StatusGlyph` |
 | `src/Dialarium.Avalonia/Measurements` | `MeasurementQuality`, `ReadingState`, `ThresholdSeverity`, `GaugeMath` |
 | `src/Dialarium.Avalonia/Themes` | `DialariumTheme`, palettes, tokens, control templates |
 | `samples/Dialarium.Gallery` | Gallery views and view models |

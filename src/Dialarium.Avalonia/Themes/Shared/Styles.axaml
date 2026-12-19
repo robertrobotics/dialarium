@@ -64,6 +64,9 @@
   <Style Selector=":is(controls|DigitalDisplay)">
     <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.DigitalDisplay}" />
   </Style>
+  <Style Selector=":is(controls|StatusIndicator)">
+    <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.StatusIndicator}" />
+  </Style>
   <Style Selector="ContentControl.dialarium-surface">
     <Setter Property="Theme" Value="{DynamicResource Dialarium.ControlTheme.Surface}" />
     <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Control}" />

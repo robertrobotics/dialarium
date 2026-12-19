@@ -5,8 +5,9 @@ Cursor, Codex, and similar) that add Dialarium instruments to an Avalonia
 application. It is a complete, copy-ready summary of the public API. For the
 narrative documentation, see the [README](../../README.md) and
 component docs for [RadialGauge](../components/radial-gauge.md),
-[LinearGauge](../components/linear-gauge.md), and
-[DigitalDisplay](../components/digital-display.md).
+[LinearGauge](../components/linear-gauge.md),
+[DigitalDisplay](../components/digital-display.md), and
+[StatusIndicator](../components/status-indicator.md).
 
 ## What Dialarium is
 
@@ -20,8 +21,10 @@ screens, test benches, lab equipment, vehicle clusters, and robotics consoles.
 | `LinearGauge` | A rail, bar or tape: tank level, battery charge, thrust, position, heading. Horizontal or vertical, moving pointer or moving scale, optionally cyclic (0–360°). Same trail, prediction, setpoint and history as the radial gauge. |
 | `DigitalDisplay` | A precise number with unit and quality: coolant temperature, speed over ground, flow, rpm. `Panel` card with sparkline and prediction, frameless `Readout`, or one-row `Compact` for banks. No scale unless `ShowScale="True"`. |
 
-Planned but **not yet available**: StatusIndicator, ConnectionStatus,
-NumericInput. Do not generate code that uses them.
+| `StatusIndicator` | An equipment or process state: drive ready, pump tripped, fire loop fault, heater off, no data. `State` is `Unknown`, `Normal`, `Warning`, `Error`, or `Disabled`; each has its own lamp shape. `Dot` (lamp and label), `Badge` (pill), or `Tile` (dashboard card). |
+
+Planned but **not yet available**: ConnectionStatus, NumericInput. Do not
+generate code that uses them.
 
 ## Install and set up
 
@@ -169,6 +172,27 @@ gauge.Quality = MeasurementQuality.Stale;    // host decides freshness
 gauge.Value = double.NaN;                    // missing reading
 ```
 
+Status lamps, badges, and tiles. The host owns the state and the
+acknowledgement (`RequiresAttention`); bind flags through the converter:
+
+```xml
+<controls:StatusIndicator Label="Drive ready" State="{Binding DriveState}" />
+```
+
+```xml
+<controls:StatusIndicator Appearance="Tile" Label="Chlorine dosing" State="Warning"
+                          Detail="Residual low · 0.3 mg/L" RequiresAttention="True" />
+```
+
+```xml
+<controls:StatusIndicator Appearance="Badge" Label="Remote access" State="Disabled" StateText="Locked" />
+```
+
+```xml
+<controls:StatusIndicator Label="Intake pump 1"
+                          State="{Binding IsRunning, Converter={x:Static controls:BooleanToStatusConverter.Default}}" />
+```
+
 ## Rules that prevent most mistakes
 
 - `Value` is the **raw** sample. It is never clamped; out-of-range readings
@@ -189,6 +213,10 @@ gauge.Value = double.NaN;                    // missing reading
   Prefer zones over custom brushes.
 - Don't set `Background`, `BorderBrush`, or brushes unless the user asks. The
   theme supplies light and dark variants.
+- StatusIndicator has no `Value`. Set `State`; use `StateText` for a domain word
+  (`Running`, `Tripped`) rather than a different state. `Disabled` means the
+  equipment is off; `IsEnabled="False"` does not change the state. Never map a
+  missing flag to `Normal`: `BooleanToStatusConverter` maps null to `Unknown`.
 
 ## Property reference
 
@@ -268,6 +296,28 @@ On LinearGauge, `ShowHistory` draws a zoomed trend plot (time across, value up) 
 `ValueColoring="None"` (the default) keeps a display's number neutral until a
 warning or critical range. Outputs: `QualityText`, `HasQualityMarker`,
 `ScientificValue`. See [DigitalDisplay](../components/digital-display.md).
+
+`StatusIndicator` (a `TemplatedControl`, not a gauge):
+
+| Property | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `State` | `StatusState` | Unknown | `Unknown`, `Normal`, `Warning`, `Error`, `Disabled`. |
+| `Appearance` | `StatusIndicatorAppearance` | Dot | `Dot`, `Badge`, `Tile`. |
+| `Label` | `string?` | null | Also the accessible name. |
+| `ShowLabel` | `bool` | true | False: lamp only; text stays in tooltip and automation. |
+| `StateText` | `string?` | null | Domain word replacing the localised state word. |
+| `Detail` | `string?` | null | Second line on tiles; help text. |
+| `RequiresAttention` | `bool` | false | Halo for unacknowledged alarms; the host sets and clears it. |
+| `IndicatorSize` | `double` | theme: 14 / 12 / 26 | Lamp diameter, 4–256. |
+| `NormalBrush`, `WarningBrush`, `ErrorBrush`, `DisabledBrush`, `UnknownBrush` | `IBrush?` | theme | Point `NormalBrush` at `Dialarium.Text.Secondary` for ISA-101 calm normal. |
+| `Strings` | `StatusStrings?` | default | Localised words (record; use `with`). |
+| `IsAnimationEnabled` | `bool` | false | Travelling ring outside the halo; off under reduced motion. |
+
+Outputs: `EffectiveState` (Unknown for invalid input), `EffectiveBrush`,
+`EffectiveStateText`, `Caption`, `HasLabel`, `HasDetail`, `Description`.
+`BooleanToStatusConverter` has `TrueState` (Normal), `FalseState` (Disabled),
+`NullState` (Unknown) and a shared `Default` instance. See
+[StatusIndicator](../components/status-indicator.md).
 
 ## Theme resources
 

@@ -57,38 +57,7 @@ public sealed class GaugeAlertBadge : Control
     public double FontSize { get => GetValue(FontSizeProperty); set => SetValue(FontSizeProperty, value); }
 
     /// <summary>Returns the foreground if it is legible on the fill, otherwise near-black or white.</summary>
-    internal IBrush ResolveInk()
-    {
-        if (Background is not ISolidColorBrush { Color: var fill })
-        {
-            return Foreground ?? Brushes.White;
-        }
-
-        var fillLuminance = Luminance(fill);
-        if (Foreground is ISolidColorBrush { Color: var ink } foreground && ink.A > 200
-            && Contrast(Luminance(ink), fillLuminance) >= 4.5)
-        {
-            return foreground;
-        }
-
-        return Contrast(0.0056, fillLuminance) >= Contrast(1, fillLuminance) ? DarkInk : Brushes.White;
-    }
-
-    private static readonly IBrush DarkInk = new global::Avalonia.Media.Immutable.ImmutableSolidColorBrush(Color.FromRgb(0x10, 0x14, 0x18));
-
-    private static double Contrast(double first, double second) =>
-        (Math.Max(first, second) + 0.05) / (Math.Min(first, second) + 0.05);
-
-    private static double Luminance(Color color)
-    {
-        static double Channel(byte value)
-        {
-            var c = value / 255.0;
-            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
-        }
-
-        return (0.2126 * Channel(color.R)) + (0.7152 * Channel(color.G)) + (0.0722 * Channel(color.B));
-    }
+    internal IBrush ResolveInk() => ContrastInk.Resolve(Background, Foreground);
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize)

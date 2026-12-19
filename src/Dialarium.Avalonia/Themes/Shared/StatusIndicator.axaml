@@ -1,0 +1,153 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="using:Dialarium.Avalonia.Controls"
+                    xmlns:primitives="using:Dialarium.Avalonia.Primitives">
+  <!--
+    StatusIndicator compositions. All three keep the same part names for the surface (PART_StatusSurface), the lamp
+    (PART_StatusGlyph), the main text (PART_StatusCaption), and the state word (PART_StatusText), so palette themes can
+    restyle every appearance with one set of selectors.
+  -->
+  <ControlTheme x:Key="Dialarium.ControlTheme.StatusIndicator.Base" TargetType="controls:StatusIndicator">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Primary}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Dialarium.Border.Brush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontFamily" Value="{DynamicResource Dialarium.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Dialarium.FontSize.Body}" />
+    <Setter Property="Strings" Value="{DynamicResource Dialarium.Status.Strings}" />
+    <Setter Property="NormalBrush" Value="{DynamicResource Dialarium.State.Normal}" />
+    <Setter Property="WarningBrush" Value="{DynamicResource Dialarium.State.Warning}" />
+    <Setter Property="ErrorBrush" Value="{DynamicResource Dialarium.State.Critical}" />
+    <Setter Property="DisabledBrush" Value="{DynamicResource Dialarium.State.Disabled}" />
+    <Setter Property="UnknownBrush" Value="{DynamicResource Dialarium.State.Unknown}" />
+    <Setter Property="ReducedMotion" Value="{DynamicResource Dialarium.Motion.Reduced}" />
+    <Setter Property="ToolTip.Tip" Value="{Binding Description, RelativeSource={RelativeSource Self}}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_StatusSurface" Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+            <primitives:StatusGlyph x:Name="PART_StatusGlyph" State="{TemplateBinding EffectiveState}" Brush="{TemplateBinding EffectiveBrush}"
+                                    Size="{TemplateBinding IndicatorSize}" ShowHalo="{TemplateBinding RequiresAttention}"
+                                    VerticalAlignment="Center" />
+            <TextBlock x:Name="PART_StatusCaption" Grid.Column="1" Text="{TemplateBinding Caption}"
+                       IsVisible="{TemplateBinding ShowLabel}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:badge">
+      <Setter Property="IndicatorSize" Value="12" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="PART_StatusSurface" Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <TextBlock x:Name="PART_StatusCaption" Text="{TemplateBinding Label}" IsVisible="{TemplateBinding HasLabel}"
+                         VerticalAlignment="Center" />
+              <!-- The pill: a tint of the state colour, an outline, the lamp, and the state word. -->
+              <Panel x:Name="PART_StatusBadge" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3">
+                <Border x:Name="PART_StatusTint" Background="{TemplateBinding EffectiveBrush}" CornerRadius="999" Opacity="0.14" />
+                <Border x:Name="PART_StatusChip" BorderBrush="{TemplateBinding EffectiveBrush}" BorderThickness="1" CornerRadius="999"
+                        Padding="2,0,10,0" MinHeight="22">
+                  <StackPanel Orientation="Horizontal" Spacing="1">
+                    <primitives:StatusGlyph x:Name="PART_StatusGlyph" State="{TemplateBinding EffectiveState}"
+                                            Brush="{TemplateBinding EffectiveBrush}" Size="{TemplateBinding IndicatorSize}"
+                                            VerticalAlignment="Center" />
+                    <TextBlock x:Name="PART_StatusText" Text="{TemplateBinding EffectiveStateText}"
+                               Foreground="{TemplateBinding EffectiveBrush}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <!-- Attention rings the whole pill, the badge's form of the lamp's halo. -->
+                <Border x:Name="PART_StatusHalo" IsVisible="{TemplateBinding RequiresAttention}" Margin="-3" CornerRadius="999"
+                        BorderBrush="{TemplateBinding EffectiveBrush}" BorderThickness="1.5" IsHitTestVisible="False" />
+              </Panel>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="^:tile">
+      <Setter Property="IndicatorSize" Value="26" />
+      <Setter Property="Background" Value="{DynamicResource Dialarium.Surface.Control}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource Dialarium.Border.Thickness}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource Dialarium.Radius.Panel}" />
+      <Setter Property="Padding" Value="12,10,16,10" />
+      <Setter Property="MinHeight" Value="60" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Panel>
+            <Border x:Name="PART_StatusSurface" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                    BoxShadow="{DynamicResource Dialarium.Surface.Shadow}">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                <!-- An optional state-coloured edge; palettes such as Industrial turn it on. -->
+                <Border x:Name="PART_StatusAccent" Background="{TemplateBinding EffectiveBrush}" Width="4" IsVisible="False"
+                        CornerRadius="2" Margin="0,2" />
+                <primitives:StatusGlyph x:Name="PART_StatusGlyph" Grid.Column="1" State="{TemplateBinding EffectiveState}"
+                                        Brush="{TemplateBinding EffectiveBrush}" Size="{TemplateBinding IndicatorSize}"
+                                        ShowHalo="{TemplateBinding RequiresAttention}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock x:Name="PART_StatusCaption" Text="{TemplateBinding Caption}" IsVisible="{TemplateBinding ShowLabel}"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="PART_StatusDetail" Text="{TemplateBinding Detail}" IsVisible="{TemplateBinding HasDetail}"
+                             TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource Dialarium.Text.Secondary}" />
+                </StackPanel>
+                <TextBlock x:Name="PART_StatusText" Grid.Column="3" Text="{TemplateBinding EffectiveStateText}"
+                           IsVisible="{TemplateBinding HasLabel}" Foreground="{TemplateBinding EffectiveBrush}"
+                           VerticalAlignment="Center" Margin="8,0,0,0" />
+              </Grid>
+            </Border>
+            <!-- Warnings and errors ring the whole tile, alongside the lamp's shape and the state word. -->
+            <Border x:Name="PART_StatusRing" IsVisible="False" IsHitTestVisible="False"
+                    BorderBrush="{TemplateBinding EffectiveBrush}" BorderThickness="1.5" CornerRadius="{TemplateBinding CornerRadius}" />
+          </Panel>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="^ /template/ primitives|StatusGlyph#PART_StatusGlyph">
+      <Setter Property="GlowOpacity" Value="{DynamicResource Dialarium.Status.GlowOpacity}" />
+    </Style>
+    <Style Selector="^:badge /template/ primitives|StatusGlyph#PART_StatusGlyph">
+      <Setter Property="GlowOpacity" Value="0" />
+    </Style>
+    <Style Selector="^:badge /template/ TextBlock#PART_StatusText">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^:tile /template/ TextBlock#PART_StatusCaption">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="^:tile /template/ TextBlock#PART_StatusText">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="LetterSpacing" Value="0.4" />
+    </Style>
+    <Style Selector="^:tile:status-warning /template/ Border#PART_StatusRing, ^:tile:status-error /template/ Border#PART_StatusRing">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- An unlit lamp quietens its text too: equipment that is off should not compete with equipment that is running. -->
+    <Style Selector="^:status-disabled /template/ TextBlock#PART_StatusCaption">
+      <Setter Property="Foreground" Value="{DynamicResource Dialarium.Text.Secondary}" />
+    </Style>
+    <!-- Optional motion: a ring travels outward from the halo. The lamp itself stays steady, so nothing blinks. -->
+    <Style Selector="^:animated /template/ primitives|StatusGlyph#PART_StatusGlyph">
+      <Style.Animations>
+        <Animation Duration="0:0:1.8" IterationCount="Infinite" Easing="SineEaseOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="PulseProgress" Value="0" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="PulseProgress" Value="1" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

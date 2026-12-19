@@ -403,6 +403,16 @@ state. Quality and threshold severity remain separate dimensions.
 
 ### 4.4 StatusIndicator and ConnectionStatus
 
+**Implemented** (see the [StatusIndicator reference](components/status-indicator.md)).
+It keeps this proposal's `State`, `Label`, `ShowLabel`, `IndicatorSize`,
+`Appearance`, per-state brushes, `StateText`, and `BooleanToStatusConverter`
+with the proposed defaults. `Appearance` gains a third composition, `Tile`, for
+dashboards, and the control adds a host-owned `RequiresAttention` halo (static by
+default, an optional travelling ring that reduced motion disables; the lamp never
+blinks) and a `Detail` line. The state glyphs follow the shape conventions in
+section 7. Pseudo-classes are prefixed (`:status-disabled`) so they cannot be
+confused with Avalonia's `:disabled`. The original proposal follows.
+
 Proposed `StatusIndicator : TemplatedControl`:
 
 - `State : StatusState` with `Unknown`, `Normal`, `Warning`, `Error`, `Disabled`;

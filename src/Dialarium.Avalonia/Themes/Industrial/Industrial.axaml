@@ -6,6 +6,7 @@
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/DigitalDisplay.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/StatusIndicator.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -136,6 +137,19 @@
     </Style>
     <Style Selector="^ /template/ TextBlock#PART_DisplayStatusText">
       <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.StatusIndicator" TargetType="controls:StatusIndicator"
+                BasedOn="{StaticResource Dialarium.ControlTheme.StatusIndicator.Base}">
+    <!-- Industrial tiles carry a state-coloured edge, like its surfaces' accent bar, and square chips. -->
+    <Style Selector="^:tile /template/ Border#PART_StatusAccent">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock#PART_StatusCaption">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="^:badge /template/ Border#PART_StatusTint, ^:badge /template/ Border#PART_StatusChip, ^:badge /template/ Border#PART_StatusHalo">
+      <Setter Property="CornerRadius" Value="3" />
     </Style>
   </ControlTheme>
   <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">

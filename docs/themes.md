@@ -57,9 +57,10 @@ Do not share a mutable theme instance across multiple owners.
 | Input | `Dialarium.Input.MinHeight` (`double`), `Dialarium.Input.Padding` (`Thickness`) |
 | Motion | `Dialarium.Motion.Reduced` (`bool`), `Dialarium.Motion.Duration` (`TimeSpan`) |
 | Templates | `Dialarium.ControlTheme.Surface`, `Dialarium.ControlTheme.Action` (`ControlTheme`) |
-| Gauge templates | `Dialarium.ControlTheme.RadialGauge`, `Dialarium.ControlTheme.LinearGauge`, `Dialarium.ControlTheme.DigitalDisplay` (`ControlTheme`) |
+| Gauge templates | `Dialarium.ControlTheme.RadialGauge`, `Dialarium.ControlTheme.LinearGauge`, `Dialarium.ControlTheme.DigitalDisplay`, `Dialarium.ControlTheme.StatusIndicator` (`ControlTheme`) |
 | Gauge dimensions | `Dialarium.Instrument.TrackThickness/RangeThickness/MajorTickLength/MinorTickLength/TickThickness/NeedleThickness/ValueFontSize` (`double`) |
 | Gauge messages | `Dialarium.Gauge.Strings` (`GaugeStrings`) |
+| Status | `Dialarium.Status.Strings` (`StatusStrings`), `Dialarium.Status.GlowOpacity` (`double`, glow behind lit lamps; 0 except in Modern) |
 
 Use `DynamicResource` for theme-dependent values. In particular,
 `StaticResource` cannot resolve entries that exist only in ThemeDictionaries.

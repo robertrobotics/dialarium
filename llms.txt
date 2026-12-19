@@ -1,8 +1,8 @@
 # Dialarium
 
-> Dialarium is an MIT-licensed library of engineering instrument controls for Avalonia 12 on .NET 10: a RadialGauge (dial), a LinearGauge (bar or tape), and a DigitalDisplay (numeric readout with sparkline) for dashboards, HMI and SCADA screens, test benches, lab equipment, vehicle clusters, and robotics consoles. Gauges show threshold zones, measurement quality, status text, and a motion trail, a 10 s prediction, setpoint deviation, and history on both gauges. Modern, Industrial, Classic, and Night palettes in light and dark.
+> Dialarium is an MIT-licensed library of engineering instrument controls for Avalonia 12 on .NET 10: a RadialGauge (dial), a LinearGauge (bar or tape), a DigitalDisplay (numeric readout with sparkline), and a StatusIndicator (shape-coded equipment state lamp, badge, or tile) for dashboards, HMI and SCADA screens, test benches, lab equipment, vehicle clusters, and robotics consoles. Gauges show threshold zones, measurement quality, status text, and a motion trail, a 10 s prediction, setpoint deviation, and history on both gauges. Modern, Industrial, Classic, and Night palettes in light and dark.
 
-Key facts for code generation: add `<themes:DialariumTheme Palette="Modern" />` (xmlns `using:Dialarium.Avalonia.Themes`) after the app's base theme; controls live in `using:Dialarium.Avalonia.Controls`; `Value` is a raw double (NaN = missing, never clamped); the host pushes samples and sets `Quality`, the controls run no timers. Only RadialGauge, LinearGauge, and DigitalDisplay exist today. The package is a preview and is not on NuGet yet.
+Key facts for code generation: add `<themes:DialariumTheme Palette="Modern" />` (xmlns `using:Dialarium.Avalonia.Themes`) after the app's base theme; controls live in `using:Dialarium.Avalonia.Controls`; `Value` is a raw double (NaN = missing, never clamped); the host pushes samples and sets `Quality`, the controls run no timers. Only RadialGauge, LinearGauge, DigitalDisplay, and StatusIndicator exist today. The package is a preview and is not on NuGet yet.
 
 ## Docs
 
@@ -11,6 +11,7 @@ Key facts for code generation: add `<themes:DialariumTheme Palette="Modern" />` 
 - [RadialGauge](docs/components/radial-gauge.md): Halo presentation, ranges, setpoint, history, readout content
 - [LinearGauge](docs/components/linear-gauge.md): Rail and Bar styles, origin and setpoint bars, orientation, moving scale, cyclic scales, pointer styles, insight
 - [DigitalDisplay](docs/components/digital-display.md): Panel, Readout, and Compact compositions, quality markers, sparkline and prediction, optional scale, overflow
+- [StatusIndicator](docs/components/status-indicator.md): Dot, Badge, and Tile appearances, five shape-coded states, attention halo, boolean converter
 - [Themes and customization](docs/themes.md): palettes, light and dark, resource keys
 
 ## Contributing
