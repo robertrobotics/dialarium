@@ -6,6 +6,7 @@
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/RadialGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/LinearGauge.axaml" />
     <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/DigitalDisplay.axaml" />
+    <ResourceInclude Source="avares://Dialarium.Avalonia/Themes/Shared/StatusIndicator.axaml" />
   </ResourceDictionary.MergedDictionaries>
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Default">
@@ -107,6 +108,15 @@
     </Style>
     <Style Selector="^ /template/ primitives|GaugeValuePresenter#PART_DisplayValue">
       <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="Dialarium.ControlTheme.StatusIndicator" TargetType="controls:StatusIndicator"
+                BasedOn="{StaticResource Dialarium.ControlTheme.StatusIndicator.Base}">
+    <Style Selector="^:tile /template/ TextBlock#PART_StatusCaption">
+      <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+    <Style Selector="^:badge /template/ Border#PART_StatusTint, ^:badge /template/ Border#PART_StatusChip, ^:badge /template/ Border#PART_StatusHalo">
+      <Setter Property="CornerRadius" Value="4" />
     </Style>
   </ControlTheme>
   <ControlTheme x:Key="Dialarium.ControlTheme.Surface" TargetType="ContentControl">

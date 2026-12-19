@@ -1,8 +1,8 @@
 # Getting started
 
-Dialarium currently provides RadialGauge, LinearGauge, DigitalDisplay, theme
-infrastructure, and an offline component gallery. StatusIndicator,
-ConnectionStatus, and NumericInput remain planned. There is no published NuGet package.
+Dialarium currently provides RadialGauge, LinearGauge, DigitalDisplay,
+StatusIndicator, theme infrastructure, and an offline component gallery.
+ConnectionStatus and NumericInput remain planned. There is no published NuGet package.
 
 ## Toolchain
 

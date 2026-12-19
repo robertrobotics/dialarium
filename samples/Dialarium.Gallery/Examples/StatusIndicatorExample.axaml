@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="using:Dialarium.Avalonia.Controls"
+             xmlns:local="using:Dialarium.Gallery.Examples"
+             x:Class="Dialarium.Gallery.Examples.StatusIndicatorExample"
+             x:DataType="local:VesselStatus">
+  <UserControl.Resources>
+    <!-- A flag becomes a state through explicit mappings; a missing flag is Unknown, never Normal. -->
+    <d:BooleanToStatusConverter x:Key="RunningToStatus" TrueState="Normal" FalseState="Disabled" NullState="Unknown" />
+  </UserControl.Resources>
+  <StackPanel Spacing="12">
+    <!-- Tile: a dashboard card. The host owns the state and the acknowledgement. -->
+    <d:StatusIndicator Appearance="Tile" Label="Steering gear" State="{Binding SteeringState}"
+                       Detail="{Binding SteeringDetail}" RequiresAttention="{Binding SteeringUnacknowledged}" />
+
+    <!-- Dot: a lamp and its label, driven by a flag. -->
+    <d:StatusIndicator Label="Bilge pump 1"
+                       State="{Binding IsBilgePumpRunning, Converter={StaticResource RunningToStatus}}" />
+
+    <!-- Badge: a label and a state word in a pill, with a domain word instead of "Disabled". -->
+    <d:StatusIndicator Appearance="Badge" Label="Autopilot" State="Disabled" StateText="Standby" />
+  </StackPanel>
+</UserControl>

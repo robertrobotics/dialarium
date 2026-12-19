@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Dialarium.Gallery.ViewModels"
+             xmlns:controls="using:Dialarium.Avalonia.Controls"
+             x:Class="Dialarium.Gallery.Views.StatusIndicatorPage"
+             x:DataType="vm:GalleryViewModel">
+  <StackPanel Spacing="20">
+    <!-- A live overview: the scenario changes equipment states, the operator acknowledges, the halo clears. -->
+    <Border x:Name="StatusStage" Classes="gallery-card" Background="{DynamicResource Gallery.Stage}">
+      <StackPanel Spacing="20">
+        <Grid x:Name="StatusStageHeader" ColumnDefinitions="*,Auto" ColumnSpacing="20" RowSpacing="12">
+          <StackPanel Spacing="6">
+            <TextBlock Text="LIVE OVERVIEW" Classes="eyebrow" />
+            <TextBlock Text="Vessel systems" Classes="section-title" />
+            <TextBlock Text="Pick a scenario. Every state that turns abnormal gets a halo until you acknowledge it; the lamps never blink, and each state keeps its own shape."
+                       Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+          </StackPanel>
+          <StackPanel x:Name="StatusTransport" Grid.Column="1" Spacing="10" VerticalAlignment="Top" HorizontalAlignment="Right">
+            <ListBox x:Name="ScenarioPicker" Classes="segmented compact" SelectionChanged="OnScenarioChanged"
+                     AutomationProperties.Name="Vessel scenario">
+              <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+            </ListBox>
+            <StackPanel x:Name="TransportActions" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+              <CheckBox x:Name="PulseEditor" Content="Pulse halos" IsCheckedChanged="OnPulseChanged"
+                        ToolTip.Tip="A ring travels outward from each halo; off when the system asks for reduced motion" />
+              <Button x:Name="AcknowledgeButton" Classes="gallery-primary" Content="Acknowledge all" Click="OnAcknowledge"
+                      ToolTip.Tip="Clear every halo, as an operator acknowledging the alarms" />
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <Grid x:Name="StatusConsole" ColumnDefinitions="*,280" ColumnSpacing="16" RowSpacing="16" RowDefinitions="Auto,Auto">
+          <UniformGrid x:Name="TileGrid" Columns="2" ColumnSpacing="12" RowSpacing="12" />
+          <Border x:Name="LampCard" Grid.Column="1" Classes="inset" Padding="16,14">
+            <StackPanel Spacing="10">
+              <TextBlock Text="MACHINERY LAMPS" Classes="eyebrow" />
+              <StackPanel x:Name="LampColumn" Spacing="8" />
+            </StackPanel>
+          </Border>
+          <Border x:Name="LinkCard" Grid.Row="1" Grid.ColumnSpan="2" Classes="inset" Padding="16,12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="BRIDGE LINKS" Classes="eyebrow" />
+                <TextBlock x:Name="AttentionSummary" Classes="muted" FontSize="11.5" AutomationProperties.LiveSetting="Polite" />
+              </StackPanel>
+              <WrapPanel x:Name="BadgeRow" Grid.Column="1" ItemSpacing="16" LineSpacing="8" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Every state in every form, with the shape that carries it when colour cannot. -->
+    <Border x:Name="StatesCard" Classes="gallery-card">
+      <StackPanel Spacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Text="Five states, never colour alone" Classes="section-title" />
+          <TextBlock Text="Lit lamps are filled, unlit lamps are rings. Each state has its own outline and mark, so it reads in grayscale, with colour-vision deficiency, and in the single-hue Night palette."
+                     Classes="muted" FontSize="12" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid x:Name="StateMatrix" ColumnDefinitions="190,*,*,1.6*" ColumnSpacing="16" RowSpacing="10" />
+      </StackPanel>
+    </Border>
+
+    <!-- Playground: one indicator and a control for every property, with the XAML that reproduces it. -->
+    <Border x:Name="PlaygroundCard" Classes="gallery-card">
+      <StackPanel Spacing="16">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="PLAYGROUND" Classes="eyebrow" />
+            <TextBlock Text="Try every feature" Classes="section-title" />
+            <TextBlock Text="Switch the state, appearance, words, size and attention of one indicator. The XAML below follows every change."
+                       Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button x:Name="PlayResetButton" Grid.Column="1" Classes="gallery-secondary" Content="Reset" Click="OnPlayReset"
+                  VerticalAlignment="Top" ToolTip.Tip="Restore the playground's defaults" />
+        </Grid>
+        <Grid x:Name="PlaygroundGrid" ColumnDefinitions="*,340" ColumnSpacing="20" RowSpacing="16">
+          <StackPanel Spacing="12">
+            <Border x:Name="PlayStage" Classes="inset" Background="{DynamicResource Gallery.Stage}" Padding="24" MinHeight="220">
+              <controls:StatusIndicator x:Name="PlayIndicator" MaxWidth="380" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        AutomationProperties.Name="Playground indicator" />
+            </Border>
+            <Border Classes="code-dock">
+              <Grid RowDefinitions="Auto,Auto,Auto">
+                <Border Classes="code-dock-header">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="This indicator in XAML" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="gallery-primary" Content="Copy XAML" Click="OnPlayCopy" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+                <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                  <SelectableTextBlock x:Name="PlayXamlText" Classes="code" TextWrapping="NoWrap" Margin="20,14,20,6" />
+                </ScrollViewer>
+                <TextBlock x:Name="PlayCopyStatus" Grid.Row="2" Classes="muted" FontSize="11.5" Margin="20,0,20,14"
+                           AutomationProperties.LiveSetting="Polite" />
+              </Grid>
+            </Border>
+          </StackPanel>
+          <StackPanel x:Name="PlayInspector" Grid.Column="1" Classes="inspector-body">
+            <TextBlock Text="State" Classes="field-label" />
+            <ComboBox x:Name="PlayStateEditor" HorizontalAlignment="Stretch" SelectionChanged="OnPlayEnumChanged"
+                      AutomationProperties.Name="Playground state" />
+            <TextBlock Text="Appearance" Classes="field-label" />
+            <ComboBox x:Name="PlayAppearanceEditor" HorizontalAlignment="Stretch" SelectionChanged="OnPlayEnumChanged"
+                      AutomationProperties.Name="Playground appearance" />
+            <TextBlock Text="Label" Classes="field-label" />
+            <TextBox Text="{Binding #PlayIndicator.Label, Mode=TwoWay}" AutomationProperties.Name="Playground label" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <StackPanel Spacing="6">
+                <TextBlock Text="State word" Classes="field-label" />
+                <TextBox x:Name="PlayStateTextEditor" Text="{Binding #PlayIndicator.StateText, Mode=TwoWay}" PlaceholderText="Localized default"
+                         AutomationProperties.Name="Playground state word" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Text="Detail" Classes="field-label" />
+                <TextBox Text="{Binding #PlayIndicator.Detail, Mode=TwoWay}" AutomationProperties.Name="Playground detail" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="Try Running, Tripped or Standby: a domain word for the same state." Classes="hint" />
+            <TextBlock Text="Lamp size" Classes="field-label" />
+            <Slider x:Name="PlaySizeEditor" Minimum="8" Maximum="48" ValueChanged="OnPlaySizeChanged"
+                    AutomationProperties.Name="Playground lamp size" />
+            <CheckBox x:Name="PlayLabelEditor" Content="Show label" IsChecked="{Binding #PlayIndicator.ShowLabel, Mode=TwoWay}" />
+            <CheckBox x:Name="PlayAttentionEditor" Content="Needs attention (unacknowledged)"
+                      IsChecked="{Binding #PlayIndicator.RequiresAttention, Mode=TwoWay}" />
+            <CheckBox x:Name="PlayPulseEditor" Content="Pulse the halo" IsChecked="{Binding #PlayIndicator.IsAnimationEnabled, Mode=TwoWay}" />
+            <CheckBox x:Name="PlayCalmEditor" Content="Calm normal (grey, ISA-101 style)" IsCheckedChanged="OnPlayCalmChanged" />
+            <TextBlock Text="High-performance HMIs keep normal equipment grey so that colour means something is wrong." Classes="hint" />
+          </StackPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border x:Name="StatusCodeDock" Classes="code-dock">
+      <Grid RowDefinitions="Auto,Auto,Auto">
+        <Border Classes="code-dock-header">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <TextBlock Text="XAML" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+              <TextBlock Text="Tile, dot and badge, bound to a typed view model and a flag." Classes="muted" FontSize="11.5"
+                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="gallery-primary" Content="Copy XAML" Click="OnCopy" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <SelectableTextBlock x:Name="StatusXamlText" Grid.Row="1" Classes="code" TextWrapping="Wrap" Margin="20,14,20,6" />
+        <TextBlock x:Name="StatusCopyStatus" Grid.Row="2" Classes="muted" FontSize="11.5" Margin="20,0,20,14"
+                   AutomationProperties.LiveSetting="Polite" />
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>

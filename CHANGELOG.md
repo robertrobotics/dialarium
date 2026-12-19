@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Added **StatusIndicator**, a status lamp for equipment and process states
+  (`Unknown`, `Normal`, `Warning`, `Error`, `Disabled`) with three appearances:
+  `Dot` (lamp and label), `Badge` (label and a tinted pill with the state word),
+  and `Tile` (dashboard card with a detail line; warnings and errors ring the
+  tile). Every state has its own lamp outline and mark (check, exclamation,
+  cross, slash, question mark), lit lamps are filled and unlit ones are rings, so
+  states read in grayscale and in the Night palette. `RequiresAttention` adds a
+  host-owned halo for unacknowledged alarms; the lamp never blinks, and an
+  optional travelling ring (`IsAnimationEnabled`) honours reduced motion.
+  `StateText` supplies domain words such as `Running`; invalid or undefined bound
+  states show Unknown, never the previous state. New `StatusStrings`,
+  `BooleanToStatusConverter` (explicit true, false, and null states), and the
+  public `StatusGlyph` primitive. The gallery's StatusIndicator page plays a
+  vessel overview with scenarios and acknowledgement, every state in every
+  appearance, and a playground with matching XAML.
+- `GaugeAlertBadge` now shares its contrast-ink logic with the status lamp; its
+  rendering is unchanged.
+
 - Added **DigitalDisplay**, a numeric readout with three compositions:
   `Panel` (label, alert badge, large number with unit, quality marker and trend,
   a sparkline of recent history with limits, setpoint, and a dashed 10 s

@@ -17,7 +17,7 @@ public sealed partial class AgentDocsTests
             .Select(match => match.Groups["xml"].Value)
             .Where(xml => xml.TrimStart().StartsWith("<controls:", StringComparison.Ordinal))
             .ToArray();
-        Assert.True(recipes.Length >= 6, $"Expected the gauge recipes, found {recipes.Length}.");
+        Assert.True(recipes.Length >= 10, $"Expected the gauge recipes, found {recipes.Length}.");
 
         foreach (var recipe in recipes)
         {
@@ -25,7 +25,7 @@ public sealed partial class AgentDocsTests
                 "<UserControl xmlns=\"https://github.com/avaloniaui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" "
                 + "xmlns:controls=\"using:Dialarium.Avalonia.Controls\" xmlns:collections=\"using:Avalonia.Collections\">"
                 + recipe + "</UserControl>", typeof(RadialGauge).Assembly);
-            Assert.IsAssignableFrom<InstrumentGaugeBase>(root.Content);
+            Assert.True(root.Content is InstrumentGaugeBase or StatusIndicator, $"Unexpected recipe root {root.Content?.GetType().Name}.");
         }
     }
 

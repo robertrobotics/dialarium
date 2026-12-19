@@ -8,7 +8,7 @@ instrumentation in .NET desktop applications on Windows, macOS, and Linux.
 ## Measurement instruments
 
 The current preview includes configurable, read-only **RadialGauge**,
-**LinearGauge**, and **DigitalDisplay** controls with
+**LinearGauge**, **DigitalDisplay**, and **StatusIndicator** controls with
 threshold ranges, measurement quality and status, optional pointer animation,
 and Modern, Industrial, and Classic themes in light and dark variants, plus a red-shifted Night palette.
 
@@ -94,6 +94,7 @@ other coding agents:
 - [RadialGauge and playground](docs/components/radial-gauge.md)
 - [LinearGauge and playground](docs/components/linear-gauge.md)
 - [DigitalDisplay](docs/components/digital-display.md)
+- [StatusIndicator](docs/components/status-indicator.md)
 - [Architecture](docs/architecture.md)
 - [Reference for AI coding agents](docs/ai/using-dialarium.md)
 - [Performance methodology](docs/performance/README.md)

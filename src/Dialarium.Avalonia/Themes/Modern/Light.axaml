@@ -15,4 +15,5 @@
   <SolidColorBrush x:Key="Dialarium.State.Disabled">#52627A</SolidColorBrush>
   <SolidColorBrush x:Key="Dialarium.State.Stale">#52627A</SolidColorBrush>
   <SolidColorBrush x:Key="Dialarium.State.Uncertain">#875600</SolidColorBrush>
+  <x:Double x:Key="Dialarium.Status.GlowOpacity">0.22</x:Double>
 </ResourceDictionary>
